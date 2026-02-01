@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Login - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-dark">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <i class="bi bi-shield-lock fs-1"></i>
+                    <h4 class="mb-0 mt-2">Administrator Access</h4>
+                </div>
+                <div class="card-body p-5">
+                    {% if error %}
+                        <div class="alert alert-danger">
+                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" action="{{ path('app_admin_login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Admin Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark text-white"><i class="bi bi-envelope"></i></span>
+                                <input type="email" name="_username" id="username" class="form-control" 
+                                       placeholder="Enter admin email" value="{{ last_username }}" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark text-white"><i class="bi bi-lock"></i></span>
+                                <input type="password" name="_password" id="password" class="form-control" 
+                                       placeholder="Enter your password" required>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-dark btn-lg">
+                                <i class="bi bi-box-arrow-in-right"></i> Admin Sign In
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Home
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> This area is restricted to authorized administrators only.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

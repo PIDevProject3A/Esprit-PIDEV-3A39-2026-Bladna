@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign Up - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="display-4 text-eco">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+                        <h2 class="mt-2">Create Account</h2>
+                        <p class="text-muted">Join the Bladna community</p>
+                    </div>
+
+                    {{ form_start(registrationForm, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="firstName" class="form-label">First Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    {{ form_widget(registrationForm.firstName, {'attr': {'class': 'form-control', 'placeholder': 'First name'}}) }}
+                                </div>
+                                {{ form_errors(registrationForm.firstName) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="lastName" class="form-label">Last Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    {{ form_widget(registrationForm.lastName, {'attr': {'class': 'form-control', 'placeholder': 'Last name'}}) }}
+                                </div>
+                                {{ form_errors(registrationForm.lastName) }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control', 'placeholder': 'Enter your email'}}) }}
+                            </div>
+                            {{ form_errors(registrationForm.email) }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control', 'placeholder': 'Create a password'}}) }}
+                            </div>
+                            {{ form_errors(registrationForm.plainPassword) }}
+                            <div class="form-text">Must be at least 8 characters long</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Account Type</label>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <div class="form-check card p-3 h-100">
+                                        <input class="form-check-input" type="radio" name="{{ registrationForm.userType.vars.full_name }}" 
+                                               id="type_collector" value="Collector" {{ app.request.get('type') == 'collector' ? 'checked' : '' }}>
+                                        <label class="form-check-label w-100 text-center" for="type_collector">
+                                            <i class="bi bi-truck d-block fs-2 text-eco"></i>
+                                            <strong>Collector</strong>
+                                            <small class="d-block text-muted">Collect & recycle</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check card p-3 h-100">
+                                        <input class="form-check-input" type="radio" name="{{ registrationForm.userType.vars.full_name }}" 
+                                               id="type_buyer" value="Buyer" {{ app.request.get('type') == 'buyer' ? 'checked' : '' }}>
+                                        <label class="form-check-label w-100 text-center" for="type_buyer">
+                                            <i class="bi bi-bag-check d-block fs-2 text-eco"></i>
+                                            <strong>Buyer</strong>
+                                            <small class="d-block text-muted">Buy recyclables</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check card p-3 h-100">
+                                        <input class="form-check-input" type="radio" name="{{ registrationForm.userType.vars.full_name }}" 
+                                               id="type_donor" value="Donor" {{ app.request.get('type') == 'donor' ? 'checked' : '' }}>
+                                        <label class="form-check-label w-100 text-center" for="type_donor">
+                                            <i class="bi bi-gift d-block fs-2 text-eco"></i>
+                                            <strong>Donor</strong>
+                                            <small class="d-block text-muted">Support causes</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            {{ form_errors(registrationForm.userType) }}
+                            {% do registrationForm.userType.setRendered %}
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
+                            <label class="form-check-label" for="{{ registrationForm.agreeTerms.vars.id }}">
+                                I agree to the <a href="#" class="text-eco">Terms of Service</a> and <a href="#" class="text-eco">Privacy Policy</a>
+                            </label>
+                            {{ form_errors(registrationForm.agreeTerms) }}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-eco btn-lg">
+                                <i class="bi bi-person-plus"></i> Create Account
+                            </button>
+                        </div>
+
+                    {{ form_end(registrationForm) }}
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="mb-2">Already have an account?</p>
+                        <a href="{{ path('app_login') }}" class="btn btn-eco-outline">
+                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="{{ path('app_home') }}" class="text-muted">
+                            <i class="bi bi-arrow-left"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

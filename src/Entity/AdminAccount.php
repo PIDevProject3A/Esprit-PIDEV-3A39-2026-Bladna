@@ -6,11 +6,13 @@ use App\Enum\AdminType;
 use App\Repository\AdminAccountRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: AdminAccountRepository::class)]
 #[ORM\Table(name: 'admin_accounts')]
 #[ORM\HasLifecycleCallbacks]
-class AdminAccount
+class AdminAccount implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -23,8 +25,11 @@ class AdminAccount
     #[ORM\Column(length: 255)]
     private ?string $lastName = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, unique: true)]
     private ?string $email = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $password = null;
 
     #[ORM\Column(enumType: AdminType::class)]
     private ?AdminType $adminType = null;
@@ -76,6 +81,17 @@ class AdminAccount
         return $this;
     }
 
+    public function getPassword(): ?string
+    {
+        return $this->password;
+    }
+
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+        return $this;
+    }
+
     public function getAdminType(): ?AdminType
     {
         return $this->adminType;
@@ -96,5 +112,28 @@ class AdminAccount
     {
         $this->createdAt = $createdAt;
         return $this;
+    }
+
+    // UserInterface methods
+    public function getRoles(): array
+    {
+        $roles = ['ROLE_ADMIN'];
+        
+        // Add specific role based on admin type
+        if ($this->adminType === AdminType::USER_MANAGER) {
+            $roles[] = 'ROLE_ADMIN_USER_MANAGER';
+        }
+        
+        return array_unique($roles);
+    }
+
+    public function eraseCredentials(): void
+    {
+        // Clear temporary sensitive data if any
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
     }
 }

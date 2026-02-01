@@ -1,0 +1,154 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Donation - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-eco text-white">
+                    <h4 class="mb-0"><i class="bi bi-heart-fill"></i> Make a Donation</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i> Your donation helps support environmental initiatives and recycling programs.
+                    </div>
+
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Donation Type</label>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-check card p-3 h-100 text-center">
+                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
+                                           id="type_money" value="Money" checked>
+                                    <label class="form-check-label w-100" for="type_money">
+                                        <i class="bi bi-cash-stack d-block fs-2 text-success mb-2"></i>
+                                        <strong>Money</strong>
+                                        <small class="d-block text-muted">Cash donation</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check card p-3 h-100 text-center">
+                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
+                                           id="type_goods" value="Goods">
+                                    <label class="form-check-label w-100" for="type_goods">
+                                        <i class="bi bi-box-seam d-block fs-2 text-info mb-2"></i>
+                                        <strong>Goods</strong>
+                                        <small class="d-block text-muted">Physical items</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check card p-3 h-100 text-center">
+                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
+                                           id="type_services" value="Services">
+                                    <label class="form-check-label w-100" for="type_services">
+                                        <i class="bi bi-hand-thumbs-up d-block fs-2 text-primary mb-2"></i>
+                                        <strong>Services</strong>
+                                        <small class="d-block text-muted">Volunteer work</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {{ form_errors(form.donationType) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount / Value ($)</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-eco text-white"><i class="bi bi-currency-dollar"></i></span>
+                            {{ form_widget(form.amount, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '0.00', 'step': '0.01', 'min': '0'}}) }}
+                        </div>
+                        <div class="form-text">Enter the monetary value of your donation</div>
+                        {{ form_errors(form.amount) }}
+                    </div>
+
+                    <!-- Quick Amount Selection -->
+                    <div class="mb-4">
+                        <label class="form-label">Quick Select</label>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="10">$10</button>
+                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="25">$25</button>
+                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="50">$50</button>
+                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="100">$100</button>
+                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="250">$250</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="donationDate" class="form-label">Donation Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            {{ form_widget(form.donationDate, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                        {{ form_errors(form.donationDate) }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Transaction Status</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check card p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="{{ form.transactionStatus.vars.full_name }}" 
+                                           id="status_pending" value="Pending" checked>
+                                    <label class="form-check-label w-100 d-flex align-items-center" for="status_pending">
+                                        <span class="badge bg-warning me-2">Pending</span>
+                                        Awaiting processing
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check card p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="{{ form.transactionStatus.vars.full_name }}" 
+                                           id="status_completed" value="Completed">
+                                    <label class="form-check-label w-100 d-flex align-items-center" for="status_completed">
+                                        <span class="badge bg-success me-2">Completed</span>
+                                        Successfully processed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {{ form_errors(form.transactionStatus) }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-eco btn-lg">
+                            <i class="bi bi-heart-fill"></i> Make Donation
+                        </button>
+                        <a href="{{ path('app_donation_index') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.quick-amount').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            document.querySelector('input[name$="[amount]"]').value = this.dataset.amount;
+        });
+    });
+});
+</script>
+
+<style>
+    .btn-outline-eco {
+        border-color: var(--primary-green);
+        color: var(--primary-green);
+    }
+    .btn-outline-eco:hover, .btn-outline-eco:focus {
+        background-color: var(--primary-green);
+        color: white;
+    }
+</style>
+{% endblock %}

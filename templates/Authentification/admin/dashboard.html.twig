@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <!-- Admin Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark text-white">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">
+                                <i class="bi bi-shield-check"></i> Admin Dashboard
+                            </h2>
+                            <p class="mb-0 opacity-75">
+                                Welcome, <strong>{{ app.user.firstName }} {{ app.user.lastName }}</strong>! 
+                                You are logged in as <span class="badge bg-warning text-dark">{{ app.user.adminType.value }}</span>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <a href="{{ path('app_admin_logout') }}" class="btn btn-outline-light">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-primary mb-2">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h6 class="text-muted">Total Users</h6>
+                    <h2 class="mb-0">--</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-success mb-2">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+                    <h6 class="text-muted">Waste Collections</h6>
+                    <h2 class="mb-0">--</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-info mb-2">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <h6 class="text-muted">Recycling Buyers</h6>
+                    <h2 class="mb-0">--</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-4 text-danger mb-2">
+                        <i class="bi bi-heart"></i>
+                    </div>
+                    <h6 class="text-muted">Donations</h6>
+                    <h2 class="mb-0">--</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Actions -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-gear"></i> Management</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="bi bi-people me-3 text-primary"></i>
+                            <div>
+                                <strong>Manage Users</strong>
+                                <br><small class="text-muted">View, edit, and manage user accounts</small>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="bi bi-trash3 me-3 text-success"></i>
+                            <div>
+                                <strong>Waste Collections</strong>
+                                <br><small class="text-muted">Monitor all waste collection activities</small>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="bi bi-shop me-3 text-info"></i>
+                            <div>
+                                <strong>Recycling Buyers</strong>
+                                <br><small class="text-muted">Manage recycling buyer registrations</small>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="bi bi-heart me-3 text-danger"></i>
+                            <div>
+                                <strong>Donations</strong>
+                                <br><small class="text-muted">Track and manage donations</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-activity"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-clock-history display-4 d-block mb-2"></i>
+                        <p>Activity log coming soon...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

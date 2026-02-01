@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Donation - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Edit Donation</h4>
+                </div>
+                <div class="card-body p-4">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Donation Type</label>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-check card p-3 h-100 text-center">
+                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
+                                           id="type_money" value="Money" {{ donation.donationType.value == 'Money' ? 'checked' : '' }}>
+                                    <label class="form-check-label w-100" for="type_money">
+                                        <i class="bi bi-cash-stack d-block fs-2 text-success mb-2"></i>
+                                        <strong>Money</strong>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check card p-3 h-100 text-center">
+                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
+                                           id="type_goods" value="Goods" {{ donation.donationType.value == 'Goods' ? 'checked' : '' }}>
+                                    <label class="form-check-label w-100" for="type_goods">
+                                        <i class="bi bi-box-seam d-block fs-2 text-info mb-2"></i>
+                                        <strong>Goods</strong>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check card p-3 h-100 text-center">
+                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
+                                           id="type_services" value="Services" {{ donation.donationType.value == 'Services' ? 'checked' : '' }}>
+                                    <label class="form-check-label w-100" for="type_services">
+                                        <i class="bi bi-hand-thumbs-up d-block fs-2 text-primary mb-2"></i>
+                                        <strong>Services</strong>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {{ form_errors(form.donationType) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount / Value ($)</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text"><i class="bi bi-currency-dollar"></i></span>
+                            {{ form_widget(form.amount, {'attr': {'class': 'form-control form-control-lg'}}) }}
+                        </div>
+                        {{ form_errors(form.amount) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="donationDate" class="form-label">Donation Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            {{ form_widget(form.donationDate, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                        {{ form_errors(form.donationDate) }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Transaction Status</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check card p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="{{ form.transactionStatus.vars.full_name }}" 
+                                           id="status_pending" value="Pending" {{ donation.transactionStatus.value == 'Pending' ? 'checked' : '' }}>
+                                    <label class="form-check-label w-100 d-flex align-items-center" for="status_pending">
+                                        <span class="badge bg-warning me-2">Pending</span>
+                                        Awaiting processing
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check card p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="{{ form.transactionStatus.vars.full_name }}" 
+                                           id="status_completed" value="Completed" {{ donation.transactionStatus.value == 'Completed' ? 'checked' : '' }}>
+                                    <label class="form-check-label w-100 d-flex align-items-center" for="status_completed">
+                                        <span class="badge bg-success me-2">Completed</span>
+                                        Successfully processed
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        {{ form_errors(form.transactionStatus) }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Update Donation
+                        </button>
+                        <a href="{{ path('app_donation_index') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
