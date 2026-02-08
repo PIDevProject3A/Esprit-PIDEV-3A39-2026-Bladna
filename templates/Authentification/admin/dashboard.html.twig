@@ -66,15 +66,18 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="display-4 text-danger mb-2">
-                        <i class="bi bi-heart"></i>
+            <a href="{{ path('app_admin_forum_topics') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="display-4 text-warning mb-2">
+                            <i class="bi bi-chat-square-text"></i>
+                        </div>
+                        <h6 class="text-muted">Pending Forum</h6>
+                        <h2 class="mb-0">{{ pendingTopics + pendingResponses }}</h2>
+                        <small class="text-muted">{{ pendingTopics }} topics, {{ pendingResponses }} replies</small>
                     </div>
-                    <h6 class="text-muted">Donations</h6>
-                    <h2 class="mb-0">--</h2>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -113,6 +116,16 @@
                             <div>
                                 <strong>Donations</strong>
                                 <br><small class="text-muted">Track and manage donations</small>
+                            </div>
+                        </a>
+                        <a href="{{ path('app_admin_forum_topics') }}" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="bi bi-chat-square-text me-3 text-warning"></i>
+                            <div>
+                                <strong>Forum Moderation</strong>
+                                <br><small class="text-muted">Approve or reject topics and replies</small>
+                                {% if pendingTopics + pendingResponses > 0 %}
+                                <span class="badge bg-warning text-dark ms-2">{{ pendingTopics + pendingResponses }} pending</span>
+                                {% endif %}
                             </div>
                         </a>
                     </div>
