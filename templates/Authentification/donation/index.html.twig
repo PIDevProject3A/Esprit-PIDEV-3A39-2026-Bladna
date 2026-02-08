@@ -52,19 +52,88 @@
     </div>
 
     {% if donations|default([])|length > 0 %}
+        <!-- Search and Filter Controls -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="row g-3">
+                    <!-- Search Box -->
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control" placeholder="Search donations...">
+                        </div>
+                    </div>
+
+                    <!-- Type Filter -->
+                    <div class="col-md-2">
+                        <select id="typeFilter" class="form-select">
+                            <option value="">All Types</option>
+                            <option value="Money">Money</option>
+                            <option value="Goods">Goods</option>
+                            <option value="Services">Services</option>
+                        </select>
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div class="col-md-2">
+                        <select id="statusFilter" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <!-- Date Range Filter -->
+                    <div class="col-md-2">
+                        <select id="dateFilter" class="form-select">
+                            <option value="">All Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+
+                    <!-- Reset Button -->
+                    <div class="col-md-2">
+                        <button type="button" id="resetFilters" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-clockwise"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Info -->
+                <div class="mt-3">
+                    <small class="text-muted">
+                        Showing <span id="visibleCount">{{ donations|length }}</span> of <span id="totalCount">{{ donations|length }}</span> donations
+                    </small>
+                </div>
+            </div>
+        </div>
+
         <div class="card shadow-sm">
             <div class="table-responsive">
-                <table class="table table-hover mb-0">
+                <table class="table table-hover mb-0" id="donationsTable">
                     <thead class="table-light">
                         <tr>
-                            <th>Type</th>
-                            <th>Amount</th>
-                            <th>Date</th>
-                            <th>Status</th>
+                            <th class="sortable" data-sort="type">
+                                Type <i class="bi bi-arrow-down-up text-muted"></i>
+                            </th>
+                            <th class="sortable" data-sort="amount">
+                                Amount/Details <i class="bi bi-arrow-down-up text-muted"></i>
+                            </th>
+                            <th class="sortable" data-sort="date">
+                                Date <i class="bi bi-arrow-down-up text-muted"></i>
+                            </th>
+                            <th class="sortable" data-sort="status">
+                                Status <i class="bi bi-arrow-down-up text-muted"></i>
+                            </th>
                             <th class="text-end">Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="donationsTableBody">
                         {% for donation in donations %}
                             <tr>
                                 <td>
@@ -141,6 +210,23 @@
                 </table>
             </div>
         </div>
+
+        <!-- Export Options -->
+        <div class="mt-3 d-flex justify-content-between align-items-center">
+            <div>
+                <button type="button" id="exportCSV" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+                </button>
+                <button type="button" id="printTable" class="btn btn-outline-primary">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+            <div>
+                <small class="text-muted">
+                    Last updated: {{ "now"|date("M j, Y g:i A") }}
+                </small>
+            </div>
+        </div>
     {% else %}
         <div class="card shadow-sm">
             <div class="card-body text-center py-5">
@@ -156,4 +242,311 @@
         </div>
     {% endif %}
 </div>
+
+<style>
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.2s;
+    }
+
+    .sortable:hover {
+        background-color: #e9ecef;
+    }
+
+    .sortable.asc i::before {
+        content: "\f145";
+        color: #28a745;
+    }
+
+    .sortable.desc i::before {
+        content: "\f147";
+        color: #dc3545;
+    }
+
+    .table tbody tr {
+        transition: all 0.2s;
+    }
+
+    .table tbody tr.hidden {
+        display: none;
+    }
+
+    .btn-eco {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+    }
+
+    .btn-eco:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+
+    @media print {
+        .card-body:first-child,
+        .btn-group,
+        .mt-3:last-child {
+            display: none !important;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Store all donations data
+    const donationsData = [
+        {% for donation in donations %}
+        {
+            id: {{ donation.id }},
+            type: '{{ donation.donationType.value }}',
+            amount: {% if donation.amount %}{{ donation.amount }}{% else %}0{% endif %},
+            goodsType: '{{ donation.goodsType ?? '' }}',
+            serviceType: '{{ donation.serviceType ?? '' }}',
+            estimatedValue: {% if donation.estimatedValue %}{{ donation.estimatedValue }}{% else %}0{% endif %},
+            estimatedHours: {% if donation.estimatedHours %}{{ donation.estimatedHours }}{% else %}0{% endif %},
+            date: '{{ donation.donationDate|date("Y-m-d") }}',
+            dateDisplay: '{{ donation.donationDate|date("M j, Y") }}',
+            dateTimestamp: {{ donation.donationDate.timestamp }},
+            status: '{{ donation.transactionStatus.value }}',
+            rowHtml: `<tr data-id="{{ donation.id }}">
+                <td>
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-{{ donation.donationType.value == 'Money' ? 'success' : (donation.donationType.value == 'Goods' ? 'info' : 'primary') }} d-inline-flex p-2 me-2">
+                            <i class="bi bi-{{ donation.donationType.value == 'Money' ? 'cash' : (donation.donationType.value == 'Goods' ? 'box' : 'hand-thumbs-up') }} text-white"></i>
+                        </div>
+                        <strong>{{ donation.donationType.value }}</strong>
+                    </div>
+                </td>
+                <td>
+                    {% if donation.donationType.value == 'Money' %}
+                        <span class="fs-5 fw-bold text-success">${{ donation.amount }}</span>
+                    {% elseif donation.donationType.value == 'Goods' %}
+                        <div>
+                            <strong>{{ donation.goodsType ?? 'Items' }}</strong>
+                            {% if donation.estimatedValue %}
+                                <span class="text-muted">(~${{ donation.estimatedValue }})</span>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div>
+                            <strong>{{ donation.serviceType ?? 'Service' }}</strong>
+                            {% if donation.estimatedHours %}
+                                <span class="text-muted">({{ donation.estimatedHours }}h)</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </td>
+                <td>{{ donation.donationDate|date("M j, Y") }}</td>
+                <td>
+                    <span class="badge bg-{{ donation.transactionStatus.value == 'Completed' ? 'success' : 'warning' }}">
+                        {{ donation.transactionStatus.value }}
+                    </span>
+                </td>
+                <td class="text-end">
+                    <div class="btn-group">
+                        <a href="{{ path('app_donation_show', {'id': donation.id}) }}" class="btn btn-sm btn-outline-secondary" title="View">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ path('app_donation_edit', {'id': donation.id}) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" data-bs-toggle="modal" data-bs-target="#deleteModal{{ donation.id }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>`
+        },
+        {% endfor %}
+    ];
+
+    const tableBody = document.getElementById('donationsTableBody');
+    const searchInput = document.getElementById('searchInput');
+    const typeFilter = document.getElementById('typeFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const resetFilters = document.getElementById('resetFilters');
+    const visibleCount = document.getElementById('visibleCount');
+    const totalCount = document.getElementById('totalCount');
+
+    let currentSort = { column: 'date', direction: 'desc' };
+    let filteredData = [...donationsData];
+
+    // Initial render
+    renderTable();
+
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+        filterAndRender();
+    });
+
+    // Filter functionality
+    typeFilter.addEventListener('change', filterAndRender);
+    statusFilter.addEventListener('change', filterAndRender);
+    dateFilter.addEventListener('change', filterAndRender);
+
+    // Reset filters
+    resetFilters.addEventListener('click', function() {
+        searchInput.value = '';
+        typeFilter.value = '';
+        statusFilter.value = '';
+        dateFilter.value = '';
+        filterAndRender();
+    });
+
+    // Sorting functionality
+    document.querySelectorAll('.sortable').forEach(header => {
+        header.addEventListener('click', function() {
+            const sortColumn = this.dataset.sort;
+            
+            if (currentSort.column === sortColumn) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = sortColumn;
+                currentSort.direction = 'asc';
+            }
+
+            // Update header classes
+            document.querySelectorAll('.sortable').forEach(h => {
+                h.classList.remove('asc', 'desc');
+            });
+            this.classList.add(currentSort.direction);
+
+            sortAndRender();
+        });
+    });
+
+    function filterAndRender() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const typeValue = typeFilter.value;
+        const statusValue = statusFilter.value;
+        const dateValue = dateFilter.value;
+
+        filteredData = donationsData.filter(donation => {
+            // Search filter
+            const searchMatch = !searchTerm || 
+                donation.type.toLowerCase().includes(searchTerm) ||
+                donation.goodsType.toLowerCase().includes(searchTerm) ||
+                donation.serviceType.toLowerCase().includes(searchTerm) ||
+                donation.status.toLowerCase().includes(searchTerm) ||
+                donation.dateDisplay.toLowerCase().includes(searchTerm) ||
+                donation.amount.toString().includes(searchTerm);
+
+            // Type filter
+            const typeMatch = !typeValue || donation.type === typeValue;
+
+            // Status filter
+            const statusMatch = !statusValue || donation.status === statusValue;
+
+            // Date filter
+            let dateMatch = true;
+            if (dateValue) {
+                const now = new Date();
+                const donationDate = new Date(donation.date);
+                
+                switch(dateValue) {
+                    case 'today':
+                        dateMatch = donationDate.toDateString() === now.toDateString();
+                        break;
+                    case 'week':
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        dateMatch = donationDate >= weekAgo;
+                        break;
+                    case 'month':
+                        dateMatch = donationDate.getMonth() === now.getMonth() && 
+                                    donationDate.getFullYear() === now.getFullYear();
+                        break;
+                    case 'year':
+                        dateMatch = donationDate.getFullYear() === now.getFullYear();
+                        break;
+                }
+            }
+
+            return searchMatch && typeMatch && statusMatch && dateMatch;
+        });
+
+        sortAndRender();
+    }
+
+    function sortAndRender() {
+        filteredData.sort((a, b) => {
+            let aVal, bVal;
+
+            switch(currentSort.column) {
+                case 'type':
+                    aVal = a.type;
+                    bVal = b.type;
+                    break;
+                case 'amount':
+                    if (a.type === 'Money') aVal = a.amount;
+                    else if (a.type === 'Goods') aVal = a.estimatedValue;
+                    else aVal = a.estimatedHours;
+                    
+                    if (b.type === 'Money') bVal = b.amount;
+                    else if (b.type === 'Goods') bVal = b.estimatedValue;
+                    else bVal = b.estimatedHours;
+                    break;
+                case 'date':
+                    aVal = a.dateTimestamp;
+                    bVal = b.dateTimestamp;
+                    break;
+                case 'status':
+                    aVal = a.status;
+                    bVal = b.status;
+                    break;
+            }
+
+            if (typeof aVal === 'string') {
+                return currentSort.direction === 'asc' 
+                    ? aVal.localeCompare(bVal)
+                    : bVal.localeCompare(aVal);
+            } else {
+                return currentSort.direction === 'asc'
+                    ? aVal - bVal
+                    : bVal - aVal;
+            }
+        });
+
+        renderTable();
+    }
+
+    function renderTable() {
+        tableBody.innerHTML = filteredData.map(d => d.rowHtml).join('');
+        visibleCount.textContent = filteredData.length;
+    }
+
+    // Export to CSV
+    document.getElementById('exportCSV').addEventListener('click', function() {
+        let csv = 'Type,Amount/Details,Date,Status\n';
+        
+        filteredData.forEach(donation => {
+            let amountDetail = '';
+            if (donation.type === 'Money') {
+                amountDetail = `$${donation.amount}`;
+            } else if (donation.type === 'Goods') {
+                amountDetail = donation.goodsType + (donation.estimatedValue ? ` (~$${donation.estimatedValue})` : '');
+            } else {
+                amountDetail = donation.serviceType + (donation.estimatedHours ? ` (${donation.estimatedHours}h)` : '');
+            }
+
+            csv += `"${donation.type}","${amountDetail}","${donation.dateDisplay}","${donation.status}"\n`;
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `donations_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+    });
+
+    // Print functionality
+    document.getElementById('printTable').addEventListener('click', function() {
+        window.print();
+    });
+});
+</script>
 {% endblock %}
