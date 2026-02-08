@@ -32,11 +32,11 @@ class DashboardController extends AbstractController
         $recentDonations = [];
 
         if ($user instanceof User) {
-            $wasteCollections = $wasteCollectionRepository->count(['user' => $user]);
+            $wasteCollections = $wasteCollectionRepository->count(['collector' => $user]);
             $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
             $donations = $donationRepository->count(['user' => $user]);
             $recentCollections = $wasteCollectionRepository->findBy(
-                ['user' => $user],
+                ['collector' => $user],
                 ['collectionDate' => 'DESC'],
                 5
             );

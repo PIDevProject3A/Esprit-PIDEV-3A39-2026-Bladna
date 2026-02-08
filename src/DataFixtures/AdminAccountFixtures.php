@@ -29,6 +29,19 @@ class AdminAccountFixtures extends Fixture
         $admin->setPassword($hashedPassword);
 
         $manager->persist($admin);
+
+        // Create Event Manager admin
+        $eventManager = new AdminAccount();
+        $eventManager->setFirstName('Mariem');
+        $eventManager->setLastName('Abbes');
+        $eventManager->setEmail('mariemabbes098@gmail.com');
+        $eventManager->setAdminType(AdminType::EVENT_MANAGER);
+        
+        $hashedPassword2 = $this->passwordHasher->hashPassword($eventManager, 'admin1234');
+        $eventManager->setPassword($hashedPassword2);
+
+        $manager->persist($eventManager);
+
         $manager->flush();
     }
 }
