@@ -22,7 +22,7 @@ class WasteCollectionRepository extends ServiceEntityRepository
     public function findByUser(int $userId): array
     {
         return $this->createQueryBuilder('w')
-            ->andWhere('w.user = :userId')
+            ->andWhere('w.collector = :userId')
             ->setParameter('userId', $userId)
             ->orderBy('w.collectionDate', 'DESC')
             ->getQuery()

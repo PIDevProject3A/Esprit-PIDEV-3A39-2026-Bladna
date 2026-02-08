@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des collectes - Bledna{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-recycle"></i> 
+            {% if app.user %}
+                Mes collectes
+            {% else %}
+                Toutes les collectes
+            {% endif %}
+        </h1>
+        <a href="{{ path('app_waste_collection_new') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nouvelle collecte
+        </a>
+    </div>
+
+    {% if waste_collections is empty %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Aucune collecte trouvée.
+            <a href="{{ path('app_waste_collection_new') }}" class="alert-link">Soumettre une collecte</a>
+        </div>
+    {% else %}
+        <div class="row">
+            {% for collection in waste_collections %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-success text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-trash-alt"></i> Collecte #{{ collection.id }}
+                                </h5>
+                                <span class="badge bg-light text-dark">
+                                    {% if collection.status is defined and collection.status %}
+                                        {{ collection.status.getLabel() }}
+                                    {% elseif collection.getStatusLabel is defined %}
+                                        {{ collection.getStatusLabel() }}
+                                    {% else %}
+                                        En attente
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong><i class="fas fa-map-marker-alt"></i> Localisation:</strong><br>
+                                {{ collection.location }}
+                            </p>
+                            <p class="card-text">
+                                <strong><i class="fas fa-tag"></i> Type:</strong> 
+                                {% if collection.wasteType is defined and collection.wasteType %}
+                                    {{ collection.wasteType.getLabel() }}
+                                {% elseif collection.getWasteTypeLabel is defined %}
+                                    {{ collection.getWasteTypeLabel() }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </p>
+                            <p class="card-text">
+                                <strong><i class="fas fa-weight"></i> Quantité:</strong> 
+                                {{ collection.quantity }} {{ collection.unit }}
+                            </p>
+                            <p class="card-text">
+                                <strong><i class="fas fa-calendar"></i> Date:</strong> 
+                                {{ collection.collectionDate|date('d/m/Y H:i') }}
+                            </p>
+                            {% if collection.gpsLocation %}
+                                <p class="card-text">
+                                    <strong><i class="fas fa-map-pin"></i> GPS:</strong> 
+                                    <small class="text-muted">{{ collection.gpsLocation }}</small>
+                                </p>
+                            {% endif %}
+                            {% if collection.description %}
+                                <p class="card-text">
+                                    <strong><i class="fas fa-align-left"></i> Description:</strong><br>
+                                    <small>{{ collection.description|slice(0, 100) }}{% if collection.description|length > 100 %}...{% endif %}</small>
+                                </p>
+                            {% endif %}
+                            {% if collection.collector %}
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> Collecteur: 
+                                        {{ collection.collector.firstName }} {{ collection.collector.lastName }}
+                                    </small>
+                                </p>
+                            {% else %}
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> Collecteur: Anonyme
+                                    </small>
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="{{ path('app_waste_collection_show', {'id': collection.id}) }}" 
+                                   class="btn btn-primary btn-sm flex-fill">
+                                    <i class="fas fa-eye"></i> Lire
+                                </a>
+                                <a href="{{ path('app_waste_collection_edit', {'id': collection.id}) }}" 
+                                   class="btn btn-warning btn-sm flex-fill">
+                                    <i class="fas fa-edit"></i> Modifier
+                                </a>
+                                <form method="post" action="{{ path('app_waste_collection_delete', {'id': collection.id}) }}" 
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette collecte ?');" 
+                                      class="d-inline flex-fill">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ collection.id) }}">
+                                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                                        <i class="fas fa-trash"></i> Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

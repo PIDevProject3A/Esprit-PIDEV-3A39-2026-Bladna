@@ -54,7 +54,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, WasteCollection>
      */
-    #[ORM\OneToMany(targetEntity: WasteCollection::class, mappedBy: 'user')]
+    #[ORM\OneToMany(targetEntity: WasteCollection::class, mappedBy: 'collector')]
     private Collection $wasteCollections;
 
     /**
@@ -258,7 +258,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         if (!$this->wasteCollections->contains($wasteCollection)) {
             $this->wasteCollections->add($wasteCollection);
-            $wasteCollection->setUser($this);
+            $wasteCollection->setCollector($this);
         }
         return $this;
     }
@@ -266,8 +266,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function removeWasteCollection(WasteCollection $wasteCollection): static
     {
         if ($this->wasteCollections->removeElement($wasteCollection)) {
-            if ($wasteCollection->getUser() === $this) {
-                $wasteCollection->setUser(null);
+            if ($wasteCollection->getCollector() === $this) {
+                $wasteCollection->setCollector(null);
             }
         }
         return $this;

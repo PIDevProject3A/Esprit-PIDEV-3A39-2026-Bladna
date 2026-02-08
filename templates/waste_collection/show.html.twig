@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la collecte #{{ waste_collection.id }} - Bledna{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-recycle"></i> Collecte #{{ waste_collection.id }}
+                        </h3>
+                        <span class="badge bg-light text-dark fs-6">
+                            {% if waste_collection.status is defined and waste_collection.status %}
+                                {{ waste_collection.status.getLabel() }}
+                            {% elseif waste_collection.getStatusLabel is defined %}
+                                {{ waste_collection.getStatusLabel() }}
+                            {% else %}
+                                En attente
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-map-marker-alt text-success"></i> Localisation</h5>
+                            <p class="fs-5">{{ waste_collection.location }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-tag text-success"></i> Type de déchet</h5>
+                            <p class="fs-5">
+                                {% if waste_collection.wasteType is defined and waste_collection.wasteType %}
+                                    {{ waste_collection.wasteType.getLabel() }}
+                                {% elseif waste_collection.getWasteTypeLabel is defined %}
+                                    {{ waste_collection.getWasteTypeLabel() }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-weight text-success"></i> Quantité</h5>
+                            <p class="fs-5">{{ waste_collection.quantity }} {{ waste_collection.unit }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-calendar text-success"></i> Date de collecte</h5>
+                            <p class="fs-5">{{ waste_collection.collectionDate|date('d/m/Y à H:i') }}</p>
+                        </div>
+                    </div>
+
+                    {% if waste_collection.gpsLocation %}
+                        <hr>
+                        <div class="mb-3">
+                            <h5><i class="fas fa-map-pin text-success"></i> Coordonnées GPS</h5>
+                            <p class="fs-5">{{ waste_collection.gpsLocation }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if waste_collection.description %}
+                        <hr>
+                        <div class="mb-3">
+                            <h5><i class="fas fa-align-left text-success"></i> Description</h5>
+                            <p class="fs-5">{{ waste_collection.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-user text-success"></i> Collecteur</h5>
+                            {% if waste_collection.collector %}
+                                <p class="fs-5">
+                                    {{ waste_collection.collector.firstName }} {{ waste_collection.collector.lastName }}
+                                </p>
+                                <small class="text-muted">{{ waste_collection.collector.email }}</small>
+                            {% else %}
+                                <p class="fs-5">Anonyme</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-clock text-success"></i> Dates</h5>
+                            <p class="mb-1">
+                                <strong>Créée le:</strong> {{ waste_collection.createdAt|date('d/m/Y à H:i') }}
+                            </p>
+                            {% if waste_collection.updatedAt %}
+                                <p class="mb-0">
+                                    <strong>Modifiée le:</strong> {{ waste_collection.updatedAt|date('d/m/Y à H:i') }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('app_waste_collection_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour à la liste
+                        </a>
+                        <div>
+                            <a href="{{ path('app_waste_collection_edit', {'id': waste_collection.id}) }}" 
+                               class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                            <form method="post" action="{{ path('app_waste_collection_delete', {'id': waste_collection.id}) }}" 
+                                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette collecte ?');" 
+                                  class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ waste_collection.id) }}">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

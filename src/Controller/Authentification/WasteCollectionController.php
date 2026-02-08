@@ -3,7 +3,7 @@
 namespace App\Controller\Authentification;
 
 use App\Entity\WasteCollection;
-use App\Form\Authentification\WasteCollectionType;
+use App\Form\WasteCollectionType;
 use App\Repository\WasteCollectionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,11 +18,11 @@ class WasteCollectionController extends AbstractController
     public function index(WasteCollectionRepository $wasteCollectionRepository): Response
     {
         $wasteCollections = $wasteCollectionRepository->findBy(
-            ['user' => $this->getUser()],
+            ['collector' => $this->getUser()],
             ['collectionDate' => 'DESC']
         );
 
-        return $this->render('Authentification/waste_collection/index.html.twig', [
+        return $this->render('waste_collection/index.html.twig', [
             'waste_collections' => $wasteCollections,
         ]);
     }
@@ -31,7 +31,7 @@ class WasteCollectionController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $wasteCollection = new WasteCollection();
-        $wasteCollection->setUser($this->getUser());
+        $wasteCollection->setCollector($this->getUser());
 
         $form = $this->createForm(WasteCollectionType::class, $wasteCollection);
         $form->handleRequest($request);
@@ -45,7 +45,7 @@ class WasteCollectionController extends AbstractController
             return $this->redirectToRoute('app_waste_collection_index');
         }
 
-        return $this->render('Authentification/waste_collection/new.html.twig', [
+        return $this->render('waste_collection/new.html.twig', [
             'waste_collection' => $wasteCollection,
             'form' => $form,
         ]);
@@ -55,11 +55,11 @@ class WasteCollectionController extends AbstractController
     public function show(WasteCollection $wasteCollection): Response
     {
         // Security check: ensure user owns this record
-        if ($wasteCollection->getUser() !== $this->getUser()) {
+        if ($wasteCollection->getCollector() !== $this->getUser()) {
             throw $this->createAccessDeniedException('You do not have access to this resource.');
         }
 
-        return $this->render('Authentification/waste_collection/show.html.twig', [
+        return $this->render('waste_collection/show.html.twig', [
             'waste_collection' => $wasteCollection,
         ]);
     }
@@ -68,7 +68,7 @@ class WasteCollectionController extends AbstractController
     public function edit(Request $request, WasteCollection $wasteCollection, EntityManagerInterface $entityManager): Response
     {
         // Security check: ensure user owns this record
-        if ($wasteCollection->getUser() !== $this->getUser()) {
+        if ($wasteCollection->getCollector() !== $this->getUser()) {
             throw $this->createAccessDeniedException('You do not have access to this resource.');
         }
 
@@ -76,6 +76,7 @@ class WasteCollectionController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $wasteCollection->setUpdatedAt(new \DateTime());
             $entityManager->flush();
 
             $this->addFlash('success', 'Waste collection updated successfully!');
@@ -83,17 +84,17 @@ class WasteCollectionController extends AbstractController
             return $this->redirectToRoute('app_waste_collection_index');
         }
 
-        return $this->render('Authentification/waste_collection/edit.html.twig', [
+        return $this->render('waste_collection/edit.html.twig', [
             'waste_collection' => $wasteCollection,
             'form' => $form,
         ]);
     }
 
-    #[Route('/{id}', name: 'app_waste_collection_delete', methods: ['POST'])]
+    #[Route('/{id}/delete', name: 'app_waste_collection_delete', methods: ['POST'])]
     public function delete(Request $request, WasteCollection $wasteCollection, EntityManagerInterface $entityManager): Response
     {
         // Security check: ensure user owns this record
-        if ($wasteCollection->getUser() !== $this->getUser()) {
+        if ($wasteCollection->getCollector() !== $this->getUser()) {
             throw $this->createAccessDeniedException('You do not have access to this resource.');
         }
 

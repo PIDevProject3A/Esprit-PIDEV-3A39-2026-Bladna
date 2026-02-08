@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier la collecte #{{ collection_id|default(waste_collection.id) }} - Bledna{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h1 class="mb-4">
+                <i class="fas fa-edit"></i> Modifier la collecte #{{ collection_id|default(waste_collection.id) }}
+            </h1>
+            
+            <div class="card shadow">
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
+                    
+                    {% if form_errors(form) %}
+                        <div class="alert alert-danger">
+                            {{ form_errors(form) }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.location) }}
+                            {{ form_widget(form.location) }}
+                            <div class="text-danger">{{ form_errors(form.location) }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.wasteType) }}
+                            {{ form_widget(form.wasteType) }}
+                            <div class="text-danger">{{ form_errors(form.wasteType) }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            {{ form_label(form.quantity) }}
+                            {{ form_widget(form.quantity) }}
+                            <div class="text-danger">{{ form_errors(form.quantity) }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.unit) }}
+                            {{ form_widget(form.unit) }}
+                            <div class="text-danger">{{ form_errors(form.unit) }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.collectionDate) }}
+                            {{ form_widget(form.collectionDate) }}
+                            <div class="text-danger">{{ form_errors(form.collectionDate) }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.gpsLocation) }}
+                        {{ form_widget(form.gpsLocation) }}
+                        <div class="text-danger">{{ form_errors(form.gpsLocation) }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.description) }}
+                        {{ form_widget(form.description) }}
+                        <div class="text-danger">{{ form_errors(form.description) }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.status) }}
+                        {{ form_widget(form.status) }}
+                        <div class="text-danger">{{ form_errors(form.status) }}</div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Enregistrer les modifications
+                        </button>
+                        <a href="{{ path('app_waste_collection_show', {'id': waste_collection.id}) }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                    </div>
+                    
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Ajouter Bootstrap validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms)
+        .forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+})()
+</script>
+{% endblock %}
