@@ -32,6 +32,7 @@ class DonationController extends AbstractController
     {
         $donation = new Donation();
         $donation->setUser($this->getUser());
+        $donation->setTransactionStatus(\App\Enum\TransactionStatus::PENDING);
 
         $form = $this->createForm(DonationType::class, $donation);
         $form->handleRequest($request);

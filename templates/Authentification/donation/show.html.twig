@@ -14,15 +14,85 @@
                     </span>
                 </div>
                 <div class="card-body p-4">
-                    <!-- Amount Highlight -->
-                    <div class="text-center mb-4 p-4 bg-light rounded">
-                        <span class="text-muted">Donation Amount</span>
-                        <h1 class="display-3 text-eco fw-bold mb-0">${{ donation.amount }}</h1>
-                        <span class="badge bg-{{ donation.donationType.value == 'Money' ? 'success' : (donation.donationType.value == 'Goods' ? 'info' : 'primary') }} fs-6 mt-2">
-                            <i class="bi bi-{{ donation.donationType.value == 'Money' ? 'cash' : (donation.donationType.value == 'Goods' ? 'box' : 'hand-thumbs-up') }}"></i>
-                            {{ donation.donationType.value }}
+                    <!-- Donation Type Badge -->
+                    <div class="text-center mb-4">
+                        <span class="badge bg-{{ donation.donationType.value == 'Money' ? 'success' : (donation.donationType.value == 'Goods' ? 'info' : 'primary') }} fs-5 px-4 py-2">
+                            <i class="bi bi-{{ donation.donationType.value == 'Money' ? 'cash-stack' : (donation.donationType.value == 'Goods' ? 'box-seam' : 'hand-thumbs-up') }}"></i>
+                            {{ donation.donationType.value }} Donation
                         </span>
                     </div>
+
+                    {% if donation.donationType.value == 'Money' %}
+                        <!-- Money Donation Display -->
+                        <div class="text-center mb-4 p-4 bg-light rounded">
+                            <span class="text-muted">Donation Amount</span>
+                            <h1 class="display-3 text-success fw-bold mb-0">${{ donation.amount }}</h1>
+                        </div>
+                    {% elseif donation.donationType.value == 'Goods' %}
+                        <!-- Goods Donation Display -->
+                        <div class="card border-info mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="bi bi-box-seam"></i> Goods Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <strong><i class="bi bi-tag"></i> Type:</strong>
+                                        <p class="mb-0">{{ donation.goodsType ?? 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong><i class="bi bi-123"></i> Quantity:</strong>
+                                        <p class="mb-0">{{ donation.goodsQuantity ?? 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong><i class="bi bi-star"></i> Condition:</strong>
+                                        <p class="mb-0">{{ donation.goodsCondition ?? 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <strong><i class="bi bi-text-paragraph"></i> Description:</strong>
+                                        <p class="mb-0">{{ donation.goodsDescription ?? 'No description provided' }}</p>
+                                    </div>
+                                    {% if donation.estimatedValue %}
+                                    <div class="col-md-6">
+                                        <strong><i class="bi bi-cash"></i> Estimated Value:</strong>
+                                        <p class="mb-0 text-success fs-4">${{ donation.estimatedValue }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% elseif donation.donationType.value == 'Services' %}
+                        <!-- Services Donation Display -->
+                        <div class="card border-primary mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="bi bi-hand-thumbs-up"></i> Service Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <strong><i class="bi bi-briefcase"></i> Service Type:</strong>
+                                        <p class="mb-0">{{ donation.serviceType ?? 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong><i class="bi bi-clock"></i> Estimated Hours:</strong>
+                                        <p class="mb-0">{{ donation.estimatedHours ?? 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong><i class="bi bi-calendar-check"></i> Available From:</strong>
+                                        <p class="mb-0">{{ donation.availabilityDate ? donation.availabilityDate|date("M d, Y") : 'N/A' }}</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <strong><i class="bi bi-award"></i> Skills/Expertise:</strong>
+                                        <p class="mb-0">{{ donation.skills ?? 'No skills listed' }}</p>
+                                    </div>
+                                    <div class="col-12">
+                                        <strong><i class="bi bi-text-paragraph"></i> Service Description:</strong>
+                                        <p class="mb-0">{{ donation.serviceDescription ?? 'No description provided' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
 
                     <div class="row g-4 mb-4">
                         <div class="col-md-6">

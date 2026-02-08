@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Repository\DonationRepository;
 use App\Repository\ForumTopicRepository;
 use App\Repository\ForumResponseRepository;
+use App\Repository\GpsMapRepository;
 use App\Repository\RecyclingBuyerRepository;
 use App\Repository\WasteCollectionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +22,8 @@ class DashboardController extends AbstractController
         RecyclingBuyerRepository $recyclingBuyerRepository,
         DonationRepository $donationRepository,
         ForumTopicRepository $forumTopicRepository,
-        ForumResponseRepository $forumResponseRepository
+        ForumResponseRepository $forumResponseRepository,
+        GpsMapRepository $gpsMapRepository
     ): Response {
         $user = $this->getUser();
 
@@ -32,6 +34,7 @@ class DashboardController extends AbstractController
         $wasteCollections = 0;
         $recyclingBuyers = 0;
         $donations = 0;
+        $gpsLocations = 0;
         $recentCollections = [];
         $recentDonations = [];
         $forumTopics = 0;
@@ -41,6 +44,7 @@ class DashboardController extends AbstractController
             $wasteCollections = $wasteCollectionRepository->count(['collector' => $user]);
             $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
             $donations = $donationRepository->count(['user' => $user]);
+            $gpsLocations = $gpsMapRepository->count(['user' => $user]);
             $recentCollections = $wasteCollectionRepository->findBy(
                 ['collector' => $user],
                 ['collectionDate' => 'DESC'],
@@ -60,6 +64,7 @@ class DashboardController extends AbstractController
             'wasteCollections' => $wasteCollections,
             'recyclingBuyers' => $recyclingBuyers,
             'donations' => $donations,
+            'gpsLocations' => $gpsLocations,
             'recentCollections' => $recentCollections,
             'recentDonations' => $recentDonations,
             'forumTopics' => $forumTopics,

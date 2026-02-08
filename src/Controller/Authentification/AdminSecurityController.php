@@ -6,6 +6,7 @@ use App\Entity\AdminAccount;
 use App\Enum\AdminType;
 use App\Repository\ForumTopicRepository;
 use App\Repository\ForumResponseRepository;
+use App\Repository\DonationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -47,7 +48,8 @@ class AdminSecurityController extends AbstractController
     #[Route('/admin/dashboard', name: 'app_admin_dashboard')]
     public function dashboard(
         ForumTopicRepository $topicRepository,
-        ForumResponseRepository $responseRepository
+        ForumResponseRepository $responseRepository,
+        DonationRepository $donationRepository
     ): Response {
         // L'event manager ne voit que la liste des évènements, pas le dashboard admin
         $user = $this->getUser();
@@ -59,9 +61,17 @@ class AdminSecurityController extends AbstractController
         $pendingTopics = count($topicRepository->findPendingTopics());
         $pendingResponses = count($responseRepository->findPendingResponses());
 
+        // Donation stats
+        $pendingDonations = count($donationRepository->findByTransactionStatus('Pending'));
+        $totalDonations = $donationRepository->count([]);
+        $totalDonationAmount = $donationRepository->getTotalDonationAmount();
+
         return $this->render('Authentification/admin/dashboard.html.twig', [
             'pendingTopics' => $pendingTopics,
             'pendingResponses' => $pendingResponses,
+            'pendingDonations' => $pendingDonations,
+            'totalDonations' => $totalDonations,
+            'totalDonationAmount' => $totalDonationAmount,
         ]);
     }
 }

@@ -1,125 +1,289 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Donation - Bladna{% endblock %}
+{% block title %}Make a Donation - Bladna{% endblock %}
 
 {% block body %}
-<div class="container py-4">
+<div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow">
-                <div class="card-header bg-eco text-white">
-                    <h4 class="mb-0"><i class="bi bi-heart-fill"></i> Make a Donation</h4>
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-gradient-eco text-white py-4">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-heart-fill fs-3 me-3"></i>
+                        <div>
+                            <h3 class="mb-1">Make a Donation</h3>
+                            <p class="mb-0 opacity-75">Support environmental initiatives in your community</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-body p-4">
-                    <div class="alert alert-info mb-4">
-                        <i class="bi bi-info-circle"></i> Your donation helps support environmental initiatives and recycling programs.
+                
+                <div class="card-body p-4 p-md-5">
+                    <div class="alert alert-info border-0 shadow-sm mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle fs-4 me-3"></i>
+                            <div>
+                                <strong>Thank you for your generosity!</strong>
+                                <p class="mb-0 small mt-1">Your contribution helps support environmental initiatives, recycling programs, and community sustainability projects.</p>
+                            </div>
+                        </div>
                     </div>
 
-                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    {{ form_start(form, {'attr': {'class': 'donation-form', 'id': 'donationForm'}}) }}
 
-                    <div class="mb-4">
-                        <label class="form-label fw-bold">Donation Type</label>
+                    <!-- Donation Type Selection -->
+                    <div class="mb-5">
+                        <label class="form-label fw-bold fs-5 mb-3">
+                            <i class="bi bi-gift"></i> Choose Donation Type
+                        </label>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <div class="form-check card p-3 h-100 text-center">
-                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
-                                           id="type_money" value="Money" checked>
-                                    <label class="form-check-label w-100" for="type_money">
-                                        <i class="bi bi-cash-stack d-block fs-2 text-success mb-2"></i>
-                                        <strong>Money</strong>
-                                        <small class="d-block text-muted">Cash donation</small>
-                                    </label>
-                                </div>
+                                <input type="radio" class="btn-check" name="{{ form.donationType.vars.full_name }}" 
+                                       id="type_money" value="Money" autocomplete="off" checked>
+                                <label class="btn btn-outline-success w-100 py-4 donation-type-card" for="type_money">
+                                    <div class="text-center">
+                                        <i class="bi bi-cash-stack fs-1 d-block mb-3 text-success"></i>
+                                        <h5 class="mb-2">Money</h5>
+                                        <small class="text-muted">Financial contribution</small>
+                                    </div>
+                                </label>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-check card p-3 h-100 text-center">
-                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
-                                           id="type_goods" value="Goods">
-                                    <label class="form-check-label w-100" for="type_goods">
-                                        <i class="bi bi-box-seam d-block fs-2 text-info mb-2"></i>
-                                        <strong>Goods</strong>
-                                        <small class="d-block text-muted">Physical items</small>
-                                    </label>
-                                </div>
+                                <input type="radio" class="btn-check" name="{{ form.donationType.vars.full_name }}" 
+                                       id="type_goods" value="Goods" autocomplete="off">
+                                <label class="btn btn-outline-info w-100 py-4 donation-type-card" for="type_goods">
+                                    <div class="text-center">
+                                        <i class="bi bi-box-seam fs-1 d-block mb-3 text-info"></i>
+                                        <h5 class="mb-2">Goods</h5>
+                                        <small class="text-muted">Physical items</small>
+                                    </div>
+                                </label>
                             </div>
                             <div class="col-md-4">
-                                <div class="form-check card p-3 h-100 text-center">
-                                    <input class="form-check-input" type="radio" name="{{ form.donationType.vars.full_name }}" 
-                                           id="type_services" value="Services">
-                                    <label class="form-check-label w-100" for="type_services">
-                                        <i class="bi bi-hand-thumbs-up d-block fs-2 text-primary mb-2"></i>
-                                        <strong>Services</strong>
-                                        <small class="d-block text-muted">Volunteer work</small>
-                                    </label>
-                                </div>
+                                <input type="radio" class="btn-check" name="{{ form.donationType.vars.full_name }}" 
+                                       id="type_services" value="Services" autocomplete="off">
+                                <label class="btn btn-outline-primary w-100 py-4 donation-type-card" for="type_services">
+                                    <div class="text-center">
+                                        <i class="bi bi-hand-thumbs-up fs-1 d-block mb-3 text-primary"></i>
+                                        <h5 class="mb-2">Services</h5>
+                                        <small class="text-muted">Volunteer work</small>
+                                    </div>
+                                </label>
                             </div>
                         </div>
                         {{ form_errors(form.donationType) }}
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="amount" class="form-label">Amount / Value ($)</label>
-                        <div class="input-group input-group-lg">
-                            <span class="input-group-text bg-eco text-white"><i class="bi bi-currency-dollar"></i></span>
-                            {{ form_widget(form.amount, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '0.00', 'step': '0.01', 'min': '0'}}) }}
-                        </div>
-                        <div class="form-text">Enter the monetary value of your donation</div>
-                        {{ form_errors(form.amount) }}
-                    </div>
-
-                    <!-- Quick Amount Selection -->
-                    <div class="mb-4">
-                        <label class="form-label">Quick Select</label>
-                        <div class="btn-group w-100" role="group">
-                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="10">$10</button>
-                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="25">$25</button>
-                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="50">$50</button>
-                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="100">$100</button>
-                            <button type="button" class="btn btn-outline-eco quick-amount" data-amount="250">$250</button>
+                        <div style="display: none;">
+                            {{ form_widget(form.donationType) }}
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="donationDate" class="form-label">Donation Date</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
-                            {{ form_widget(form.donationDate, {'attr': {'class': 'form-control'}}) }}
+                    <!-- Money Donation Section -->
+                    <div id="money-section" class="donation-section">
+                        <div class="section-header mb-4">
+                            <h5 class="text-success">
+                                <i class="bi bi-currency-dollar"></i> Money Donation Details
+                            </h5>
+                            <hr class="border-success">
                         </div>
-                        {{ form_errors(form.donationDate) }}
-                    </div>
 
-                    <div class="mb-4">
-                        <label class="form-label fw-bold">Transaction Status</label>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="form-check card p-3 h-100">
-                                    <input class="form-check-input" type="radio" name="{{ form.transactionStatus.vars.full_name }}" 
-                                           id="status_pending" value="Pending" checked>
-                                    <label class="form-check-label w-100 d-flex align-items-center" for="status_pending">
-                                        <span class="badge bg-warning me-2">Pending</span>
-                                        Awaiting processing
-                                    </label>
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">Donation Amount <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-success text-white">
+                                        <i class="bi bi-currency-dollar"></i>
+                                    </span>
+                                    {{ form_widget(form.amount, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '0.00', 'required': 'required', 'min': '0.01', 'step': '0.01'}}) }}
+                                </div>
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.amount) }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-check card p-3 h-100">
-                                    <input class="form-check-input" type="radio" name="{{ form.transactionStatus.vars.full_name }}" 
-                                           id="status_completed" value="Completed">
-                                    <label class="form-check-label w-100 d-flex align-items-center" for="status_completed">
-                                        <span class="badge bg-success me-2">Completed</span>
-                                        Successfully processed
-                                    </label>
+
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Quick Select Amount</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="10">$10</button>
+                                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="25">$25</button>
+                                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="50">$50</button>
+                                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="100">$100</button>
+                                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="250">$250</button>
+                                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="500">$500</button>
                                 </div>
                             </div>
                         </div>
-                        {{ form_errors(form.transactionStatus) }}
                     </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-eco btn-lg">
-                            <i class="bi bi-heart-fill"></i> Make Donation
+                    <!-- Goods Donation Section -->
+                    <div id="goods-section" class="donation-section" style="display: none;">
+                        <div class="section-header mb-4">
+                            <h5 class="text-info">
+                                <i class="bi bi-box-seam"></i> Goods Donation Details
+                            </h5>
+                            <hr class="border-info">
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-tag"></i> Type of Goods <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.goodsType, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'minlength': '3', 'maxlength': '255'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.goodsType) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-123"></i> Quantity <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.goodsQuantity, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'min': '1', 'type': 'number'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.goodsQuantity) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-star"></i> Condition <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.goodsCondition, {'attr': {'class': 'form-select form-select-lg', 'required': 'required'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.goodsCondition) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-text-paragraph"></i> Description <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.goodsDescription, {'attr': {'class': 'form-control', 'rows': 4, 'required': 'required', 'minlength': '10', 'maxlength': '1000'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.goodsDescription) }}
+                                </div>
+                                <small class="form-text text-muted">
+                                    Please provide details about the items you're donating (minimum 10 characters)
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-cash"></i> Estimated Value (Optional)
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-currency-dollar"></i>
+                                    </span>
+                                    {{ form_widget(form.estimatedValue, {'attr': {'class': 'form-control', 'min': '0', 'step': '0.01'}}) }}
+                                </div>
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.estimatedValue) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services Donation Section -->
+                    <div id="services-section" class="donation-section" style="display: none;">
+                        <div class="section-header mb-4">
+                            <h5 class="text-primary">
+                                <i class="bi bi-hand-thumbs-up"></i> Services Donation Details
+                            </h5>
+                            <hr class="border-primary">
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-briefcase"></i> Type of Service <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.serviceType, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'minlength': '3', 'maxlength': '255'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.serviceType) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-clock"></i> Estimated Hours <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.estimatedHours, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'min': '1', 'max': '1000', 'type': 'number'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.estimatedHours) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-calendar-check"></i> Available From <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.availabilityDate, {'attr': {'class': 'form-control form-control-lg', 'required': 'required'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.availabilityDate) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-award"></i> Skills / Expertise <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.skills, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'minlength': '3', 'maxlength': '255'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.skills) }}
+                                </div>
+                                <small class="form-text text-muted">
+                                    List your relevant skills (e.g., Teaching, Project Management, Data Analysis)
+                                </small>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-text-paragraph"></i> Service Description <span class="text-danger">*</span>
+                                </label>
+                                {{ form_widget(form.serviceDescription, {'attr': {'class': 'form-control', 'rows': 4, 'required': 'required', 'minlength': '10', 'maxlength': '1000'}}) }}
+                                <div class="invalid-feedback d-block">
+                                    {{ form_errors(form.serviceDescription) }}
+                                </div>
+                                <small class="form-text text-muted">
+                                    Describe the service you can provide and how it can help (minimum 10 characters)
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Donation Date -->
+                    <div class="row g-4 mt-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-calendar"></i> Donation Date
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-calendar-event"></i>
+                                </span>
+                                {{ form_widget(form.donationDate, {'attr': {'class': 'form-control'}}) }}
+                            </div>
+                            {{ form_errors(form.donationDate) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Transaction Status</label>
+                            <div class="alert alert-warning mb-0 d-flex align-items-center">
+                                <i class="bi bi-hourglass-split fs-4 me-3"></i>
+                                <div>
+                                    <strong>Pending</strong>
+                                    <small class="d-block">Your donation will be reviewed and processed</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-3 mt-5">
+                        <button type="submit" class="btn btn-eco btn-lg px-5 shadow" id="submitBtn">
+                            <i class="bi bi-heart-fill"></i> <span id="submitBtnText">Make Donation</span>
                         </button>
-                        <a href="{{ path('app_donation_index') }}" class="btn btn-outline-secondary btn-lg">
+                        <a href="{{ path('app_donation_index') }}" class="btn btn-outline-secondary btn-lg px-4">
                             <i class="bi bi-x-circle"></i> Cancel
                         </a>
                     </div>
@@ -131,24 +295,251 @@
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.quick-amount').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            document.querySelector('input[name$="[amount]"]').value = this.dataset.amount;
-        });
-    });
-});
-</script>
-
 <style>
-    .btn-outline-eco {
-        border-color: var(--primary-green);
-        color: var(--primary-green);
+    .bg-gradient-eco {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
     }
-    .btn-outline-eco:hover, .btn-outline-eco:focus {
-        background-color: var(--primary-green);
+
+    .btn-eco {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-eco:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
         color: white;
     }
+
+    .donation-type-card {
+        border-width: 2px;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .donation-type-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-check:checked + .btn-outline-success {
+        background-color: #28a745;
+        border-color: #28a745;
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-check:checked + .btn-outline-info {
+        background-color: #17a2b8;
+        border-color: #17a2b8;
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(23, 162, 184, 0.3);
+    }
+
+    .btn-check:checked + .btn-outline-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+    }
+
+    .donation-section {
+        padding: 30px;
+        border-radius: 12px;
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        margin-bottom: 30px;
+        animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header h5 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .section-header hr {
+        opacity: 0.5;
+        margin-top: 0;
+    }
+
+    .form-control-lg, .form-select-lg {
+        font-size: 1.1rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .quick-amount {
+        font-weight: 600;
+        padding: 0.5rem 1.5rem;
+        border-radius: 25px;
+        transition: all 0.2s ease;
+    }
+
+    .quick-amount:hover {
+        transform: scale(1.05);
+    }
+
+    .quick-amount.active {
+        background-color: #28a745 !important;
+        color: white !important;
+        border-color: #28a745 !important;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .alert {
+        border-radius: 10px;
+    }
+
+    .input-group-text {
+        font-weight: 600;
+    }
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const donationTypeRadios = document.querySelectorAll('input[name$="[donationType]"]');
+    const moneySection = document.getElementById('money-section');
+    const goodsSection = document.getElementById('goods-section');
+    const servicesSection = document.getElementById('services-section');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const form = document.getElementById('donationForm');
+
+    // Get all fields for each section
+    const moneyFields = moneySection.querySelectorAll('input, select, textarea');
+    const goodsFields = goodsSection.querySelectorAll('input, select, textarea');
+    const servicesFields = servicesSection.querySelectorAll('input, select, textarea');
+
+    function updateFormSections() {
+        const selectedType = document.querySelector('input[name$="[donationType]"]:checked').value;
+        
+        // Hide all sections first
+        moneySection.style.display = 'none';
+        goodsSection.style.display = 'none';
+        servicesSection.style.display = 'none';
+
+        // Disable all fields
+        moneyFields.forEach(field => field.removeAttribute('required'));
+        goodsFields.forEach(field => field.removeAttribute('required'));
+        servicesFields.forEach(field => field.removeAttribute('required'));
+
+        // Show the selected section and enable its required fields
+        switch(selectedType) {
+            case 'Money':
+                moneySection.style.display = 'block';
+                submitBtnText.textContent = 'Donate Now';
+                moneySection.querySelectorAll('[data-required]').forEach(field => {
+                    field.setAttribute('required', 'required');
+                });
+                break;
+            case 'Goods':
+                goodsSection.style.display = 'block';
+                submitBtnText.textContent = 'Submit Goods Donation';
+                goodsSection.querySelectorAll('[data-required]').forEach(field => {
+                    field.setAttribute('required', 'required');
+                });
+                break;
+            case 'Services':
+                servicesSection.style.display = 'block';
+                submitBtnText.textContent = 'Offer Services';
+                servicesSection.querySelectorAll('[data-required]').forEach(field => {
+                    field.setAttribute('required', 'required');
+                });
+                break;
+        }
+    }
+
+    // Listen for donation type changes
+    donationTypeRadios.forEach(function(radio) {
+        radio.addEventListener('change', updateFormSections);
+    });
+
+    // Quick amount buttons for money donations
+    document.querySelectorAll('.quick-amount').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            // Remove active class from all buttons
+            document.querySelectorAll('.quick-amount').forEach(b => b.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Set the amount
+            const amountInput = document.querySelector('input[name$="[amount]"]');
+            if (amountInput) {
+                amountInput.value = this.dataset.amount;
+            }
+        });
+    });
+
+    // Form validation on submit
+    form.addEventListener('submit', function(e) {
+        const selectedType = document.querySelector('input[name$="[donationType]"]:checked').value;
+        let isValid = true;
+        let errorMessages = [];
+
+        // Validate based on donation type
+        if (selectedType === 'Money') {
+            const amount = form.querySelector('input[name$="[amount]"]').value;
+            if (!amount || parseFloat(amount) <= 0) {
+                isValid = false;
+                errorMessages.push('Please enter a valid donation amount greater than $0');
+            }
+        } else if (selectedType === 'Goods') {
+            const goodsType = form.querySelector('input[name$="[goodsType]"]').value;
+            const quantity = form.querySelector('input[name$="[goodsQuantity]"]').value;
+            const description = form.querySelector('textarea[name$="[goodsDescription]"]').value;
+            
+            if (!goodsType || goodsType.trim().length < 3) {
+                isValid = false;
+                errorMessages.push('Please enter a valid type of goods (minimum 3 characters)');
+            }
+            if (!quantity || parseInt(quantity) < 1) {
+                isValid = false;
+                errorMessages.push('Please enter a valid quantity (minimum 1)');
+            }
+            if (!description || description.trim().length < 10) {
+                isValid = false;
+                errorMessages.push('Please provide a description (minimum 10 characters)');
+            }
+        } else if (selectedType === 'Services') {
+            const serviceType = form.querySelector('input[name$="[serviceType]"]').value;
+            const hours = form.querySelector('input[name$="[estimatedHours]"]').value;
+            const description = form.querySelector('textarea[name$="[serviceDescription]"]').value;
+            
+            if (!serviceType || serviceType.trim().length < 3) {
+                isValid = false;
+                errorMessages.push('Please enter a valid type of service (minimum 3 characters)');
+            }
+            if (!hours || parseInt(hours) < 1) {
+                isValid = false;
+                errorMessages.push('Please enter valid estimated hours (minimum 1)');
+            }
+            if (!description || description.trim().length < 10) {
+                isValid = false;
+                errorMessages.push('Please provide a service description (minimum 10 characters)');
+            }
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fix the following errors:\n\n' + errorMessages.join('\n'));
+            return false;
+        }
+    });
+
+    // Initialize form sections
+    updateFormSections();
+});
+</script>
 {% endblock %}

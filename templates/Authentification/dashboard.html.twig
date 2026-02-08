@@ -109,6 +109,24 @@
                 </div>
             </div>
         </div>
+        <div class="col-md-3">
+            <div class="card card-eco shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">GPS Locations</h6>
+                            <h2 class="mb-0">{{ gpsLocations|default(0) }}</h2>
+                        </div>
+                        <div class="display-6 text-eco opacity-50">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                    </div>
+                    <a href="{{ path('app_gps_map_index') }}" class="btn btn-sm btn-eco-outline mt-3">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Quick Actions -->
@@ -154,24 +172,46 @@
                         </div>
                     </div>
                     <div class="row g-3 mt-1">
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <a href="{{ path('app_forum_index') }}" class="card text-decoration-none h-100 border-hover">
                                 <div class="card-body d-flex align-items-center p-3">
                                     <i class="bi bi-people-fill display-6 text-eco me-3"></i>
                                     <div>
                                         <h6 class="mb-0">Browse Forum</h6>
-                                        <small class="text-muted">View all community discussions</small>
+                                        <small class="text-muted">Community discussions</small>
                                     </div>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <a href="{{ path('app_forum_my_topics') }}" class="card text-decoration-none h-100 border-hover">
                                 <div class="card-body d-flex align-items-center p-3">
                                     <i class="bi bi-journal-text display-6 text-eco me-3"></i>
                                     <div>
                                         <h6 class="mb-0">My Forum Topics</h6>
-                                        <small class="text-muted">Manage your topics & replies</small>
+                                        <small class="text-muted">Your topics & replies</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ path('app_gps_map_new') }}" class="card text-decoration-none h-100 border-hover">
+                                <div class="card-body d-flex align-items-center p-3">
+                                    <i class="bi bi-geo-alt-fill display-6 text-eco me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">Add GPS Location</h6>
+                                        <small class="text-muted">Mark a new spot</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ path('app_gps_map_index') }}" class="card text-decoration-none h-100 border-hover">
+                                <div class="card-body d-flex align-items-center p-3">
+                                    <i class="bi bi-map display-6 text-eco me-3"></i>
+                                    <div>
+                                        <h6 class="mb-0">View GPS Map</h6>
+                                        <small class="text-muted">See all locations</small>
                                     </div>
                                 </div>
                             </a>

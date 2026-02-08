@@ -44,24 +44,29 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="display-4 text-success mb-2">
-                        <i class="bi bi-trash3"></i>
+            <a href="{{ path('app_admin_donations') }}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="display-4 text-danger mb-2">
+                            <i class="bi bi-heart"></i>
+                        </div>
+                        <h6 class="text-muted">Donations</h6>
+                        <h2 class="mb-0">{{ totalDonations }}</h2>
+                        {% if pendingDonations > 0 %}
+                        <small class="text-warning"><i class="bi bi-hourglass-split"></i> {{ pendingDonations }} pending</small>
+                        {% endif %}
                     </div>
-                    <h6 class="text-muted">Waste Collections</h6>
-                    <h2 class="mb-0">--</h2>
                 </div>
-            </div>
+            </a>
         </div>
         <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
-                    <div class="display-4 text-info mb-2">
-                        <i class="bi bi-shop"></i>
+                    <div class="display-4 text-success mb-2">
+                        <i class="bi bi-currency-dollar"></i>
                     </div>
-                    <h6 class="text-muted">Recycling Buyers</h6>
-                    <h2 class="mb-0">--</h2>
+                    <h6 class="text-muted">Total Amount</h6>
+                    <h2 class="mb-0">${{ totalDonationAmount|number_format(0) }}</h2>
                 </div>
             </div>
         </div>
@@ -111,11 +116,14 @@
                                 <br><small class="text-muted">Manage recycling buyer registrations</small>
                             </div>
                         </a>
-                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <a href="{{ path('app_admin_donations') }}" class="list-group-item list-group-item-action d-flex align-items-center">
                             <i class="bi bi-heart me-3 text-danger"></i>
                             <div>
                                 <strong>Donations</strong>
-                                <br><small class="text-muted">Track and manage donations</small>
+                                <br><small class="text-muted">Review and accept pending donations</small>
+                                {% if pendingDonations > 0 %}
+                                <span class="badge bg-warning text-dark ms-2">{{ pendingDonations }} pending</span>
+                                {% endif %}
                             </div>
                         </a>
                         <a href="{{ path('app_admin_forum_topics') }}" class="list-group-item list-group-item-action d-flex align-items-center">

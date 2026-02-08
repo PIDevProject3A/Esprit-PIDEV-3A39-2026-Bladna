@@ -1,0 +1,163 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Donation #{{ donation.id }} - Admin{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="bi bi-heart-fill text-danger"></i> Donation #{{ donation.id }}
+                    </h2>
+                    <p class="text-muted mb-0">View donation details</p>
+                </div>
+                <a href="{{ path('app_admin_donations') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+            </div>
+
+            <!-- Status Card -->
+            <div class="card shadow-sm mb-4 {% if donation.transactionStatus.value == 'Pending' %}border-warning{% else %}border-success{% endif %}">
+                <div class="card-body text-center py-4">
+                    {% if donation.transactionStatus.value == 'Pending' %}
+                        <i class="bi bi-hourglass-split display-4 text-warning"></i>
+                        <h4 class="mt-2 text-warning">Pending Approval</h4>
+                        <p class="text-muted mb-3">This donation is waiting for admin approval</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <form method="post" action="{{ path('app_admin_donation_accept', {id: donation.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('accept_donation_' ~ donation.id) }}">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="bi bi-check-circle"></i> Accept Donation
+                                </button>
+                            </form>
+                            <form method="post" action="{{ path('app_admin_donation_reject', {id: donation.id}) }}" onsubmit="return confirm('Are you sure you want to reject this donation?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('reject_donation_' ~ donation.id) }}">
+                                <button type="submit" class="btn btn-outline-danger btn-lg">
+                                    <i class="bi bi-x-circle"></i> Reject
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <i class="bi bi-check-circle display-4 text-success"></i>
+                        <h4 class="mt-2 text-success">Completed</h4>
+                        <p class="text-muted mb-0">This donation has been accepted</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Donor Info -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> Donor Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-eco text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                            {{ donation.user.firstName|first }}{{ donation.user.lastName|first }}
+                        </div>
+                        <div>
+                            <h5 class="mb-1">{{ donation.user.firstName }} {{ donation.user.lastName }}</h5>
+                            <p class="text-muted mb-0">
+                                <i class="bi bi-envelope"></i> {{ donation.user.email }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Donation Details -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Donation Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Donation Type</label>
+                            <div>
+                                {% if donation.donationType.value == 'Money' %}
+                                    <span class="badge bg-success fs-6"><i class="bi bi-currency-dollar"></i> Money</span>
+                                {% elseif donation.donationType.value == 'Goods' %}
+                                    <span class="badge bg-info fs-6"><i class="bi bi-box"></i> Goods</span>
+                                {% else %}
+                                    <span class="badge bg-primary fs-6"><i class="bi bi-gear"></i> Services</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Donation Date</label>
+                            <div class="fw-bold">{{ donation.donationDate|date('F j, Y \\a\\t g:i A') }}</div>
+                        </div>
+                    </div>
+
+                    {% if donation.donationType.value == 'Money' %}
+                        <div class="row">
+                            <div class="col-12">
+                                <label class="text-muted small">Amount</label>
+                                <div class="display-6 text-success fw-bold">${{ donation.amount|number_format(2) }}</div>
+                            </div>
+                        </div>
+                    {% elseif donation.donationType.value == 'Goods' %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Goods Type</label>
+                                <div class="fw-bold">{{ donation.goodsType ?? 'N/A' }}</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Quantity</label>
+                                <div class="fw-bold">{{ donation.goodsQuantity ?? 'N/A' }}</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Condition</label>
+                                <div class="fw-bold">{{ donation.goodsCondition ?? 'N/A' }}</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Estimated Value</label>
+                                <div class="fw-bold">{% if donation.estimatedValue %}${{ donation.estimatedValue|number_format(2) }}{% else %}N/A{% endif %}</div>
+                            </div>
+                            {% if donation.goodsDescription %}
+                            <div class="col-12">
+                                <label class="text-muted small">Description</label>
+                                <div class="p-3 bg-light rounded">{{ donation.goodsDescription }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Service Type</label>
+                                <div class="fw-bold">{{ donation.serviceType ?? 'N/A' }}</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Estimated Hours</label>
+                                <div class="fw-bold">{{ donation.estimatedHours ?? 'N/A' }} hours</div>
+                            </div>
+                            {% if donation.skills %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Skills</label>
+                                <div class="fw-bold">{{ donation.skills }}</div>
+                            </div>
+                            {% endif %}
+                            {% if donation.availabilityDate %}
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted small">Availability Date</label>
+                                <div class="fw-bold">{{ donation.availabilityDate|date('F j, Y') }}</div>
+                            </div>
+                            {% endif %}
+                            {% if donation.serviceDescription %}
+                            <div class="col-12">
+                                <label class="text-muted small">Description</label>
+                                <div class="p-3 bg-light rounded">{{ donation.serviceDescription }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

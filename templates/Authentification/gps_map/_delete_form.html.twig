@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_gps_map_delete', {'id': gps_map.id}) }}" onsubmit="return confirm('Are you sure you want to delete this GPS location? This action cannot be undone.');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ gps_map.id) }}">
+    <button type="submit" class="btn btn-danger">
+        <i class="bi bi-trash"></i> Delete GPS Location
+    </button>
+</form>
