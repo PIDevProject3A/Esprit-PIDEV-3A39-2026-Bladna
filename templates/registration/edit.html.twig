@@ -76,17 +76,6 @@
                             }) }}
                         </div>
 
-                        <div class="mb-3" id="reference-field-wrapper">
-                            {{ form_label(form.paymentReceipt, 'Reference (optional)') }}
-                            {{ form_widget(form.paymentReceipt, {
-                                attr: {
-                                    class: 'form-control',
-                                    placeholder: 'Receipt or transaction reference'
-                                }
-                            }) }}
-                            <small class="text-muted d-none" id="reference-cash-hint">Not used for Cash payment.</small>
-                        </div>
-
                         {# Printable payment receipt #}
                         <div class="mb-4 p-3 border rounded bg-light" id="payment-receipt-block">
                             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -103,8 +92,7 @@
                                 <p class="mb-1"><strong>Location:</strong> <span id="receipt-event-location">{{ event.location }}</span></p>
                                 <p class="mb-1"><strong>Date & time:</strong> <span id="receipt-event-date">{{ event.eventDate|date('d/m/Y H:i') }}</span></p>
                                 <p class="mb-1"><strong>Amount:</strong> <span id="receipt-amount" class="fw-bold">—</span> TND</p>
-                                <p class="mb-1"><strong>Payment method:</strong> <span id="receipt-method">—</span></p>
-                                <p class="mb-0"><strong>Reference:</strong> <span id="receipt-ref">—</span></p>
+                                <p class="mb-0"><strong>Payment method:</strong> <span id="receipt-method">—</span></p>
                             </div>
                         </div>
 
@@ -149,22 +137,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     var amountInput = document.querySelector('input[name*="[amount]"]');
     var methodSelect = document.querySelector('select[name*="[paymentMethod]"]');
-    var refInput = document.querySelector('input[name*="[paymentReceipt]"]');
     var receiptAmount = document.getElementById('receipt-amount');
     var receiptMethod = document.getElementById('receipt-method');
-    var receiptRef = document.getElementById('receipt-ref');
-    var refWrapper = document.getElementById('reference-field-wrapper');
-    var cashHint = document.getElementById('reference-cash-hint');
-
-    function toggleReferenceForCash() {
-        var isCash = methodSelect && methodSelect.value === 'CASH';
-        if (refInput) {
-            refInput.disabled = isCash;
-            if (isCash) refInput.value = '';
-        }
-        if (refWrapper) refWrapper.classList.toggle('opacity-75', isCash);
-        if (cashHint) cashHint.classList.toggle('d-none', !isCash);
-    }
 
     function updateReceipt() {
         if (receiptAmount && amountInput) {
@@ -175,21 +149,11 @@ document.addEventListener('DOMContentLoaded', function() {
             var opt = methodSelect.options[methodSelect.selectedIndex];
             receiptMethod.textContent = opt ? opt.text : '—';
         }
-        if (receiptRef && refInput) {
-            receiptRef.textContent = (refInput.value && refInput.value.trim()) ? refInput.value.trim() : '—';
-        }
     }
 
-    if (methodSelect) {
-        methodSelect.addEventListener('change', function() {
-            toggleReferenceForCash();
-            updateReceipt();
-        });
-    }
+    if (methodSelect) methodSelect.addEventListener('change', updateReceipt);
     if (amountInput) { amountInput.addEventListener('input', updateReceipt); amountInput.addEventListener('change', updateReceipt); }
-    if (refInput) refInput.addEventListener('input', updateReceipt);
 
-    toggleReferenceForCash();
     updateReceipt();
 });
 </script>

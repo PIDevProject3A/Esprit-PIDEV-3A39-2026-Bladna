@@ -26,11 +26,6 @@
 
                 <dt class="col-sm-3">Payment Method</dt>
                 <dd class="col-sm-9">{{ registration.paymentMethod.value }}</dd>
-
-                {% if registration.paymentMethod.value != 'Cash' %}
-                <dt class="col-sm-3">Reference / Receipt</dt>
-                <dd class="col-sm-9">{{ registration.paymentReceipt|default('-') }}</dd>
-                {% endif %}
             </dl>
         </div>
     </div>

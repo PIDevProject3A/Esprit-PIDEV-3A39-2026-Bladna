@@ -57,6 +57,21 @@ class RegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($registration->getPaymentMethod() === \App\Enum\PaymentMethod::CREDIT_CARD) {
+                $cardNumber = trim((string) $form->get('cardNumber')->getData());
+                $cardExpiry = trim((string) $form->get('cardExpiry')->getData());
+                $cardCvc = trim((string) $form->get('cardCvc')->getData());
+                $postalCode = trim((string) $registration->getBillingPostalCode() ?? '');
+                if ($cardNumber === '' || $cardExpiry === '' || $cardCvc === '' || $postalCode === '') {
+                    $this->addFlash('danger', 'You must fill in all fields: card number, MM/AA, CVC and postal code.');
+                    return $this->render('registration/new.html.twig', [
+                        'registration' => $registration,
+                        'event' => $event,
+                        'form' => $form,
+                    ]);
+                }
+            }
+
             $registration->setRegistrationDate(new \DateTime());
             $entityManager->persist($registration);
             $entityManager->flush();

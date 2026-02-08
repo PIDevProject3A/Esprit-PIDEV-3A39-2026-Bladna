@@ -34,7 +34,22 @@ class Registration
     private ?PaymentMethod $paymentMethod = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $paymentReceipt = null;
+    private ?string $cardholderName = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $billingCountry = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $billingLine1 = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $billingLine2 = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $billingPostalCode = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $billingCity = null;
 
     public function getId(): ?int
     {
@@ -96,14 +111,69 @@ class Registration
         return $this;
     }
 
-    public function getPaymentReceipt(): ?string
+    public function getCardholderName(): ?string
     {
-        return $this->paymentReceipt;
+        return $this->cardholderName;
     }
 
-    public function setPaymentReceipt(?string $paymentReceipt): static
+    public function setCardholderName(?string $cardholderName): static
     {
-        $this->paymentReceipt = $paymentReceipt;
+        $this->cardholderName = $cardholderName;
+        return $this;
+    }
+
+    public function getBillingCountry(): ?string
+    {
+        return $this->billingCountry;
+    }
+
+    public function setBillingCountry(?string $billingCountry): static
+    {
+        $this->billingCountry = $billingCountry;
+        return $this;
+    }
+
+    public function getBillingLine1(): ?string
+    {
+        return $this->billingLine1;
+    }
+
+    public function setBillingLine1(?string $billingLine1): static
+    {
+        $this->billingLine1 = $billingLine1;
+        return $this;
+    }
+
+    public function getBillingLine2(): ?string
+    {
+        return $this->billingLine2;
+    }
+
+    public function setBillingLine2(?string $billingLine2): static
+    {
+        $this->billingLine2 = $billingLine2;
+        return $this;
+    }
+
+    public function getBillingPostalCode(): ?string
+    {
+        return $this->billingPostalCode;
+    }
+
+    public function setBillingPostalCode(?string $billingPostalCode): static
+    {
+        $this->billingPostalCode = $billingPostalCode;
+        return $this;
+    }
+
+    public function getBillingCity(): ?string
+    {
+        return $this->billingCity;
+    }
+
+    public function setBillingCity(?string $billingCity): static
+    {
+        $this->billingCity = $billingCity;
         return $this;
     }
 }

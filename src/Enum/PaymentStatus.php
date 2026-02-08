@@ -4,7 +4,7 @@ namespace App\Enum;
 
 enum PaymentStatus: string
 {
-    case PENDING = 'Pending';
-    case COMPLETED = 'Completed';
-    case FAILED = 'Failed';
+    case PENDING = 'pending';
+    case COMPLETED = 'completed';
+    case FAILED = 'failed';
 }

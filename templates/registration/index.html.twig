@@ -30,7 +30,6 @@
                     <select name="payment_method" id="payment_method" class="form-select">
                         <option value="">All methods</option>
                         <option value="Credit Card" {{ filter_payment_method|default('') == 'Credit Card' ? 'selected' : '' }}>Credit Card</option>
-                        <option value="PayPal" {{ filter_payment_method|default('') == 'PayPal' ? 'selected' : '' }}>PayPal</option>
                         <option value="Cash" {{ filter_payment_method|default('') == 'Cash' ? 'selected' : '' }}>Cash</option>
                     </select>
                 </div>
