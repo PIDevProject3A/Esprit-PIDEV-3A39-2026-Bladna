@@ -8,13 +8,13 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * Initial migration: Creates all application tables (SQLite version)
+ * Consolidated migration: Creates all application tables for SQLite
  */
-final class Version20260131000002 extends AbstractMigration
+final class Version20260208000001 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Creates all application tables for SQLite: users, waste_collection, recycling_buyers, donations, events, transactions, gps_map, transparency_dashboard, admin_accounts, notifications, payment_system';
+        return 'Creates all application tables: users, waste_collection, recycling_buyers, donations, events, transactions, gps_map, transparency_dashboard, admin_accounts, notifications, payment_system';
     }
 
     public function up(Schema $schema): void
@@ -34,19 +34,23 @@ final class Version20260131000002 extends AbstractMigration
             updated_at DATETIME NOT NULL
         )');
 
-        // Waste Collection table
+        // Waste Collection table (with collector_id, description, created_at, updated_at, unit)
         $this->addSql('CREATE TABLE waste_collection (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
+            collector_id INTEGER DEFAULT NULL,
             location_name VARCHAR(255) NOT NULL,
-            waste_type VARCHAR(50) NOT NULL,
+            waste_type VARCHAR(255) NOT NULL,
             quantity DOUBLE PRECISION NOT NULL,
             collection_date DATETIME NOT NULL,
             gps_location VARCHAR(255) DEFAULT NULL,
-            status VARCHAR(50) NOT NULL,
-            CONSTRAINT fk_waste_collection_user FOREIGN KEY (user_id) REFERENCES users (id)
+            status VARCHAR(255) NOT NULL,
+            description CLOB DEFAULT NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME DEFAULT NULL,
+            unit VARCHAR(10) DEFAULT NULL,
+            CONSTRAINT FK_9DD22100670BAFFE FOREIGN KEY (collector_id) REFERENCES users (id) ON UPDATE NO ACTION ON DELETE NO ACTION NOT DEFERRABLE INITIALLY IMMEDIATE
         )');
-        $this->addSql('CREATE INDEX idx_waste_collection_user ON waste_collection (user_id)');
+        $this->addSql('CREATE INDEX IDX_9DD22100670BAFFE ON waste_collection (collector_id)');
 
         // Recycling Buyers table
         $this->addSql('CREATE TABLE recycling_buyers (
@@ -126,13 +130,14 @@ final class Version20260131000002 extends AbstractMigration
             budget_used DECIMAL(10, 2) DEFAULT NULL
         )');
 
-        // Admin Accounts table
+        // Admin Accounts table (with password and unique email)
         $this->addSql('CREATE TABLE admin_accounts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             first_name VARCHAR(255) NOT NULL,
             last_name VARCHAR(255) NOT NULL,
-            email VARCHAR(255) NOT NULL,
-            admin_type VARCHAR(50) NOT NULL,
+            email VARCHAR(255) NOT NULL UNIQUE,
+            password VARCHAR(255) NOT NULL,
+            admin_type VARCHAR(255) NOT NULL,
             created_at DATETIME NOT NULL
         )');
 
@@ -175,6 +180,13 @@ final class Version20260131000002 extends AbstractMigration
         $this->addSql('CREATE INDEX idx_messenger_messages_queue_name ON messenger_messages (queue_name)');
         $this->addSql('CREATE INDEX idx_messenger_messages_available_at ON messenger_messages (available_at)');
         $this->addSql('CREATE INDEX idx_messenger_messages_delivered_at ON messenger_messages (delivered_at)');
+
+        // Doctrine migration versions table
+        $this->addSql('CREATE TABLE IF NOT EXISTS doctrine_migration_versions (
+            version VARCHAR(191) NOT NULL PRIMARY KEY,
+            executed_at DATETIME DEFAULT NULL,
+            execution_time INTEGER DEFAULT NULL
+        )');
     }
 
     public function down(Schema $schema): void

@@ -20,13 +20,13 @@ class DashboardController extends AbstractController
         $user = $this->getUser();
 
         // Get counts for the current user
-        $wasteCollections = $wasteCollectionRepository->count(['user' => $user]);
+        $wasteCollections = $wasteCollectionRepository->count(['collector' => $user]);
         $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
         $donations = $donationRepository->count(['user' => $user]);
 
         // Get recent items
         $recentCollections = $wasteCollectionRepository->findBy(
-            ['user' => $user],
+            ['collector' => $user],
             ['collectionDate' => 'DESC'],
             5
         );
