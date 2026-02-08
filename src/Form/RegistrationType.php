@@ -25,10 +25,28 @@ class RegistrationType extends AbstractType
                 'label' => 'Payment Method',
                 'choice_label' => static fn (PaymentMethod $m) => $m->value,
             ])
-            ->add('paymentReceipt', TextType::class, [
-                'label' => 'Reference / Payment Receipt',
+            ->add('billingPostalCode', TextType::class, [
+                'label' => 'Postal code',
                 'required' => false,
-                'attr' => ['placeholder' => 'Receipt number or reference'],
+                'attr' => ['placeholder' => 'Postal code'],
+            ])
+            ->add('cardNumber', TextType::class, [
+                'label' => 'Card number',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['placeholder' => '1234 1234 1234 1234', 'maxlength' => 19, 'autocomplete' => 'cc-number'],
+            ])
+            ->add('cardExpiry', TextType::class, [
+                'label' => 'Expiry date',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['placeholder' => 'MM/AA', 'maxlength' => 7, 'autocomplete' => 'cc-exp'],
+            ])
+            ->add('cardCvc', TextType::class, [
+                'label' => 'CVC',
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['placeholder' => 'CVC', 'maxlength' => 4, 'autocomplete' => 'cc-csc'],
             ]);
     }
 
