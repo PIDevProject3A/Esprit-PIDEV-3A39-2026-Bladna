@@ -1,0 +1,69 @@
+{{ form_start(form) }}
+
+<div class="mb-3">
+    {{ form_label(form.name, 'Event Name') }}
+    {{ form_widget(form.name, {
+        attr: {
+            class: 'form-control',
+            placeholder: 'Enter event name'
+        }
+    }) }}
+</div>
+
+<div class="mb-3">
+    {{ form_label(form.description, 'Description') }}
+    {{ form_widget(form.description, {
+        attr: {
+            class: 'form-control',
+            placeholder: 'Describe the event'
+        }
+    }) }}
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.location, 'Location') }}
+        {{ form_widget(form.location, {
+            attr: {
+                class: 'form-control',
+                placeholder: 'Event address'
+            }
+        }) }}
+    </div>
+
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.eventDate, 'Date & Time') }}
+        {{ form_widget(form.eventDate, {
+            attr: {
+                class: 'form-control'
+            }
+        }) }}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.budget, 'Organization Budget (TND)') }}
+        {{ form_widget(form.budget, {
+            attr: {
+                class: 'form-control',
+                placeholder: 'Budget in TND'
+            }
+        }) }}
+    </div>
+
+    <div class="col-md-6 mb-3">
+        {{ form_label(form.status, 'Status') }}
+        {{ form_widget(form.status, {
+            attr: {
+                class: 'form-select'
+            }
+        }) }}
+    </div>
+</div>
+
+<button class="btn btn-eco">
+    {{ button_label|default('Create') }}
+</button>
+
+{{ form_end(form) }}

@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Event;
+use App\Enum\EventStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -14,6 +15,32 @@ class EventRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Event::class);
+    }
+
+    /**
+     * Recherche et filtre les événements par lieu et/ou statut.
+     *
+     * @return Event[]
+     */
+    public function searchByLocationAndStatus(?string $location = null, ?string $status = null): array
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->orderBy('e.eventDate', 'DESC');
+
+        if ($location !== null && $location !== '') {
+            $qb->andWhere('e.location LIKE :location')
+                ->setParameter('location', '%' . $location . '%');
+        }
+
+        if ($status !== null && $status !== '') {
+            $enumStatus = EventStatus::tryFrom($status);
+            if ($enumStatus !== null) {
+                $qb->andWhere('e.status = :status')
+                    ->setParameter('status', $enumStatus);
+            }
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     /**

@@ -1,0 +1,196 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Registration{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+
+    <h2 class="text-eco mb-1">
+        <i class="bi bi-pencil-square"></i> Edit Registration
+    </h2>
+    <p class="text-muted mb-4">
+        Update your payment details for this event
+    </p>
+
+    <div class="row g-4">
+
+        {# LEFT CARD — EVENT INFO #}
+        <div class="col-md-4">
+            <div class="card shadow-sm border-top border-eco border-4 h-100">
+                <div class="card-body">
+
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="bg-eco bg-opacity-10 text-eco rounded-circle p-2">
+                            <i class="bi bi-stars fs-4"></i>
+                        </div>
+                        <h5 class="mb-0 fw-bold">
+                            {{ event.name }}
+                        </h5>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 mb-2 text-muted">
+                        <i class="bi bi-geo-alt text-eco"></i>
+                        {{ event.location }}
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 mb-2 text-muted">
+                        <i class="bi bi-calendar-event text-eco"></i>
+                        {{ event.eventDate|date('d/m/Y') }}
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 text-muted">
+                        <i class="bi bi-clock text-eco"></i>
+                        {{ event.eventDate|date('H:i') }}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        {# RIGHT CARD — PAYMENT FORM #}
+        <div class="col-md-8">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-1">Payment Information</h5>
+                    <p class="text-muted mb-4">
+                        Update your payment details
+                    </p>
+
+                    {{ form_start(form) }}
+
+                        <div class="mb-3">
+                            {{ form_label(form.amount, 'Amount (TND)') }}
+                            {{ form_widget(form.amount, {
+                                attr: {
+                                    class: 'form-control',
+                                    placeholder: 'Enter amount'
+                                }
+                            }) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.paymentMethod, 'Payment Method') }}
+                            {{ form_widget(form.paymentMethod, {
+                                attr: { class: 'form-select' }
+                            }) }}
+                        </div>
+
+                        <div class="mb-3" id="reference-field-wrapper">
+                            {{ form_label(form.paymentReceipt, 'Reference (optional)') }}
+                            {{ form_widget(form.paymentReceipt, {
+                                attr: {
+                                    class: 'form-control',
+                                    placeholder: 'Receipt or transaction reference'
+                                }
+                            }) }}
+                            <small class="text-muted d-none" id="reference-cash-hint">Not used for Cash payment.</small>
+                        </div>
+
+                        {# Printable payment receipt #}
+                        <div class="mb-4 p-3 border rounded bg-light" id="payment-receipt-block">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0 fw-bold text-eco">
+                                    <i class="bi bi-receipt"></i> Payment receipt
+                                </h6>
+                                <button type="button" class="btn btn-outline-secondary btn-sm no-print" onclick="window.print();">
+                                    <i class="bi bi-printer"></i> Print receipt
+                                </button>
+                            </div>
+                            <p class="d-none d-print-block text-center fw-bold mb-2" style="font-size: 1.1rem;">PAYMENT RECEIPT</p>
+                            <div id="receipt-content" class="small">
+                                <p class="mb-1"><strong>Event:</strong> <span id="receipt-event-name">{{ event.name }}</span></p>
+                                <p class="mb-1"><strong>Location:</strong> <span id="receipt-event-location">{{ event.location }}</span></p>
+                                <p class="mb-1"><strong>Date & time:</strong> <span id="receipt-event-date">{{ event.eventDate|date('d/m/Y H:i') }}</span></p>
+                                <p class="mb-1"><strong>Amount:</strong> <span id="receipt-amount" class="fw-bold">—</span> TND</p>
+                                <p class="mb-1"><strong>Payment method:</strong> <span id="receipt-method">—</span></p>
+                                <p class="mb-0"><strong>Reference:</strong> <span id="receipt-ref">—</span></p>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-eco w-100 mt-3">
+                            <i class="bi bi-check-circle"></i> Update Registration
+                        </button>
+
+                    {{ form_end(form) }}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <a href="{{ path('app_registration_index') }}" class="btn btn-link text-eco mt-4 no-print">
+        <i class="bi bi-arrow-left"></i> Back to my registrations
+    </a>
+
+</div>
+
+<style>
+    @media print {
+        body * { visibility: hidden; }
+        #payment-receipt-block,
+        #payment-receipt-block * { visibility: visible; }
+        #payment-receipt-block {
+            position: absolute; left: 0; top: 0;
+            width: 100%; max-width: 100%;
+            border: 2px solid #333 !important;
+            background: #fff !important;
+            padding: 1.5rem !important;
+            box-shadow: none;
+        }
+        .no-print { display: none !important; }
+        #receipt-content { font-size: 1rem; }
+        #receipt-content p { margin-bottom: 0.4rem; }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var amountInput = document.querySelector('input[name*="[amount]"]');
+    var methodSelect = document.querySelector('select[name*="[paymentMethod]"]');
+    var refInput = document.querySelector('input[name*="[paymentReceipt]"]');
+    var receiptAmount = document.getElementById('receipt-amount');
+    var receiptMethod = document.getElementById('receipt-method');
+    var receiptRef = document.getElementById('receipt-ref');
+    var refWrapper = document.getElementById('reference-field-wrapper');
+    var cashHint = document.getElementById('reference-cash-hint');
+
+    function toggleReferenceForCash() {
+        var isCash = methodSelect && methodSelect.value === 'CASH';
+        if (refInput) {
+            refInput.disabled = isCash;
+            if (isCash) refInput.value = '';
+        }
+        if (refWrapper) refWrapper.classList.toggle('opacity-75', isCash);
+        if (cashHint) cashHint.classList.toggle('d-none', !isCash);
+    }
+
+    function updateReceipt() {
+        if (receiptAmount && amountInput) {
+            var v = amountInput.value;
+            receiptAmount.textContent = v === '' ? '—' : (parseFloat(v) || '—');
+        }
+        if (receiptMethod && methodSelect) {
+            var opt = methodSelect.options[methodSelect.selectedIndex];
+            receiptMethod.textContent = opt ? opt.text : '—';
+        }
+        if (receiptRef && refInput) {
+            receiptRef.textContent = (refInput.value && refInput.value.trim()) ? refInput.value.trim() : '—';
+        }
+    }
+
+    if (methodSelect) {
+        methodSelect.addEventListener('change', function() {
+            toggleReferenceForCash();
+            updateReceipt();
+        });
+    }
+    if (amountInput) { amountInput.addEventListener('input', updateReceipt); amountInput.addEventListener('change', updateReceipt); }
+    if (refInput) refInput.addEventListener('input', updateReceipt);
+
+    toggleReferenceForCash();
+    updateReceipt();
+});
+</script>
+{% endblock %}

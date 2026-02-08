@@ -2,6 +2,8 @@
 
 namespace App\Controller\Authentification;
 
+use App\Entity\AdminAccount;
+use App\Entity\User;
 use App\Repository\DonationRepository;
 use App\Repository\RecyclingBuyerRepository;
 use App\Repository\WasteCollectionRepository;
@@ -19,25 +21,34 @@ class DashboardController extends AbstractController
     ): Response {
         $user = $this->getUser();
 
-        // Get counts for the current user
-        $wasteCollections = $wasteCollectionRepository->count(['user' => $user]);
-        $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
-        $donations = $donationRepository->count(['user' => $user]);
+        $userTypeLabel = $user instanceof User
+            ? $user->getUserType()->value
+            : ($user instanceof AdminAccount ? $user->getAdminType()->value : 'User');
 
-        // Get recent items
-        $recentCollections = $wasteCollectionRepository->findBy(
-            ['user' => $user],
-            ['collectionDate' => 'DESC'],
-            5
-        );
+        $wasteCollections = 0;
+        $recyclingBuyers = 0;
+        $donations = 0;
+        $recentCollections = [];
+        $recentDonations = [];
 
-        $recentDonations = $donationRepository->findBy(
-            ['user' => $user],
-            ['donationDate' => 'DESC'],
-            5
-        );
+        if ($user instanceof User) {
+            $wasteCollections = $wasteCollectionRepository->count(['user' => $user]);
+            $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
+            $donations = $donationRepository->count(['user' => $user]);
+            $recentCollections = $wasteCollectionRepository->findBy(
+                ['user' => $user],
+                ['collectionDate' => 'DESC'],
+                5
+            );
+            $recentDonations = $donationRepository->findBy(
+                ['user' => $user],
+                ['donationDate' => 'DESC'],
+                5
+            );
+        }
 
         return $this->render('Authentification/dashboard.html.twig', [
+            'userTypeLabel' => $userTypeLabel,
             'wasteCollections' => $wasteCollections,
             'recyclingBuyers' => $recyclingBuyers,
             'donations' => $donations,
