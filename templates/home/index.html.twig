@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Azmi{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="jumbotron bg-light p-5 rounded mt-4">
+        <h1 class="display-4">🚮 Système de Collecte et Recyclage Azmi</h1>
+        <p class="lead">Bienvenue sur notre plateforme de gestion des déchets et recyclage.</p>
+        <hr class="my-4">
+        <p>Soumettez vos collectes, trouvez des acheteurs et participez à la protection de l'environnement.</p>
+        <a class="btn btn-success btn-lg" href="{{ path('app_waste_collection_new') }}" role="button">
+            <i class="fas fa-plus-circle"></i> Soumettre une collecte
+        </a>
+        <a class="btn btn-primary btn-lg" href="{{ path('app_waste_collection_index') }}" role="button">
+            <i class="fas fa-list"></i> Voir les collectes
+        </a>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-recycle fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Collecte intelligente</h5>
+                    <p class="card-text">Soumettez vos déchets à recycler facilement.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-map-marker-alt fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Géolocalisation</h5>
+                    <p class="card-text">Trouvez les acheteurs les plus proches.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Suivi en temps réel</h5>
+                    <p class="card-text">Suivez le statut de vos collectes.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
