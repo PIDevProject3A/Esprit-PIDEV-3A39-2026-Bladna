@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forum Moderation - Topics{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-eco">
+                <i class="bi bi-shield-check"></i> Forum Moderation - Topics
+            </h1>
+            <p class="text-muted mb-0">Approve or reject topics pending validation</p>
+        </div>
+        <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-warning shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pending</h6>
+                            <h3 class="mb-0 text-warning">{{ pending_topics|length }}</h3>
+                        </div>
+                        <div class="text-warning" style="font-size: 2rem;">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total topics</h6>
+                            <h3 class="mb-0 text-success">{{ all_topics|length }}</h3>
+                        </div>
+                        <div class="text-success" style="font-size: 2rem;">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-primary shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex flex-column gap-2">
+                        <a href="{{ path('app_admin_forum_responses') }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-chat-left-text"></i> Moderate replies
+                        </a>
+                        <a href="{{ path('app_admin_forum_categories') }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-folder"></i> Manage categories
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if pending_topics is empty %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No topics pending validation.
+        </div>
+    {% else %}
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle"></i> Pending topics ({{ pending_topics|length }})
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%;">ID</th>
+                                <th style="width: 30%;">Title</th>
+                                <th style="width: 15%;">Author</th>
+                                <th style="width: 15%;">Category</th>
+                                <th style="width: 15%;">Date</th>
+                                <th style="width: 20%;" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for topic in pending_topics %}
+                                <tr>
+                                    <td><strong>#{{ topic.id }}</strong></td>
+                                    <td>
+                                        <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" 
+                                           class="text-decoration-none" target="_blank">
+                                            {{ topic.title }}
+                                        </a>
+                                        <br>
+                                        <small class="text-muted">{{ topic.content|slice(0, 100) }}...</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            {{ topic.author.firstName }} {{ topic.author.lastName }}<br>
+                                            <span class="text-muted">{{ topic.author.email }}</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            {{ topic.category.name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small>{{ topic.createdAt|date('d/m/Y H:i') }}</small>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group" role="group">
+                                            <form method="post" 
+                                                  action="{{ path('app_admin_forum_topic_approve', { id: topic.id }) }}" 
+                                                  class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('approve_topic_' ~ topic.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-success" 
+                                                        onclick="return confirm('Approve this topic?');">
+                                                    <i class="bi bi-check-circle"></i> Approve
+                                                </button>
+                                            </form>
+                                            <form method="post" 
+                                                  action="{{ path('app_admin_forum_topic_reject', { id: topic.id }) }}" 
+                                                  class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('reject_topic_' ~ topic.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-danger" 
+                                                        onclick="return confirm('Reject this topic?');">
+                                                    <i class="bi bi-x-circle"></i> Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

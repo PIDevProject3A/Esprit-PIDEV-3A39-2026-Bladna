@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ topic.title }}{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="mb-3">
+            <a href="{{ path('app_forum_index') }}" class="btn btn-sm btn-eco-outline">
+                <i class="bi bi-arrow-left"></i> Back to forum
+            </a>
+        </div>
+
+        <div class="card card-eco shadow-sm mb-4">
+            <div class="card-body">
+                <h1 class="h4 card-title mb-2">{{ topic.title }}</h1>
+                <p class="text-muted small mb-3">
+                    Category: <span class="fw-semibold">{{ topic.category.name }}</span><br>
+                    Created on {{ topic.createdAt|date('d/m/Y H:i') }}
+                    by {{ topic.author.firstName }} {{ topic.author.lastName }}
+                </p>
+                <p class="card-text">{{ topic.content }}</p>
+            </div>
+        </div>
+
+        <h2 class="h5 mb-3"><i class="bi bi-chat-left-text"></i> Replies</h2>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+
+        {% if posts is empty %}
+            <div class="alert alert-info">
+                No replies yet.
+            </div>
+        {% else %}
+            <div class="mb-4">
+                {% for post in posts %}
+                    <div class="card mb-2 shadow-sm" id="response-{{ post.id }}">
+                        <div class="card-body">
+                            <p class="mb-2">{{ post.content }}</p>
+                            <p class="text-muted small mb-0">
+                                by {{ post.author.firstName }} {{ post.author.lastName }}
+                                on {{ post.createdAt|date('d/m/Y H:i') }}
+                                {% if post.updatedAt and post.updatedAt != post.createdAt %}
+                                    <span class="text-muted">(edited {{ post.updatedAt|date('d/m/Y H:i') }})</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if app.user %}
+            <a href="{{ path('app_forum_topic_reply', { id: topic.id }) }}" class="btn btn-eco">
+                <i class="bi bi-reply-fill"></i> Reply
+            </a>
+        {% else %}
+            <div class="alert alert-warning mt-3">
+                Log in to reply to this topic.
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+
+

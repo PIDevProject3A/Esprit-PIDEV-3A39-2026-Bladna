@@ -1,0 +1,197 @@
+<?php
+
+namespace App\Entity;
+
+use App\Enum\ForumStatus;
+use App\Repository\ForumTopicRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: ForumTopicRepository::class)]
+#[ORM\Table(name: 'forum_topics')]
+class ForumTopic
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Title is required.')]
+    #[Assert\Length(
+        min: 5,
+        max: 255,
+        minMessage: 'Title must be at least {{ limit }} characters.',
+        maxMessage: 'Title cannot exceed {{ limit }} characters.'
+    )]
+    private ?string $title = null;
+
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'Content is required.')]
+    #[Assert\Length(
+        min: 10,
+        minMessage: 'Content must be at least {{ limit }} characters.'
+    )]
+    private ?string $content = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $author = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Event $relatedEvent = null;
+
+    #[ORM\ManyToOne(inversedBy: 'topics')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Category is required.')]
+    private ?ForumCategory $category = null;
+
+    #[ORM\Column(enumType: ForumStatus::class)]
+    private ?ForumStatus $status = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $createdAt = null;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $updatedAt = null;
+
+    /**
+     * @var Collection<int, ForumResponse>
+     */
+    #[ORM\OneToMany(targetEntity: ForumResponse::class, mappedBy: 'topic', orphanRemoval: true)]
+    private Collection $responses;
+
+    public function __construct()
+    {
+        $this->responses = new ArrayCollection();
+        $this->createdAt = new \DateTime();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(?string $title): static
+    {
+        $this->title = $title;
+        return $this;
+    }
+
+    public function getContent(): ?string
+    {
+        return $this->content;
+    }
+
+    public function setContent(?string $content): static
+    {
+        $this->content = $content;
+        return $this;
+    }
+
+    public function getAuthor(): ?User
+    {
+        return $this->author;
+    }
+
+    public function setAuthor(?User $author): static
+    {
+        $this->author = $author;
+        return $this;
+    }
+
+    public function getRelatedEvent(): ?Event
+    {
+        return $this->relatedEvent;
+    }
+
+    public function setRelatedEvent(?Event $relatedEvent): static
+    {
+        $this->relatedEvent = $relatedEvent;
+        return $this;
+    }
+
+    public function getCategory(): ?ForumCategory
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?ForumCategory $category): static
+    {
+        $this->category = $category;
+        return $this;
+    }
+
+    public function getStatus(): ?ForumStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(ForumStatus $status): static
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeInterface
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeInterface
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ForumResponse>
+     */
+    public function getResponses(): Collection
+    {
+        return $this->responses;
+    }
+
+    public function addResponse(ForumResponse $response): static
+    {
+        if (!$this->responses->contains($response)) {
+            $this->responses->add($response);
+            $response->setTopic($this);
+        }
+
+        return $this;
+    }
+
+    public function removeResponse(ForumResponse $response): static
+    {
+        if ($this->responses->removeElement($response)) {
+            if ($response->getTopic() === $this) {
+                $response->setTopic(null);
+            }
+        }
+
+        return $this;
+    }
+}
+
+

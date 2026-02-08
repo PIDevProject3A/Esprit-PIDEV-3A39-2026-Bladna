@@ -1,0 +1,280 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My replies{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+        }
+        .stat-card.pending { border-left-color: #ffc107; }
+        .stat-card.approved { border-left-color: #28a745; }
+        .stat-card.rejected { border-left-color: #dc3545; }
+        .stat-card.total { border-left-color: #007bff; }
+        
+        .filter-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border: 1px solid #e9ecef;
+        }
+        
+        .post-card {
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .post-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+            border-left-color: var(--primary-green);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <!-- Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+            <div>
+                <h1 class="h3 mb-1 text-eco">
+                    <i class="bi bi-chat-left-text"></i> My replies
+                </h1>
+                <p class="text-muted mb-0">Manage and track all your forum replies</p>
+            </div>
+            <a href="{{ path('app_forum_index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to forum
+            </a>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card stat-card total shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Total</h6>
+                                <h3 class="mb-0">{{ stats.total }}</h3>
+                            </div>
+                            <div class="text-primary" style="font-size: 2rem;">
+                                <i class="bi bi-chat-left-text"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card stat-card pending shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Pending</h6>
+                                <h3 class="mb-0 text-warning">{{ stats.pending }}</h3>
+                            </div>
+                            <div class="text-warning" style="font-size: 2rem;">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card stat-card approved shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Approved</h6>
+                                <h3 class="mb-0 text-success">{{ stats.approved }}</h3>
+                            </div>
+                            <div class="text-success" style="font-size: 2rem;">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card stat-card rejected shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-muted mb-1">Rejected</h6>
+                                <h3 class="mb-0 text-danger">{{ stats.rejected }}</h3>
+                            </div>
+                            <div class="text-danger" style="font-size: 2rem;">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="card filter-card shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0">
+                    <i class="bi bi-funnel-fill text-eco"></i> Search filters
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="status" class="form-label fw-semibold">
+                            <i class="bi bi-tag"></i> Status
+                        </label>
+                        <select name="status" id="status" class="form-select form-select-lg">
+                            <option value="">📋 All statuses</option>
+                            <option value="pending" {{ current_status == 'pending' ? 'selected' : '' }}>
+                                ⏳ Pending
+                            </option>
+                            <option value="approved" {{ current_status == 'approved' ? 'selected' : '' }}>
+                                ✅ Approved
+                            </option>
+                            <option value="rejected" {{ current_status == 'rejected' ? 'selected' : '' }}>
+                                ❌ Rejected
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="topic" class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-text"></i> Topic
+                        </label>
+                        <select name="topic" id="topic" class="form-select form-select-lg">
+                            <option value="">📄 All topics</option>
+                            {% for topic in topics %}
+                                <option value="{{ topic.id }}" {{ current_topic == topic.id ? 'selected' : '' }}>
+                                    {{ topic.title|slice(0, 50) }}{% if topic.title|length > 50 %}...{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="order" class="form-label fw-semibold">
+                            <i class="bi bi-sort-down"></i> Sort by date
+                        </label>
+                        <select name="order" id="order" class="form-select form-select-lg">
+                            <option value="desc" {{ current_order == 'desc' ? 'selected' : '' }}>
+                                📅 Newest
+                            </option>
+                            <option value="asc" {{ current_order == 'asc' ? 'selected' : '' }}>
+                                📆 Oldest
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-eco w-100">
+                            <i class="bi bi-search"></i> Filter
+                        </button>
+                        {% if current_status or current_topic or current_order != 'desc' %}
+                            <a href="{{ path('app_forum_my_responses') }}" class="btn btn-outline-secondary" title="Reset">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Résultats -->
+        {% if posts is empty %}
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-inbox" style="font-size: 4rem; color: #dee2e6;"></i>
+                    <h5 class="mt-3 text-muted">No replies found</h5>
+                    <p class="text-muted mb-0">
+                        {% if current_status or current_topic %}
+                            No replies match your filters.
+                        {% else %}
+                            You haven't posted any replies yet.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        {% else %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul text-eco"></i> Results ({{ posts|length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%;">ID</th>
+                                    <th style="width: 40%;">Content</th>
+                                    <th style="width: 20%;">Topic</th>
+                                    <th style="width: 15%;">Date</th>
+                                    <th style="width: 10%;">Status</th>
+                                    <th style="width: 10%;" class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for post in posts %}
+                                    <tr class="post-card">
+                                        <td><strong>#{{ post.id }}</strong></td>
+                                        <td>
+                                            <small>{{ post.content|slice(0, 100) }}{% if post.content|length > 100 %}...{% endif %}</small>
+                                        </td>
+                                        <td>
+                                            <a href="{{ path('app_forum_topic_show', { id: post.topic.id }) }}" 
+                                               class="text-decoration-none">
+                                                {{ post.topic.title|slice(0, 40) }}...
+                                            </a>
+                                        </td>
+                                        <td class="text-muted">
+                                            <small>{{ post.createdAt|date('d/m/Y H:i') }}</small>
+                                        </td>
+                                        <td>
+                                            {% set status = post.status.value %}
+                                            {% if status == 'approved' %}
+                                                <span class="badge bg-success badge-status">
+                                                    <i class="bi bi-check-circle"></i> Approved
+                                                </span>
+                                            {% elseif status == 'pending' %}
+                                                <span class="badge bg-warning text-dark badge-status">
+                                                    <i class="bi bi-clock-history"></i> Pending
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger badge-status">
+                                                    <i class="bi bi-x-circle"></i> Rejected
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="btn-group" role="group">
+                                                <a href="{{ path('app_forum_response_edit', { id: post.id }) }}" 
+                                                   class="btn btn-sm btn-outline-primary action-btn" 
+                                                   title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form method="post" 
+                                                      action="{{ path('app_forum_response_delete', { id: post.id }) }}" 
+                                                      class="d-inline" 
+                                                      onsubmit="return confirm('Delete this reply?');">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_response_' ~ post.id) }}">
+                                                    <button type="submit" 
+                                                            class="btn btn-sm btn-outline-danger action-btn" 
+                                                            title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+
