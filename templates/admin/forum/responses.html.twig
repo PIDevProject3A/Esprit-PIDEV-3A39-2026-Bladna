@@ -1,0 +1,256 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forum Moderation - Replies{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .response-row:hover {
+            background-color: #f8f9fa;
+        }
+        .content-preview {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-eco">
+                <i class="bi bi-shield-check"></i> Forum Replies Management
+            </h1>
+            <p class="text-muted mb-0">Approve, reject or delete forum replies</p>
+        </div>
+        <div>
+            <a href="{{ path('app_admin_forum_topics') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-earmark-text"></i> Moderate topics
+            </a>
+            <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Pending</h6>
+                            <h3 class="mb-0 text-warning">{{ pending_responses|length }}</h3>
+                        </div>
+                        <div class="text-warning" style="font-size: 2rem;">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Approved</h6>
+                            <h3 class="mb-0 text-success">
+                                {{ all_responses|filter(r => r.status.value == 'approved')|length }}
+                            </h3>
+                        </div>
+                        <div class="text-success" style="font-size: 2rem;">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Rejected</h6>
+                            <h3 class="mb-0 text-danger">
+                                {{ all_responses|filter(r => r.status.value == 'rejected')|length }}
+                            </h3>
+                        </div>
+                        <div class="text-danger" style="font-size: 2rem;">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-primary shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Total</h6>
+                            <h3 class="mb-0 text-primary">{{ all_responses|length }}</h3>
+                        </div>
+                        <div class="text-primary" style="font-size: 2rem;">
+                            <i class="bi bi-chat-left-text"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="status" class="form-label fw-semibold">Filter by status</label>
+                    <select name="status" id="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All replies</option>
+                        <option value="pending" {{ current_status == 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="approved" {{ current_status == 'approved' ? 'selected' : '' }}>Approved</option>
+                        <option value="rejected" {{ current_status == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    {% if current_status %}
+                        <a href="{{ path('app_admin_forum_responses') }}" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des réponses en attente -->
+    {% if pending_responses is empty and not current_status %}
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle"></i> No replies pending validation. Great job!
+        </div>
+    {% endif %}
+
+    {% set responsesToShow = current_status ? filtered_responses : (pending_responses|length > 0 ? pending_responses : all_responses) %}
+
+    {% if responsesToShow is empty %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No replies found with this filter.
+        </div>
+    {% else %}
+        <div class="card shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h5 class="mb-0">
+                    <i class="bi bi-list-ul text-eco"></i>
+                    {% if current_status == 'pending' %}
+                        Pending replies ({{ responsesToShow|length }})
+                    {% elseif current_status == 'approved' %}
+                        Approved replies ({{ responsesToShow|length }})
+                    {% elseif current_status == 'rejected' %}
+                        Rejected replies ({{ responsesToShow|length }})
+                    {% else %}
+                        All replies ({{ responsesToShow|length }})
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 4%;">ID</th>
+                                <th style="width: 30%;">Content</th>
+                                <th style="width: 12%;">Author</th>
+                                <th style="width: 20%;">Topic</th>
+                                <th style="width: 10%;">Date</th>
+                                <th style="width: 8%;">Status</th>
+                                <th style="width: 16%;" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for response in responsesToShow %}
+                                <tr class="response-row">
+                                    <td><strong>#{{ response.id }}</strong></td>
+                                    <td>
+                                        <div class="content-preview" title="{{ response.content }}">
+                                            <small>{{ response.content|slice(0, 100) }}{% if response.content|length > 100 %}...{% endif %}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <strong>{{ response.author.firstName }} {{ response.author.lastName }}</strong><br>
+                                            <span class="text-muted">{{ response.author.email }}</span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <a href="{{ path('app_forum_topic_show', { id: response.topic.id }) }}"
+                                           class="text-decoration-none" target="_blank">
+                                            <small>{{ response.topic.title|slice(0, 40) }}{% if response.topic.title|length > 40 %}...{% endif %}</small>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <small>{{ response.createdAt|date('d/m/Y H:i') }}</small>
+                                    </td>
+                                    <td>
+                                        {% set status = response.status.value %}
+                                        {% if status == 'approved' %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% elseif status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ path('app_forum_topic_show', { id: response.topic.id }) }}#response-{{ response.id }}"
+                                               class="btn btn-sm btn-outline-secondary"
+                                               title="View"
+                                               target="_blank">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            {% if response.status.value == 'pending' %}
+                                                <form method="post"
+                                                      action="{{ path('app_admin_forum_response_approve', { id: response.id }) }}"
+                                                      class="d-inline">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('approve_response_' ~ response.id) }}">
+                                                    <button type="submit" class="btn btn-sm btn-success"
+                                                            title="Approve">
+                                                        <i class="bi bi-check-circle"></i>
+                                                    </button>
+                                                </form>
+                                                <form method="post"
+                                                      action="{{ path('app_admin_forum_response_reject', { id: response.id }) }}"
+                                                      class="d-inline">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('reject_response_' ~ response.id) }}">
+                                                    <button type="submit" class="btn btn-sm btn-danger"
+                                                            title="Reject">
+                                                        <i class="bi bi-x-circle"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            <form method="post"
+                                                  action="{{ path('app_admin_forum_response_delete', { id: response.id }) }}"
+                                                  class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_response_admin_' ~ response.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        title="Delete permanently"
+                                                        onclick="return confirm('Permanently delete this reply? This action cannot be undone.');">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

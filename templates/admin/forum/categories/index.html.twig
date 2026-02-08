@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forum Categories Management{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-eco">
+                <i class="bi bi-folder"></i> Forum Categories Management
+            </h1>
+            <p class="text-muted mb-0">Create, edit and delete forum categories</p>
+        </div>
+        <div>
+            <a href="{{ path('app_admin_forum_category_new') }}" class="btn btn-eco">
+                <i class="bi bi-plus-circle"></i> New category
+            </a>
+            <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% if categories is empty %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No categories created yet.
+        </div>
+    {% else %}
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%;">ID</th>
+                                <th style="width: 25%;">Name</th>
+                                <th style="width: 20%;">Slug</th>
+                                <th style="width: 35%;">Description</th>
+                                <th style="width: 10%;">Topics</th>
+                                <th style="width: 15%;" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                                <tr>
+                                    <td><strong>#{{ category.id }}</strong></td>
+                                    <td>
+                                        <strong>{{ category.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <code class="text-muted">{{ category.slug ?? '-' }}</code>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ category.description|default('No description')|slice(0, 80) }}
+                                            {% if category.description and category.description|length > 80 %}...{% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ category.topics|length }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ path('app_admin_forum_category_edit', { id: category.id }) }}" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            {% if category.topics|length == 0 %}
+                                                <form method="post" 
+                                                      action="{{ path('app_admin_forum_category_delete', { id: category.id }) }}" 
+                                                      class="d-inline" 
+                                                      onsubmit="return confirm('Delete this category?');">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_category_' ~ category.id) }}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <button class="btn btn-sm btn-outline-secondary" 
+                                                        title="Cannot delete: contains topics" 
+                                                        disabled>
+                                                    <i class="bi bi-lock"></i>
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

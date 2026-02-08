@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {% if is_edit %}Edit topic{% else %}New topic{% endif %}
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <div class="mb-3">
+            <a href="{{ path('app_forum_index') }}" class="btn btn-sm btn-eco-outline">
+                <i class="bi bi-arrow-left"></i> Back to forum
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-3">
+                    {% if is_edit %}Edit topic{% else %}Create a new topic{% endif %}
+                </h1>
+
+                {{ form_start(form) }}
+                    <div class="mb-3">
+                        {{ form_label(form.title) }}
+                        {{ form_widget(form.title, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.title) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.content) }}
+                        {{ form_widget(form.content, {'attr': {'class': 'form-control', 'rows': 5}}) }}
+                        {{ form_errors(form.content) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.category) }}
+                        {{ form_widget(form.category, {'attr': {'class': 'form-select'}}) }}
+                        {{ form_errors(form.category) }}
+                    </div>
+
+                    <button type="submit" class="btn btn-eco">
+                        {% if is_edit %}
+                            <i class="bi bi-check-circle"></i> Update
+                        {% else %}
+                            <i class="bi bi-plus-circle"></i> Create
+                        {% endif %}
+                    </button>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+
