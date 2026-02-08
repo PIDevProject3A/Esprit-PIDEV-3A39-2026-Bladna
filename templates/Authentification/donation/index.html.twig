@@ -76,7 +76,23 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="fs-5 fw-bold text-eco">${{ donation.amount }}</span>
+                                    {% if donation.donationType.value == 'Money' %}
+                                        <span class="fs-5 fw-bold text-success">${{ donation.amount }}</span>
+                                    {% elseif donation.donationType.value == 'Goods' %}
+                                        <div>
+                                            <strong>{{ donation.goodsType ?? 'Items' }}</strong>
+                                            {% if donation.estimatedValue %}
+                                                <span class="text-muted">(~${{ donation.estimatedValue }})</span>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <div>
+                                            <strong>{{ donation.serviceType ?? 'Service' }}</strong>
+                                            {% if donation.estimatedHours %}
+                                                <span class="text-muted">({{ donation.estimatedHours }}h)</span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
                                 </td>
                                 <td>{{ donation.donationDate|date("M j, Y") }}</td>
                                 <td>
