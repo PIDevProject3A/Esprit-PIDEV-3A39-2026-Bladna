@@ -17,8 +17,14 @@ class SecurityController extends AbstractController
     #[Route('/login', name: 'app_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
-        // If user is already logged in, redirect to dashboard
+        // Si déjà connecté : event manager → liste des évènements, autre admin → dashboard admin, sinon → dashboard user
         if ($this->getUser()) {
+            if ($this->isGranted('ROLE_ADMIN_EVENT_MANAGER')) {
+                return $this->redirectToRoute('app_event_index');
+            }
+            if ($this->isGranted('ROLE_ADMIN')) {
+                return $this->redirectToRoute('app_admin_dashboard');
+            }
             return $this->redirectToRoute('app_dashboard');
         }
 

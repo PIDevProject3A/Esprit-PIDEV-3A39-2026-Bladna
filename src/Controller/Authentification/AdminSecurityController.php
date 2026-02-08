@@ -2,6 +2,8 @@
 
 namespace App\Controller\Authentification;
 
+use App\Entity\AdminAccount;
+use App\Enum\AdminType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -12,8 +14,12 @@ class AdminSecurityController extends AbstractController
     #[Route('/admin/login', name: 'app_admin_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
-        // If admin is already logged in, redirect to admin dashboard
-        if ($this->getUser()) {
+        // Si déjà connecté en admin : responsable évènement → liste des évènements, sinon → dashboard admin
+        $user = $this->getUser();
+        if ($user instanceof AdminAccount) {
+            if ($user->getAdminType() === AdminType::EVENT_MANAGER) {
+                return $this->redirectToRoute('app_event_index');
+            }
             return $this->redirectToRoute('app_admin_dashboard');
         }
 
@@ -39,6 +45,12 @@ class AdminSecurityController extends AbstractController
     #[Route('/admin/dashboard', name: 'app_admin_dashboard')]
     public function dashboard(): Response
     {
+        // L'event manager ne voit que la liste des évènements, pas le dashboard admin
+        $user = $this->getUser();
+        if ($user instanceof AdminAccount && $user->getAdminType() === AdminType::EVENT_MANAGER) {
+            return $this->redirectToRoute('app_event_index');
+        }
+
         return $this->render('Authentification/admin/dashboard.html.twig');
     }
 }

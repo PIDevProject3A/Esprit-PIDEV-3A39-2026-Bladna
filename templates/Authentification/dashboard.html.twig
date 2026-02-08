@@ -15,7 +15,7 @@
                                 <i class="bi bi-sun"></i> Welcome back, {{ app.user.firstName }}!
                             </h2>
                             <p class="mb-0 opacity-75">
-                                You are logged in as a <strong>{{ app.user.userType.value }}</strong>. 
+                                You are logged in as a <strong>{{ userTypeLabel|default('User') }}</strong>.
                                 Here's your activity overview.
                             </p>
                         </div>

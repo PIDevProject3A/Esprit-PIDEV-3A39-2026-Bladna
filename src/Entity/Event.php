@@ -29,7 +29,7 @@ class Event
     private ?string $location = null;
 
     #[ORM\ManyToOne(inversedBy: 'organizedEvents')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?User $organizer = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]

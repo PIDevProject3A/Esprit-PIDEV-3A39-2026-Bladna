@@ -123,7 +123,13 @@ class AdminAccount implements UserInterface, PasswordAuthenticatedUserInterface
         if ($this->adminType === AdminType::USER_MANAGER) {
             $roles[] = 'ROLE_ADMIN_USER_MANAGER';
         }
-        
+        if ($this->adminType === AdminType::EVENT_MANAGER) {
+            $roles[] = 'ROLE_ADMIN_EVENT_MANAGER';
+        }
+        if ($this->adminType === AdminType::FINANCE_MANAGER) {
+            $roles[] = 'ROLE_ADMIN_FINANCE_MANAGER';
+        }
+
         return array_unique($roles);
     }
 

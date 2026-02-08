@@ -1,0 +1,12 @@
+<form
+    method="post"
+    action="{{ path('app_event_delete', {id: event.id}) }}"
+    style="display:inline-block"
+    onsubmit="return confirm('Delete this event?');"
+>
+    <input type="hidden" name="_token" value="{{ csrf_token('delete_event_' ~ event.id) }}">
+
+    <button class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-trash"></i> Delete
+    </button>
+</form>

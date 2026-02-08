@@ -21,6 +21,7 @@ class AdminAccountFixtures extends Fixture
         $admin->setFirstName('Mohamed Ali');
         $admin->setLastName('Hamam');
         $admin->setEmail('dalihmem47@gmail.com');
+        
         $admin->setAdminType(AdminType::USER_MANAGER);
         
         // Hash the password
