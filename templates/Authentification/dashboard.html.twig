@@ -32,7 +32,7 @@
 
     <!-- Stats Cards -->
     <div class="row g-4 mb-4">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card card-eco shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -50,7 +50,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card card-eco shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -68,7 +68,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card card-eco shadow-sm h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -81,6 +81,24 @@
                         </div>
                     </div>
                     <a href="{{ path('app_donation_index') }}" class="btn btn-sm btn-eco-outline mt-3">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-eco shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">GPS Locations</h6>
+                            <h2 class="mb-0">{{ gpsLocations|default(0) }}</h2>
+                        </div>
+                        <div class="display-6 text-eco opacity-50">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                    </div>
+                    <a href="{{ path('app_gps_map_index') }}" class="btn btn-sm btn-eco-outline mt-3">
                         View All <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -118,6 +136,22 @@
                                 <div class="card-body text-center p-4">
                                     <i class="bi bi-heart-fill display-5 text-eco mb-2"></i>
                                     <h6 class="mb-0">Make a Donation</h6>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ path('app_gps_map_new') }}" class="card text-decoration-none h-100 border-hover">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-geo-alt-fill display-5 text-eco mb-2"></i>
+                                    <h6 class="mb-0">Add GPS Location</h6>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ path('app_gps_map_index') }}" class="card text-decoration-none h-100 border-hover">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-map display-5 text-eco mb-2"></i>
+                                    <h6 class="mb-0">View GPS Map</h6>
                                 </div>
                             </a>
                         </div>

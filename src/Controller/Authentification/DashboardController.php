@@ -3,6 +3,7 @@
 namespace App\Controller\Authentification;
 
 use App\Repository\DonationRepository;
+use App\Repository\GpsMapRepository;
 use App\Repository\RecyclingBuyerRepository;
 use App\Repository\WasteCollectionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,7 +16,8 @@ class DashboardController extends AbstractController
     public function index(
         WasteCollectionRepository $wasteCollectionRepository,
         RecyclingBuyerRepository $recyclingBuyerRepository,
-        DonationRepository $donationRepository
+        DonationRepository $donationRepository,
+        GpsMapRepository $gpsMapRepository
     ): Response {
         $user = $this->getUser();
 
@@ -23,6 +25,7 @@ class DashboardController extends AbstractController
         $wasteCollections = $wasteCollectionRepository->count(['user' => $user]);
         $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
         $donations = $donationRepository->count(['user' => $user]);
+        $gpsLocations = $gpsMapRepository->count(['user' => $user]);
 
         // Get recent items
         $recentCollections = $wasteCollectionRepository->findBy(
@@ -41,6 +44,7 @@ class DashboardController extends AbstractController
             'wasteCollections' => $wasteCollections,
             'recyclingBuyers' => $recyclingBuyers,
             'donations' => $donations,
+            'gpsLocations' => $gpsLocations,
             'recentCollections' => $recentCollections,
             'recentDonations' => $recentDonations,
         ]);

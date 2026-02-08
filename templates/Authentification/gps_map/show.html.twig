@@ -1,0 +1,203 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}GPS Location Details - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="bi bi-geo-alt-fill text-eco"></i> GPS Location Details
+                    </h2>
+                    <p class="text-muted mb-0">View location information</p>
+                </div>
+                <div>
+                    <a href="{{ path('app_gps_map_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                    <a href="{{ path('app_gps_map_edit', {'id': gps_map.id}) }}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                </div>
+            </div>
+
+            <!-- Map Display -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-eco text-white">
+                    <h5 class="mb-0"><i class="bi bi-map"></i> Location on Map</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div id="map" style="height: 400px; width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Location Details -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Location Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="text-muted small">GPS Coordinates</label>
+                            <h5 class="mb-0">
+                                <i class="bi bi-geo-alt text-eco"></i>
+                                {{ gps_map.gpsLocation }}
+                            </h5>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Point Type</label>
+                            <h5 class="mb-0">
+                                <span class="badge bg-{{ gps_map.pointType.value == 'Recycling Buyer' ? 'primary' : (gps_map.pointType.value == 'Event' ? 'success' : 'info') }}">
+                                    {{ gps_map.pointType.value }}
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Distance</label>
+                            <h5 class="mb-0">
+                                {% if gps_map.distance %}
+                                    <i class="bi bi-pin-map text-eco"></i>
+                                    {{ gps_map.distance|number_format(2) }} km
+                                {% else %}
+                                    <span class="text-muted">Not calculated</span>
+                                {% endif %}
+                            </h5>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Added By</label>
+                            <p class="mb-0">
+                                <i class="bi bi-person-circle"></i>
+                                {{ gps_map.user.firstName }} {{ gps_map.user.lastName }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Location ID</label>
+                            <p class="mb-0">
+                                <i class="bi bi-hash"></i>
+                                {{ gps_map.id }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <button class="btn btn-eco-outline w-100" onclick="openInGoogleMaps()">
+                                <i class="bi bi-geo"></i> Open in Google Maps
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-eco-outline w-100" onclick="copyCoordinates()">
+                                <i class="bi bi-clipboard"></i> Copy Coordinates
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-eco-outline w-100" onclick="shareLocation()">
+                                <i class="bi bi-share"></i> Share Location
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Section -->
+            <div class="card shadow-sm border-danger">
+                <div class="card-body">
+                    <h6 class="text-danger mb-3">
+                        <i class="bi bi-exclamation-triangle"></i> Danger Zone
+                    </h6>
+                    <p class="text-muted small mb-3">
+                        Once you delete this GPS location, it cannot be recovered.
+                    </p>
+                    {{ include('Authentification/gps_map/_delete_form.html.twig') }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let map;
+let marker;
+
+function initMap() {
+    const coords = '{{ gps_map.gpsLocation }}'.split(',');
+    const lat = parseFloat(coords[0].trim());
+    const lng = parseFloat(coords[1].trim());
+    const location = { lat: lat, lng: lng };
+    
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 15,
+        center: location
+    });
+
+    marker = new google.maps.Marker({
+        position: location,
+        map: map,
+        title: '{{ gps_map.pointType.value }}',
+        icon: {
+            url: 'http://maps.google.com/mapfiles/ms/icons/{{ gps_map.pointType.value == 'Recycling Buyer' ? 'blue' : (gps_map.pointType.value == 'Event' ? 'green' : 'red') }}-dot.png'
+        }
+    });
+
+    const infoWindow = new google.maps.InfoWindow({
+        content: '<div><strong>{{ gps_map.pointType.value }}</strong><br>{{ gps_map.gpsLocation }}</div>'
+    });
+    
+    marker.addListener('click', function() {
+        infoWindow.open(map, marker);
+    });
+}
+
+function openInGoogleMaps() {
+    const coords = '{{ gps_map.gpsLocation }}';
+    window.open(`https://www.google.com/maps/search/?api=1&query=${coords}`, '_blank');
+}
+
+function copyCoordinates() {
+    const coords = '{{ gps_map.gpsLocation }}';
+    navigator.clipboard.writeText(coords).then(() => {
+        alert('Coordinates copied to clipboard!');
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+    });
+}
+
+function shareLocation() {
+    const coords = '{{ gps_map.gpsLocation }}';
+    const url = `https://www.google.com/maps/search/?api=1&query=${coords}`;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'GPS Location - {{ gps_map.pointType.value }}',
+            text: `Check out this location: ${coords}`,
+            url: url
+        }).catch(err => console.error('Error sharing:', err));
+    } else {
+        prompt('Share this URL:', url);
+    }
+}
+
+window.initMap = initMap;
+</script>
+
+<script async defer 
+    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap">
+</script>
+{% endblock %}
