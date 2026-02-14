@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit User - {{ user.firstName }} {{ user.lastName }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-pencil-square text-warning"></i> Edit User
+            </h2>
+            <p class="text-muted mb-0">Update user account information</p>
+        </div>
+        <div>
+            <a href="{{ path('app_admin_user_show', {id: user.id}) }}" class="btn btn-outline-primary">
+                <i class="bi bi-eye"></i> View Details
+            </a>
+            <a href="{{ path('app_admin_users') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'success' ? 'success' : 'danger' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row">
+        <!-- User Profile Preview -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-4">
+                    {% if user.profilePicture %}
+                        <img src="{{ user.profilePicture }}" class="rounded-circle mb-3" width="100" height="100" alt="Profile Picture">
+                    {% else %}
+                        <div class="rounded-circle bg-warning bg-opacity-25 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                            <i class="bi bi-person display-4 text-warning"></i>
+                        </div>
+                    {% endif %}
+                    <h5 class="mb-1">{{ user.firstName }} {{ user.lastName }}</h5>
+                    <p class="text-muted mb-2">{{ user.email }}</p>
+                    <small class="text-muted">User ID: #{{ user.id }}</small>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Account Info</h6>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted d-block mb-2">
+                        <strong>Created:</strong> {{ user.createdAt|date('M d, Y') }}
+                    </small>
+                    <small class="text-muted d-block">
+                        <strong>Last Updated:</strong> {{ user.updatedAt|date('M d, Y') }}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-md-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-person-gear"></i> Edit User Information</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': ''}}) }}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            {{ form_widget(form.firstName, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.firstName) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            {{ form_widget(form.lastName, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.lastName) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email <span class="text-danger">*</span></label>
+                        {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.email) }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">User Type <span class="text-danger">*</span></label>
+                        {{ form_widget(form.userType, {'attr': {'class': 'form-select'}}) }}
+                        {{ form_errors(form.userType) }}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">GPS Location</label>
+                            {{ form_widget(form.gpsLocation, {'attr': {'class': 'form-control', 'placeholder': 'e.g., 36.8065, 10.1815'}}) }}
+                            {{ form_errors(form.gpsLocation) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Account</label>
+                            {{ form_widget(form.paymentAccount, {'attr': {'class': 'form-control', 'placeholder': 'e.g., PayPal email or account ID'}}) }}
+                            {{ form_errors(form.paymentAccount) }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6 class="mb-3"><i class="bi bi-shield-lock"></i> Change Password</h6>
+                    <p class="text-muted small">Leave these fields empty to keep the current password.</p>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">New Password</label>
+                            {{ form_widget(form.plainPassword.first, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.plainPassword.first) }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirm Password</label>
+                            {{ form_widget(form.plainPassword.second, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.plainPassword.second) }}
+                        </div>
+                    </div>
+
+                    {{ form_errors(form.plainPassword) }}
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-lg"></i> Save Changes
+                        </button>
+                        <a href="{{ path('app_admin_users') }}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

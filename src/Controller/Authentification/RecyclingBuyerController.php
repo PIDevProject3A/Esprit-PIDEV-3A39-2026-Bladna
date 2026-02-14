@@ -3,6 +3,8 @@
 namespace App\Controller\Authentification;
 
 use App\Entity\RecyclingBuyer;
+use App\Entity\User;
+use App\Enum\UserType;
 use App\Form\Authentification\RecyclingBuyerType;
 use App\Repository\RecyclingBuyerRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,6 +29,13 @@ class RecyclingBuyerController extends AbstractController
     #[Route('/new', name: 'app_recycling_buyer_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        // Only Buyers can register as recycling buyers
+        $user = $this->getUser();
+        if ($user instanceof User && $user->getUserType() !== UserType::BUYER) {
+            $this->addFlash('error', 'Only buyers can register as recycling buyers.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $recyclingBuyer = new RecyclingBuyer();
         $recyclingBuyer->setUser($this->getUser());
 

@@ -138,6 +138,7 @@
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
+                        {% if app.user.userType.value == 'Collector' %}
                         <div class="col-md-3">
                             <a href="{{ path('app_waste_collection_new') }}" class="card text-decoration-none h-100 border-hover">
                                 <div class="card-body text-center p-4">
@@ -146,6 +147,8 @@
                                 </div>
                             </a>
                         </div>
+                        {% endif %}
+                        {% if app.user.userType.value == 'Buyer' %}
                         <div class="col-md-3">
                             <a href="{{ path('app_recycling_buyer_new') }}" class="card text-decoration-none h-100 border-hover">
                                 <div class="card-body text-center p-4">
@@ -154,6 +157,7 @@
                                 </div>
                             </a>
                         </div>
+                        {% endif %}
                         <div class="col-md-3">
                             <a href="{{ path('app_donation_new') }}" class="card text-decoration-none h-100 border-hover">
                                 <div class="card-body text-center p-4">
@@ -236,7 +240,7 @@
                             {% for collection in recentCollections %}
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
                                     <div>
-                                        <strong>{{ collection.locationName }}</strong>
+                                        <strong>{{ collection.location }}</strong>
                                         <br><small class="text-muted">{{ collection.wasteType.value }} - {{ collection.quantity }} kg</small>
                                     </div>
                                     <span class="badge bg-{{ collection.status.value == 'Completed' ? 'success' : 'warning' }}">

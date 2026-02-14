@@ -2,7 +2,9 @@
 
 namespace App\Controller\Authentification;
 
+use App\Entity\User;
 use App\Entity\WasteCollection;
+use App\Enum\UserType;
 use App\Form\WasteCollectionType;
 use App\Repository\WasteCollectionRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,6 +32,13 @@ class WasteCollectionController extends AbstractController
     #[Route('/new', name: 'app_waste_collection_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        // Only Collectors can create waste collections
+        $user = $this->getUser();
+        if ($user instanceof User && $user->getUserType() !== UserType::COLLECTOR) {
+            $this->addFlash('error', 'Only collectors can create waste collections.');
+            return $this->redirectToRoute('app_dashboard');
+        }
+
         $wasteCollection = new WasteCollection();
         $wasteCollection->setCollector($this->getUser());
 

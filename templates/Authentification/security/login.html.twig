@@ -46,6 +46,12 @@
                             <label class="form-check-label" for="remember_me">Remember me</label>
                         </div>
 
+                        <div class="mb-3 text-end">
+                            <a href="{{ path('app_forgot_password') }}" class="text-muted small">
+                                <i class="bi bi-question-circle"></i> Forgot your password?
+                            </a>
+                        </div>
+
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
                         <div class="d-grid">

@@ -1,0 +1,180 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage Users - Admin{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-people-fill text-primary"></i> Manage Users
+            </h2>
+            <p class="text-muted mb-0">View, edit, and manage user accounts</p>
+        </div>
+        <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-6 text-primary mb-2">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h6 class="text-muted">Total Users</h6>
+                    <h3 class="mb-0">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-6 text-success mb-2">
+                        <i class="bi bi-recycle"></i>
+                    </div>
+                    <h6 class="text-muted">Collectors</h6>
+                    <h3 class="mb-0">{{ collectors_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-info bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-6 text-info mb-2">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <h6 class="text-muted">Buyers</h6>
+                    <h3 class="mb-0">{{ buyers_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100 bg-danger bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-6 text-danger mb-2">
+                        <i class="bi bi-heart"></i>
+                    </div>
+                    <h6 class="text-muted">Donors</h6>
+                    <h3 class="mb-0">{{ donors_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="q" class="form-control" placeholder="Search by name or email..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">User Type</label>
+                    <select name="type" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Collector" {{ current_type == 'Collector' ? 'selected' : '' }}>Collector</option>
+                        <option value="Buyer" {{ current_type == 'Buyer' ? 'selected' : '' }}>Buyer</option>
+                        <option value="Donor" {{ current_type == 'Donor' ? 'selected' : '' }}>Donor</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-eco w-100">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'success' ? 'success' : 'danger' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <!-- Users Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-table"></i> Users List</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if users is empty %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                    No users found.
+                </div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Type</th>
+                                <th>Created At</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                                <tr>
+                                    <td><strong>#{{ user.id }}</strong></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if user.profilePicture %}
+                                                <img src="{{ user.profilePicture }}" class="rounded-circle me-2" width="32" height="32" alt="Profile">
+                                            {% else %}
+                                                <div class="rounded-circle bg-secondary bg-opacity-25 me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                                    <i class="bi bi-person text-secondary"></i>
+                                                </div>
+                                            {% endif %}
+                                            {{ user.firstName }} {{ user.lastName }}
+                                        </div>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        {% if user.userType.value == 'Collector' %}
+                                            <span class="badge bg-success">{{ user.userType.value }}</span>
+                                        {% elseif user.userType.value == 'Buyer' %}
+                                            <span class="badge bg-info">{{ user.userType.value }}</span>
+                                        {% elseif user.userType.value == 'Donor' %}
+                                            <span class="badge bg-danger">{{ user.userType.value }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ user.userType.value }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ user.createdAt|date('M d, Y') }}</td>
+                                    <td class="text-center">
+                                        <a href="{{ path('app_admin_user_show', {id: user.id}) }}" class="btn btn-sm btn-outline-primary" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ path('app_admin_user_edit', {id: user.id}) }}" class="btn btn-sm btn-outline-warning" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form action="{{ path('app_admin_user_delete', {id: user.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
