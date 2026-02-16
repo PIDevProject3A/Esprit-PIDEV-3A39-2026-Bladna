@@ -2,66 +2,93 @@
 
 {% block title %}{{ topic.title }}{% endblock %}
 
-{% block body %}
-    <div class="container py-4">
-        <div class="mb-3">
-            <a href="{{ path('app_forum_index') }}" class="btn btn-sm btn-eco-outline">
-                <i class="bi bi-arrow-left"></i> Back to forum
-            </a>
-        </div>
+{% block stylesheets %}
+    <style>
+        .forum-topic-page { max-width: 800px; margin: 0 auto; }
+        .topic-main-card { border-radius: 12px; border-left: 4px solid var(--primary-green); box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; }
+        .topic-main-card .card-body { padding: 1.5rem; }
+        .topic-meta { color: #6c757d; font-size: 0.9rem; }
+        .topic-meta .category-badge { background: rgba(40, 167, 69, 0.15); color: #1e7e34; font-size: 0.8rem; padding: 0.25rem 0.5rem; border-radius: 6px; }
+        .replies-heading { font-size: 1rem; font-weight: 600; color: #333; display: flex; align-items: center; gap: 0.5rem; margin: 1.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e9ecef; }
+        .replies-heading i { color: var(--primary-green); }
+        .reply-item { background: #fff; border-radius: 10px; border: 1px solid #e9ecef; padding: 1rem 1.25rem; margin-bottom: 0.75rem; transition: box-shadow 0.2s; }
+        .reply-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+        .reply-item .reply-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; }
+        .reply-item .reply-body { flex: 1; min-width: 0; }
+        .reply-item .reply-author { font-weight: 600; color: #333; }
+        .reply-item .reply-date { font-size: 0.85rem; color: #6c757d; }
+        .reply-item .reply-content { color: #444; line-height: 1.5; margin-top: 0.5rem; white-space: pre-wrap; word-break: break-word; }
+        .reply-cta-card { border-radius: 12px; border: 2px dashed rgba(40, 167, 69, 0.3); background: #f8fdf9; padding: 1.5rem; text-align: center; }
+        .forum-empty-replies { text-align: center; padding: 2rem; color: #6c757d; background: #f8f9fa; border-radius: 10px; }
+    </style>
+{% endblock %}
 
-        <div class="card card-eco shadow-sm mb-4">
+{% block body %}
+    <div class="container py-4 forum-topic-page">
+        {% include 'forum/_breadcrumb.html.twig' with { items: [{ label: topic.title|slice(0, 50) ~ (topic.title|length > 50 ? '…' : ''), url: null }] } %}
+
+        <div class="card topic-main-card shadow-sm mb-4">
             <div class="card-body">
-                <h1 class="h4 card-title mb-2">{{ topic.title }}</h1>
-                <p class="text-muted small mb-3">
-                    Category: <span class="fw-semibold">{{ topic.category.name }}</span><br>
-                    Created on {{ topic.createdAt|date('d/m/Y H:i') }}
-                    by {{ topic.author.firstName }} {{ topic.author.lastName }}
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge category-badge">{{ topic.category.name }}</span>
+                    <span class="topic-meta">{{ topic.createdAt|date('d M Y, H:i') }}</span>
+                </div>
+                <h1 class="h4 card-title mb-3">{{ topic.title }}</h1>
+                <p class="topic-meta mb-3">
+                    <i class="bi bi-person-circle me-1"></i>{{ topic.author.firstName }} {{ topic.author.lastName }}
                 </p>
-                <p class="card-text">{{ topic.content }}</p>
+                <div class="card-text" style="white-space: pre-wrap; word-break: break-word;">{{ topic.content }}</div>
             </div>
         </div>
 
-        <h2 class="h5 mb-3"><i class="bi bi-chat-left-text"></i> Replies</h2>
+        <h2 class="replies-heading">
+            <i class="bi bi-chat-left-text-fill"></i>
+            Replies ({{ posts|length }})
+        </h2>
 
         {% for message in app.flashes('success') %}
-            <div class="alert alert-success">{{ message }}</div>
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center">
+                <i class="bi bi-check-circle-fill me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         {% endfor %}
 
         {% if posts is empty %}
-            <div class="alert alert-info">
-                No replies yet.
+            <div class="forum-empty-replies mb-4">
+                <i class="bi bi-chat-dots" style="font-size: 2.5rem;"></i>
+                <p class="mb-0 mt-2">No replies yet. Be the first to answer.</p>
             </div>
         {% else %}
-            <div class="mb-4">
-                {% for post in posts %}
-                    <div class="card mb-2 shadow-sm" id="response-{{ post.id }}">
-                        <div class="card-body">
-                            <p class="mb-2">{{ post.content }}</p>
-                            <p class="text-muted small mb-0">
-                                by {{ post.author.firstName }} {{ post.author.lastName }}
-                                on {{ post.createdAt|date('d/m/Y H:i') }}
-                                {% if post.updatedAt and post.updatedAt != post.createdAt %}
-                                    <span class="text-muted">(edited {{ post.updatedAt|date('d/m/Y H:i') }})</span>
-                                {% endif %}
-                            </p>
-                        </div>
+            {% for post in posts %}
+                <article class="reply-item d-flex gap-3" id="response-{{ post.id }}">
+                    <div class="reply-avatar">
+                        {{ post.author.firstName|slice(0, 1) }}{{ post.author.lastName|slice(0, 1) }}
                     </div>
-                {% endfor %}
-            </div>
+                    <div class="reply-body">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="reply-author">{{ post.author.firstName }} {{ post.author.lastName }}</span>
+                            <span class="reply-date">{{ post.createdAt|date('d M Y, H:i') }}</span>
+                            {% if post.updatedAt and post.updatedAt != post.createdAt %}
+                                <span class="reply-date">(edited {{ post.updatedAt|date('d/m/Y H:i') }})</span>
+                            {% endif %}
+                        </div>
+                        <div class="reply-content">{{ post.content }}</div>
+                    </div>
+                </article>
+            {% endfor %}
         {% endif %}
 
         {% if app.user %}
-            <a href="{{ path('app_forum_topic_reply', { id: topic.id }) }}" class="btn btn-eco">
-                <i class="bi bi-reply-fill"></i> Reply
-            </a>
+            <div class="reply-cta-card mt-4">
+                <p class="text-muted mb-2">Want to join the discussion?</p>
+                <a href="{{ path('app_forum_topic_reply', { id: topic.id }) }}" class="btn btn-eco">
+                    <i class="bi bi-reply-fill"></i> Reply to this topic
+                </a>
+            </div>
         {% else %}
-            <div class="alert alert-warning mt-3">
-                Log in to reply to this topic.
+            <div class="alert alert-warning mt-4 mb-0">
+                <i class="bi bi-lock me-2"></i>Log in to reply to this topic.
             </div>
         {% endif %}
     </div>
 {% endblock %}
-
-
-

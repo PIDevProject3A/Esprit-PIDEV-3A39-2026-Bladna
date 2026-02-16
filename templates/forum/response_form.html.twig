@@ -2,39 +2,54 @@
 
 {% block title %}{{ is_edit ? 'Edit reply' : 'New reply' }}{% endblock %}
 
-{% block body %}
-<div class="container py-4">
-    <div class="mb-3">
-        <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to topic
-        </a>
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <h4 class="mb-0">
-                <i class="bi bi-pencil"></i> {{ is_edit ? 'Edit reply' : 'New reply' }}
-            </h4>
-        </div>
-        <div class="card-body">
-            <div class="mb-3">
-                <strong>Topic:</strong> 
-                <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}">{{ topic.title }}</a>
-            </div>
-
-            {{ form_start(form) }}
-                {{ form_row(form.content) }}
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-eco">
-                        <i class="bi bi-check-circle"></i> {{ is_edit ? 'Update' : 'Send' }}
-                    </button>
-                    <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-                </div>
-            {{ form_end(form) }}
-        </div>
-    </div>
-</div>
+{% block stylesheets %}
+    <style>
+        .forum-form-page { max-width: 700px; margin: 0 auto; }
+        .forum-form-card { border-radius: 12px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; }
+        .forum-form-card .card-header { background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); color: white; border: none; padding: 1rem 1.25rem; }
+        .forum-form-card .card-header h4 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+        .forum-form-card .card-body { padding: 1.5rem; }
+        .forum-form-card .form-control { border-radius: 8px; }
+        .forum-form-card .form-control:focus { border-color: #28a745; box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.2); }
+        .forum-form-card .btn-eco { border-radius: 8px; padding: 0.5rem 1.25rem; font-weight: 500; }
+    </style>
 {% endblock %}
 
+{% block body %}
+    <div class="container py-4 forum-form-page">
+        {% include 'forum/_breadcrumb.html.twig' with { items: [
+            { label: topic.title|slice(0, 40) ~ (topic.title|length > 40 ? '…' : ''), url: path('app_forum_topic_show', { id: topic.id }) },
+            { label: is_edit ? 'Edit reply' : 'Reply', url: null }
+        ] } %}
+
+        <div class="card forum-form-card shadow-sm">
+            <div class="card-header">
+                <h4><i class="bi bi-{{ is_edit ? 'pencil-square' : 'reply-fill' }} me-2"></i>{{ is_edit ? 'Edit reply' : 'Write your reply' }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Topic:</strong>
+                    <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" class="text-eco ms-1">{{ topic.title }}</a>
+                </div>
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                    <div class="mb-3">
+                        {{ form_label(form.content, "Your reply", { label_attr: { class: 'fw-semibold' } }) }}
+                        {{ form_widget(form.content, {
+                            'attr': {
+                                'class': 'form-control' ~ (form.content.vars.errors|length ? ' is-invalid' : ''),
+                                'rows': 5,
+                                'placeholder': 'Write your reply (min. 3 characters, max. 5000)'
+                            }
+                        }) }}
+                        <div class="invalid-feedback d-block">{{ form_errors(form.content) }}</div>
+                    </div>
+                    <div class="forum-honeypot-wrap" aria-hidden="true">{{ form_widget(form.website) }}</div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-eco">{{ is_edit ? 'Update' : 'Send' }}</button>
+                        <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

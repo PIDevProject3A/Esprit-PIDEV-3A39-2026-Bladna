@@ -76,6 +76,16 @@
                 padding: 1rem 0;
                 margin-top: auto;
             }
+            /* Forum: hide honeypot anti-bot field */
+            .forum-honeypot-wrap {
+                position: absolute;
+                left: -9999px;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+            }
+            .forum-breadcrumb .breadcrumb { background: transparent; padding: 0; }
+            .forum-breadcrumb .breadcrumb-item.active { color: #6c757d; }
         </style>
         
         {% block stylesheets %}{% endblock %}

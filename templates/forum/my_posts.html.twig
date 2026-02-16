@@ -248,22 +248,28 @@
                                         </td>
                                         <td class="text-end">
                                             <div class="btn-group" role="group">
-                                                <a href="{{ path('app_forum_response_edit', { id: post.id }) }}" 
-                                                   class="btn btn-sm btn-outline-primary action-btn" 
-                                                   title="Edit">
-                                                    <i class="bi bi-pencil"></i>
+                                                <a href="{{ path('app_forum_topic_show', { id: post.topic.id }) }}#response-{{ post.id }}"
+                                                   class="btn btn-sm btn-outline-secondary action-btn" title="View">
+                                                    <i class="bi bi-eye"></i>
                                                 </a>
-                                                <form method="post" 
-                                                      action="{{ path('app_forum_response_delete', { id: post.id }) }}" 
-                                                      class="d-inline" 
-                                                      onsubmit="return confirm('Delete this reply?');">
-                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_response_' ~ post.id) }}">
-                                                    <button type="submit" 
-                                                            class="btn btn-sm btn-outline-danger action-btn" 
-                                                            title="Delete">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
-                                                </form>
+                                                {% if status == 'pending' %}
+                                                    <a href="{{ path('app_forum_response_edit', { id: post.id }) }}" 
+                                                       class="btn btn-sm btn-outline-primary action-btn" 
+                                                       title="Edit">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <form method="post" 
+                                                          action="{{ path('app_forum_response_delete', { id: post.id }) }}" 
+                                                          class="d-inline" 
+                                                          onsubmit="return confirm('Delete this reply?');">
+                                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_response_' ~ post.id) }}">
+                                                        <button type="submit" 
+                                                                class="btn btn-sm btn-outline-danger action-btn" 
+                                                                title="Delete">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                {% endif %}
                                             </div>
                                         </td>
                                     </tr>

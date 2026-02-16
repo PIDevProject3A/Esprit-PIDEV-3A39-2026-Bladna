@@ -18,7 +18,8 @@
             </h4>
         </div>
         <div class="card-body">
-            {{ form_start(form) }}
+            {# Désactiver la validation HTML5 pour afficher les messages d'erreur côté serveur (contrôle de saisie) #}
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
                 {{ form_row(form.name) }}
                 {{ form_row(form.slug) }}
                 {{ form_row(form.description) }}
