@@ -4,6 +4,7 @@ namespace App\Form\Authentification;
 
 use App\Entity\User;
 use App\Enum\UserType;
+use App\Repository\UserRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -12,12 +13,21 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Regex;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class RegistrationFormType extends AbstractType
 {
+    public function __construct(
+        private UserRepository $userRepository
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -38,7 +48,22 @@ class RegistrationFormType extends AbstractType
             ->add('email', EmailType::class, [
                 'constraints' => [
                     new NotBlank([
-                        'message' => 'Please enter your email',
+                        'message' => 'Veuillez entrer votre email',
+                    ]),
+                    new Email([
+                        'message' => 'L\'email "{{ value }}" n\'est pas valide',
+                    ]),
+                    new Regex([
+                        'pattern' => '/^[^@]+@[^@]+\.[^@]+$/',
+                        'message' => 'L\'email doit contenir un @ et un point après le @',
+                    ]),
+                    new Callback([
+                        'callback' => function ($email, ExecutionContextInterface $context) {
+                            if ($email && $this->userRepository->findOneBy(['email' => $email])) {
+                                $context->buildViolation('Cet email existe déjà')
+                                    ->addViolation();
+                            }
+                        },
                     ]),
                 ],
             ])

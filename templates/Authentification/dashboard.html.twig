@@ -7,22 +7,34 @@
     <!-- Welcome Section -->
     <div class="row mb-4">
         <div class="col-12">
-            <div class="card bg-eco border-0 text-dark">
-                <div class="card-body p-4">
-                    <div class="row align-items-center">
-                        <div class="col-md-8">
-                            <h2 class="mb-1">
-                                <i class="bi bi-sun"></i> Welcome back, {{ app.user.firstName }}!
-                            </h2>
-                            <p class="mb-0 opacity-75">
-                                You are logged in as a <strong>{{ userTypeLabel|default('User') }}</strong>.
-                                Here's your activity overview.
-                            </p>
+            <div class="card card-nature overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="row g-0">
+                        <div class="col-lg-8">
+                            <div class="p-4 p-lg-5">
+                                <div class="d-flex align-items-center mb-3">
+                                    <span class="user-avatar-lg me-3">{{ app.user.firstName|first|upper }}</span>
+                                    <div>
+                                        <h2 class="mb-0 text-eco">
+                                            Welcome back, {{ app.user.firstName }}!
+                                        </h2>
+                                        <p class="text-muted mb-0">
+                                            <i class="bi bi-person-badge me-1"></i>
+                                            {{ userTypeLabel|default('User') }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <p class="text-muted mb-0">
+                                    Here's an overview of your environmental contributions. Keep making a difference!
+                                </p>
+                            </div>
                         </div>
-                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                            <span class="badge bg-white text-eco fs-6 px-3 py-2">
-                                <i class="bi bi-calendar"></i> {{ "now"|date("F j, Y") }}
-                            </span>
+                        <div class="col-lg-4 d-none d-lg-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, var(--forest-green), var(--leaf-green));">
+                            <div class="text-center text-white p-4">
+                                <i class="bi bi-calendar3 display-6 mb-2"></i>
+                                <div class="h5 mb-0">{{ "now"|date("F j, Y") }}</div>
+                                <small class="opacity-75">{{ "now"|date("l") }}</small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -32,99 +44,93 @@
 
     <!-- Stats Cards -->
     <div class="row g-4 mb-4">
-        <div class="col-md-3">
-            <div class="card card-eco shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-muted mb-1">Waste Collections</h6>
-                            <h2 class="mb-0">{{ wasteCollections|default(0) }}</h2>
-                        </div>
-                        <div class="display-6 text-eco opacity-50">
-                            <i class="bi bi-trash3"></i>
-                        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Waste Collections</div>
+                        <div class="stat-number">{{ wasteCollections|default(0) }}</div>
                     </div>
-                    <a href="{{ path('app_waste_collection_index') }}" class="btn btn-sm btn-eco-outline mt-3">
-                        View All <i class="bi bi-arrow-right"></i>
+                    <div class="stat-icon">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+                </div>
+                <a href="{{ path('app_waste_collection_index') }}" class="btn btn-sm btn-eco-outline mt-3 w-100">
+                    <i class="bi bi-eye me-1"></i> View All
+                </a>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card h-100" style="border-left-color: var(--sunset-orange);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Recycling Connections</div>
+                        <div class="stat-number" style="color: var(--earth-brown);">{{ recyclingBuyers|default(0) }}</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--sunset-orange);">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                </div>
+                <a href="{{ path('app_recycling_buyer_index') }}" class="btn btn-sm btn-eco-outline mt-3 w-100">
+                    <i class="bi bi-eye me-1"></i> View All
+                </a>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card h-100" style="border-left-color: var(--berry-red);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Donations Made</div>
+                        <div class="stat-number" style="color: var(--berry-red);">{{ donations|default(0) }}</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--berry-red);">
+                        <i class="bi bi-heart-fill"></i>
+                    </div>
+                </div>
+                <a href="{{ path('app_donation_index') }}" class="btn btn-sm btn-eco-outline mt-3 w-100">
+                    <i class="bi bi-eye me-1"></i> View All
+                </a>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card h-100" style="border-left-color: var(--water-blue);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">Forum Activity</div>
+                        <div class="stat-number" style="color: var(--water-blue);">{{ forumTopics|default(0) + forumResponses|default(0) }}</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--water-blue);">
+                        <i class="bi bi-chat-square-text"></i>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{{ path('app_forum_index') }}" class="btn btn-sm btn-eco-outline flex-fill">
+                        <i class="bi bi-list"></i> Browse
+                    </a>
+                    <a href="{{ path('app_forum_my_topics') }}" class="btn btn-sm btn-eco-outline flex-fill">
+                        <i class="bi bi-person"></i> My Topics
                     </a>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card card-eco shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-muted mb-1">Recycling Connections</h6>
-                            <h2 class="mb-0">{{ recyclingBuyers|default(0) }}</h2>
-                        </div>
-                        <div class="display-6 text-eco opacity-50">
-                            <i class="bi bi-shop"></i>
-                        </div>
+    </div>
+    
+    <!-- Additional Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card h-100" style="border-left-color: var(--golden-yellow);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-label">GPS Locations</div>
+                        <div class="stat-number" style="color: var(--golden-yellow);">{{ gpsLocations|default(0) }}</div>
                     </div>
-                    <a href="{{ path('app_recycling_buyer_index') }}" class="btn btn-sm btn-eco-outline mt-3">
-                        View All <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card card-eco shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-muted mb-1">Donations Made</h6>
-                            <h2 class="mb-0">{{ donations|default(0) }}</h2>
-                        </div>
-                        <div class="display-6 text-eco opacity-50">
-                            <i class="bi bi-heart"></i>
-                        </div>
-                    </div>
-                    <a href="{{ path('app_donation_index') }}" class="btn btn-sm btn-eco-outline mt-3">
-                        View All <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card card-eco shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-muted mb-1">Forum Activity</h6>
-                            <h2 class="mb-0">{{ forumTopics|default(0) + forumResponses|default(0) }}</h2>
-                        </div>
-                        <div class="display-6 text-eco opacity-50">
-                            <i class="bi bi-chat-square-text"></i>
-                        </div>
-                    </div>
-                    <div class="d-flex gap-2 mt-3">
-                        <a href="{{ path('app_forum_index') }}" class="btn btn-sm btn-eco-outline">
-                            <i class="bi bi-list"></i> Browse
-                        </a>
-                        <a href="{{ path('app_forum_my_topics') }}" class="btn btn-sm btn-eco-outline">
-                            <i class="bi bi-person"></i> My Topics
-                        </a>
+                    <div class="stat-icon" style="color: var(--golden-yellow);">
+                        <i class="bi bi-geo-alt-fill"></i>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card card-eco shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-muted mb-1">GPS Locations</h6>
-                            <h2 class="mb-0">{{ gpsLocations|default(0) }}</h2>
-                        </div>
-                        <div class="display-6 text-eco opacity-50">
-                            <i class="bi bi-geo-alt"></i>
-                        </div>
-                    </div>
-                    <a href="{{ path('app_gps_map_index') }}" class="btn btn-sm btn-eco-outline mt-3">
-                        View All <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
+                <a href="{{ path('app_gps_map_index') }}" class="btn btn-sm btn-eco-outline mt-3 w-100">
+                    <i class="bi bi-map me-1"></i> View Map
+                </a>
             </div>
         </div>
     </div>
@@ -132,91 +138,104 @@
     <!-- Quick Actions -->
     <div class="row g-4 mb-4">
         <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning-charge-fill me-2"></i>Quick Actions
+                    </h5>
+                    <span class="badge badge-nature">Get things done</span>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         {% if app.user.userType.value == 'Collector' %}
-                        <div class="col-md-3">
-                            <a href="{{ path('app_waste_collection_new') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body text-center p-4">
-                                    <i class="bi bi-plus-circle display-5 text-eco mb-2"></i>
-                                    <h6 class="mb-0">New Waste Collection</h6>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_waste_collection_new') }}" class="action-link h-100">
+                                <div class="action-link-icon">
+                                    <i class="bi bi-plus-circle"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">New Collection</h6>
+                                    <small class="text-muted">Schedule pickup</small>
                                 </div>
                             </a>
                         </div>
                         {% endif %}
                         {% if app.user.userType.value == 'Buyer' %}
-                        <div class="col-md-3">
-                            <a href="{{ path('app_recycling_buyer_new') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body text-center p-4">
-                                    <i class="bi bi-shop-window display-5 text-eco mb-2"></i>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_recycling_buyer_new') }}" class="action-link h-100">
+                                <div class="action-link-icon" style="background: linear-gradient(135deg, #FFF8E1, #FFE082);">
+                                    <i class="bi bi-shop-window" style="color: #8B6914;"></i>
+                                </div>
+                                <div>
                                     <h6 class="mb-0">Register as Buyer</h6>
+                                    <small class="text-muted">Start purchasing</small>
                                 </div>
                             </a>
                         </div>
                         {% endif %}
-                        <div class="col-md-3">
-                            <a href="{{ path('app_donation_new') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body text-center p-4">
-                                    <i class="bi bi-heart-fill display-5 text-eco mb-2"></i>
-                                    <h6 class="mb-0">Make a Donation</h6>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_donation_new') }}" class="action-link h-100">
+                                <div class="action-link-icon" style="background: linear-gradient(135deg, #FCE4EC, #F8BBD9);">
+                                    <i class="bi bi-heart-fill" style="color: #C45B5B;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Make Donation</h6>
+                                    <small class="text-muted">Support a cause</small>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3">
-                            <a href="{{ path('app_forum_topic_new') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body text-center p-4">
-                                    <i class="bi bi-chat-square-text-fill display-5 text-eco mb-2"></i>
-                                    <h6 class="mb-0">Create Forum Topic</h6>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_forum_topic_new') }}" class="action-link h-100">
+                                <div class="action-link-icon" style="background: linear-gradient(135deg, #E3F2FD, #90CAF9);">
+                                    <i class="bi bi-chat-square-text-fill" style="color: #1565C0;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">New Topic</h6>
+                                    <small class="text-muted">Start discussion</small>
                                 </div>
                             </a>
                         </div>
-                    </div>
-                    <div class="row g-3 mt-1">
-                        <div class="col-md-3">
-                            <a href="{{ path('app_forum_index') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body d-flex align-items-center p-3">
-                                    <i class="bi bi-people-fill display-6 text-eco me-3"></i>
-                                    <div>
-                                        <h6 class="mb-0">Browse Forum</h6>
-                                        <small class="text-muted">Community discussions</small>
-                                    </div>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_forum_index') }}" class="action-link h-100">
+                                <div class="action-link-icon">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Browse Forum</h6>
+                                    <small class="text-muted">Community talks</small>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3">
-                            <a href="{{ path('app_forum_my_topics') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body d-flex align-items-center p-3">
-                                    <i class="bi bi-journal-text display-6 text-eco me-3"></i>
-                                    <div>
-                                        <h6 class="mb-0">My Forum Topics</h6>
-                                        <small class="text-muted">Your topics & replies</small>
-                                    </div>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_gps_map_new') }}" class="action-link h-100">
+                                <div class="action-link-icon" style="background: linear-gradient(135deg, #FFF8E1, #FFCC80);">
+                                    <i class="bi bi-geo-alt-fill" style="color: #EF6C00;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Add Location</h6>
+                                    <small class="text-muted">Mark a spot</small>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3">
-                            <a href="{{ path('app_gps_map_new') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body d-flex align-items-center p-3">
-                                    <i class="bi bi-geo-alt-fill display-6 text-eco me-3"></i>
-                                    <div>
-                                        <h6 class="mb-0">Add GPS Location</h6>
-                                        <small class="text-muted">Mark a new spot</small>
-                                    </div>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_gps_map_index') }}" class="action-link h-100">
+                                <div class="action-link-icon" style="background: linear-gradient(135deg, #E8F5E9, #A5D6A7);">
+                                    <i class="bi bi-map" style="color: #2E7D32;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">View Map</h6>
+                                    <small class="text-muted">All locations</small>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3">
-                            <a href="{{ path('app_gps_map_index') }}" class="card text-decoration-none h-100 border-hover">
-                                <div class="card-body d-flex align-items-center p-3">
-                                    <i class="bi bi-map display-6 text-eco me-3"></i>
-                                    <div>
-                                        <h6 class="mb-0">View GPS Map</h6>
-                                        <small class="text-muted">See all locations</small>
-                                    </div>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('app_event_index') }}" class="action-link h-100">
+                                <div class="action-link-icon" style="background: linear-gradient(135deg, #F3E5F5, #CE93D8);">
+                                    <i class="bi bi-calendar-event" style="color: #7B1FA2;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">Events</h6>
+                                    <small class="text-muted">Join activities</small>
                                 </div>
                             </a>
                         </div>
@@ -228,59 +247,84 @@
 
     <!-- Recent Activity -->
     <div class="row g-4">
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-trash3"></i> Recent Collections</h5>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-trash3 me-2"></i>Recent Collections
+                    </h5>
                     <a href="{{ path('app_waste_collection_index') }}" class="btn btn-sm btn-eco-outline">View All</a>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     {% if recentCollections|default([])|length > 0 %}
-                        <ul class="list-group list-group-flush">
+                        <div class="list-group list-group-flush list-group-nature">
                             {% for collection in recentCollections %}
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>{{ collection.location }}</strong>
-                                        <br><small class="text-muted">{{ collection.wasteType.value }} - {{ collection.quantity }} kg</small>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 45px; height: 45px; background: var(--light-sage);">
+                                                <i class="bi bi-recycle text-success"></i>
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ collection.location }}</h6>
+                                            <small class="text-muted">{{ collection.wasteType.value }} - {{ collection.quantity }} kg</small>
+                                        </div>
                                     </div>
-                                    <span class="badge bg-{{ collection.status.value == 'Completed' ? 'success' : 'warning' }}">
+                                    <span class="status-badge status-badge-{{ collection.status.value == 'Completed' ? 'completed' : 'pending' }}">
+                                        <i class="bi bi-{{ collection.status.value == 'Completed' ? 'check-circle' : 'clock' }}"></i>
                                         {{ collection.status.value }}
                                     </span>
-                                </li>
+                                </div>
                             {% endfor %}
-                        </ul>
+                        </div>
                     {% else %}
-                        <div class="text-center text-muted py-4">
-                            <i class="bi bi-inbox display-4 d-block mb-2"></i>
-                            No collections yet
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-inbox display-4 d-block mb-3 opacity-50"></i>
+                            <p class="mb-0">No collections yet</p>
+                            <a href="{{ path('app_waste_collection_new') }}" class="btn btn-eco btn-sm mt-3">
+                                <i class="bi bi-plus me-1"></i> Start Collecting
+                            </a>
                         </div>
                     {% endif %}
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-heart"></i> Recent Donations</h5>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-heart me-2"></i>Recent Donations
+                    </h5>
                     <a href="{{ path('app_donation_index') }}" class="btn btn-sm btn-eco-outline">View All</a>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     {% if recentDonations|default([])|length > 0 %}
-                        <ul class="list-group list-group-flush">
+                        <div class="list-group list-group-flush list-group-nature">
                             {% for donation in recentDonations %}
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <strong>{{ donation.donationType.value }}</strong>
-                                        <br><small class="text-muted">{{ donation.donationDate|date("M j, Y") }}</small>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 45px; height: 45px; background: #FCE4EC;">
+                                                <i class="bi bi-heart-fill" style="color: #C45B5B;"></i>
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0">{{ donation.donationType.value }}</h6>
+                                            <small class="text-muted">{{ donation.donationDate|date("M j, Y") }}</small>
+                                        </div>
                                     </div>
-                                    <span class="badge bg-eco">${{ donation.amount }}</span>
-                                </li>
+                                    <span class="badge badge-nature">${{ donation.amount }}</span>
+                                </div>
                             {% endfor %}
-                        </ul>
+                        </div>
                     {% else %}
-                        <div class="text-center text-muted py-4">
-                            <i class="bi bi-inbox display-4 d-block mb-2"></i>
-                            No donations yet
+                        <div class="text-center text-muted py-5">
+                            <i class="bi bi-gift display-4 d-block mb-3 opacity-50"></i>
+                            <p class="mb-0">No donations yet</p>
+                            <a href="{{ path('app_donation_new') }}" class="btn btn-eco btn-sm mt-3">
+                                <i class="bi bi-heart me-1"></i> Make a Donation
+                            </a>
                         </div>
                     {% endif %}
                 </div>
@@ -290,9 +334,29 @@
 </div>
 
 <style>
-    .border-hover:hover {
-        border-color: var(--primary-green) !important;
-        box-shadow: 0 0.125rem 0.25rem rgba(40, 167, 69, 0.2);
+    .user-avatar-lg {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--leaf-green), var(--forest-green));
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--light-sage);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        color: var(--leaf-green);
     }
 </style>
 {% endblock %}

@@ -1,28 +1,94 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Log in!{% endblock %}
+{% block title %}Sign In - Bladna{% endblock %}
 
 {% block body %}
-<form method="post">
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card card-nature">
+                <div class="card-header text-center py-4">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 70px; height: 70px; background: rgba(255,255,255,0.2);">
+                            <i class="bi bi-tree text-white" style="font-size: 2rem;"></i>
+                        </span>
+                    </div>
+                    <h4 class="mb-1 text-white">Welcome Back</h4>
+                    <p class="mb-0 text-white-50 small">Sign in to continue your eco-journey</p>
+                </div>
+                <div class="card-body p-4">
+                    {% if error %}
+                        <div class="alert alert-danger d-flex align-items-center">
+                            <i class="bi bi-exclamation-circle-fill me-2"></i>
+                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                        </div>
+                    {% endif %}
 
-    {% if app.user %}
-        <div class="mb-3">
-            You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+                    {% if app.user %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            You are logged in as {{ app.user.userIdentifier }}, 
+                            <a href="{{ logout_path() }}" class="alert-link">Logout</a>
+                        </div>
+                    {% else %}
+                        <form method="post">
+                            <div class="mb-3">
+                                <label for="inputEmail" class="form-label">
+                                    <i class="bi bi-envelope me-1 text-eco"></i> Email Address
+                                </label>
+                                <input type="email" 
+                                       value="{{ last_username }}" 
+                                       name="email" 
+                                       id="inputEmail" 
+                                       class="form-control form-control-lg" 
+                                       placeholder="you@example.com"
+                                       autocomplete="email" 
+                                       required 
+                                       autofocus>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="inputPassword" class="form-label">
+                                    <i class="bi bi-lock me-1 text-eco"></i> Password
+                                </label>
+                                <input type="password" 
+                                       name="password" 
+                                       id="inputPassword" 
+                                       class="form-control form-control-lg" 
+                                       placeholder="Enter your password"
+                                       autocomplete="current-password" 
+                                       required>
+                            </div>
+                            
+                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+                            <button class="btn btn-eco btn-lg w-100 mb-3" type="submit">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                            </button>
+                            
+                            <div class="text-center">
+                                <a href="#" class="text-muted small text-decoration-none">
+                                    <i class="bi bi-question-circle me-1"></i> Forgot password?
+                                </a>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <span class="text-muted">Don't have an account?</span>
+                    <a href="{{ path('app_register') }}" class="text-eco fw-semibold text-decoration-none ms-1">
+                        Sign Up <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Admin Login Link -->
+            <div class="text-center mt-4">
+                <a href="{{ path('app_admin_login') }}" class="text-muted small text-decoration-none">
+                    <i class="bi bi-shield-lock me-1"></i> Administrator Login
+                </a>
+            </div>
         </div>
-    {% endif %}
-
-    <h1 class="h3 mb-3 font-weight-normal">Please sign in</h1>
-    <label for="inputEmail">Email</label>
-    <input type="email" value="{{ last_username }}" name="email" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-    <label for="inputPassword">Password</label>
-    <input type="password" name="password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-    <button class="btn btn-lg btn-primary" type="submit">
-        Sign in
-    </button>
-</form>
+    </div>
+</div>
 {% endblock %}
