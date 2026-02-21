@@ -23,7 +23,7 @@
             <h1 class="h3 mb-1 text-eco">
                 <i class="bi bi-shield-check"></i> Forum Replies Management
             </h1>
-            <p class="text-muted mb-0">Approve, reject or delete forum replies</p>
+            <p class="text-muted mb-0">Approve or reject forum replies</p>
         </div>
         <div>
             <a href="{{ path('app_admin_forum_topics') }}" class="btn btn-outline-secondary">
@@ -232,16 +232,6 @@
                                                     </button>
                                                 </form>
                                             {% endif %}
-                                            <form method="post"
-                                                  action="{{ path('app_admin_forum_response_delete', { id: response.id }) }}"
-                                                  class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_response_admin_' ~ response.id) }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                        title="Delete permanently"
-                                                        onclick="return confirm('Permanently delete this reply? This action cannot be undone.');">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
                                         </div>
                                     </td>
                                 </tr>

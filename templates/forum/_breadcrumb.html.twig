@@ -1,0 +1,11 @@
+{# items: [{ label: 'Forum', url: path(...) }, { label: 'Current', url: null }] #}
+<nav aria-label="breadcrumb" class="forum-breadcrumb mb-3">
+    <ol class="breadcrumb mb-0 flex-wrap">
+        <li class="breadcrumb-item"><a href="{{ path('app_forum_index') }}" class="text-eco text-decoration-none"><i class="bi bi-chat-dots me-1"></i>Forum</a></li>
+        {% for item in items|default([]) %}
+            <li class="breadcrumb-item {% if not item.url %}active{% endif %}" {% if not item.url %}aria-current="page"{% endif %}>
+                {% if item.url %}<a href="{{ item.url }}" class="text-decoration-none">{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

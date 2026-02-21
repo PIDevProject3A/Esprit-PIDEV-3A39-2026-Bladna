@@ -1,54 +1,70 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}
-    {% if is_edit %}Edit topic{% else %}New topic{% endif %}
+{% block title %}{% if is_edit %}Edit topic{% else %}New topic{% endif %}{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .forum-form-page { max-width: 700px; margin: 0 auto; }
+        .forum-form-card { border-radius: 12px; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.06); overflow: hidden; }
+        .forum-form-card .card-header { background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); color: white; border: none; padding: 1rem 1.25rem; }
+        .forum-form-card .card-header h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+        .forum-form-card .card-body { padding: 1.5rem; }
+        .forum-form-card .form-control, .forum-form-card .form-select { border-radius: 8px; }
+        .forum-form-card .form-control:focus, .forum-form-card .form-select:focus { border-color: #28a745; box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.2); }
+        .forum-form-card .btn-eco { border-radius: 8px; padding: 0.5rem 1.25rem; font-weight: 500; }
+    </style>
 {% endblock %}
 
 {% block body %}
-    <div class="container py-4">
-        <div class="mb-3">
-            <a href="{{ path('app_forum_index') }}" class="btn btn-sm btn-eco-outline">
-                <i class="bi bi-arrow-left"></i> Back to forum
-            </a>
-        </div>
+    <div class="container py-4 forum-form-page">
+        {% include 'forum/_breadcrumb.html.twig' with { items: [{ label: is_edit ? 'Edit topic' : 'New topic', url: null }] } %}
 
-        <div class="card shadow-sm">
+        <div class="card forum-form-card shadow-sm">
+            <div class="card-header">
+                <h1><i class="bi bi-{{ is_edit ? 'pencil-square' : 'plus-circle' }} me-2"></i>{% if is_edit %}Edit topic{% else %}Create a new topic{% endif %}</h1>
+            </div>
             <div class="card-body">
-                <h1 class="h4 mb-3">
-                    {% if is_edit %}Edit topic{% else %}Create a new topic{% endif %}
-                </h1>
-
-                {{ form_start(form) }}
+                {# Désactiver la validation HTML5 pour afficher les messages d'erreur côté serveur #}
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
                     <div class="mb-3">
-                        {{ form_label(form.title) }}
-                        {{ form_widget(form.title, {'attr': {'class': 'form-control'}}) }}
-                        {{ form_errors(form.title) }}
+                        {{ form_label(form.title, "Title", { label_attr: { class: 'fw-semibold' } }) }}
+                        {{ form_widget(form.title, {
+                            'attr': {
+                                'class': 'form-control' ~ (form.title.vars.errors|length ? ' is-invalid' : ''),
+                                'placeholder': 'Topic title (min. 5 characters)'
+                            }
+                        }) }}
+                        <div class="invalid-feedback d-block">{{ form_errors(form.title) }}</div>
                     </div>
-
                     <div class="mb-3">
-                        {{ form_label(form.content) }}
-                        {{ form_widget(form.content, {'attr': {'class': 'form-control', 'rows': 5}}) }}
-                        {{ form_errors(form.content) }}
+                        {{ form_label(form.content, "Content", { label_attr: { class: 'fw-semibold' } }) }}
+                        {{ form_widget(form.content, {
+                            'attr': {
+                                'class': 'form-control' ~ (form.content.vars.errors|length ? ' is-invalid' : ''),
+                                'rows': 5,
+                                'placeholder': 'Your message (min. 10 characters)'
+                            }
+                        }) }}
+                        <div class="invalid-feedback d-block">{{ form_errors(form.content) }}</div>
                     </div>
-
                     <div class="mb-3">
-                        {{ form_label(form.category) }}
-                        {{ form_widget(form.category, {'attr': {'class': 'form-select'}}) }}
-                        {{ form_errors(form.category) }}
+                        {{ form_label(form.category, "Category", { label_attr: { class: 'fw-semibold' } }) }}
+                        {{ form_widget(form.category, {
+                            'attr': {
+                                'class': 'form-select' ~ (form.category.vars.errors|length ? ' is-invalid' : '')
+                            }
+                        }) }}
+                        <div class="invalid-feedback d-block">{{ form_errors(form.category) }}</div>
                     </div>
-
-                    <button type="submit" class="btn btn-eco">
-                        {% if is_edit %}
-                            <i class="bi bi-check-circle"></i> Update
-                        {% else %}
-                            <i class="bi bi-plus-circle"></i> Create
-                        {% endif %}
-                    </button>
+                    <div class="forum-honeypot-wrap" aria-hidden="true">{{ form_widget(form.website) }}</div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-eco">
+                            {% if is_edit %}<i class="bi bi-check-circle me-1"></i> Update{% else %}<i class="bi bi-plus-circle me-1"></i> Create{% endif %}
+                        </button>
+                        <a href="{{ path('app_forum_index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
                 {{ form_end(form) }}
             </div>
         </div>
     </div>
 {% endblock %}
-
-
-

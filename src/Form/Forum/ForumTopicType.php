@@ -31,6 +31,13 @@ class ForumTopicType extends AbstractType
                 'attr' => [
                     'class' => 'form-select',
                 ],
+            ])
+            // Honeypot: leave empty (bots often fill it). Hidden in template.
+            ->add('website', TextType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => false,
+                'attr' => ['tabindex' => -1, 'autocomplete' => 'off', 'class' => 'forum-honeypot'],
             ]);
     }
 
