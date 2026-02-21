@@ -1,0 +1,5 @@
+# Forum module: spam detection & optional AI moderation
+parameters:
+  # Words that will trigger "inappropriate language" (lowercase, add as needed)
+  forum.forbidden_words: []
+  # Optional: set OPENAI_API_KEY in .env to enable AI moderation (OpenAI Moderation API)

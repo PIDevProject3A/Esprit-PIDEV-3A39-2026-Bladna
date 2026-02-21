@@ -10,6 +10,8 @@ use App\Form\Forum\ForumTopicType;
 use App\Repository\ForumCategoryRepository;
 use App\Repository\ForumResponseRepository;
 use App\Repository\ForumTopicRepository;
+use App\Service\Forum\ForumAssistantService;
+use App\Service\Forum\ForumSpamChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +28,52 @@ class ForumController extends AbstractController
 
         return $this->render('forum/index.html.twig', [
             'topics' => $topics,
+        ]);
+    }
+
+    #[Route('/assistant', name: 'app_forum_assistant', methods: ['GET', 'POST'])]
+    public function assistant(Request $request, ForumAssistantService $assistant): Response
+    {
+        $question = '';
+        $answer = null;
+        $hasImage = false;
+
+        if ($request->isMethod('POST') && $this->isCsrfTokenValid('forum_assistant', $request->request->get('_token'))) {
+            $question = trim((string) $request->request->get('question', ''));
+            $file = $request->files->get('image');
+
+            if ($file !== null && $file->isValid()) {
+                $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                $mime = $file->getMimeType();
+                $size = $file->getSize();
+                if (\in_array($mime, $allowed, true) && $size > 0 && $size <= 5 * 1024 * 1024) { // 5 MB
+                    $content = file_get_contents($file->getPathname());
+                    if ($content !== false) {
+                        $answer = $assistant->answerWithImage($question, base64_encode($content), $mime);
+                        $hasImage = true;
+                        if ($question === '') {
+                            $question = '[' . $file->getClientOriginalName() . ']';
+                        }
+                    }
+                } else {
+                    $answer = 'Please send a valid image (JPEG, PNG, GIF or WebP, max 5 MB).';
+                    $hasImage = true;
+                }
+            }
+
+            if ($answer === null && $question !== '') {
+                $answer = $assistant->answer($question);
+            }
+
+            if ($answer === null && $question === '' && ($file === null || !$file->isValid())) {
+                $answer = 'Type a question or send a photo of a place to ask (e.g. "Can I do an event here?", "How to clean this place?").';
+            }
+        }
+
+        return $this->render('forum/assistant.html.twig', [
+            'question' => $question,
+            'answer' => $answer,
+            'has_image' => $hasImage ?? false,
         ]);
     }
 
@@ -79,7 +127,8 @@ class ForumController extends AbstractController
     #[Route('/topic/new', name: 'app_forum_topic_new', methods: ['GET', 'POST'])]
     public function newTopic(
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        ForumSpamChecker $spamChecker
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -91,6 +140,23 @@ class ForumController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($form->has('website') && trim((string) $form->get('website')->getData()) !== '') {
+                $this->addFlash('danger', 'Your submission was rejected by our security check.');
+                return $this->render('forum/topic_form.html.twig', [
+                    'form' => $form->createView(),
+                    'is_edit' => false,
+                ]);
+            }
+            $result = $spamChecker->checkTopic($topic->getTitle() ?? '', $topic->getContent() ?? '');
+            if ($result->isSpam()) {
+                foreach ($result->getReasons() as $reason) {
+                    $this->addFlash('danger', $reason);
+                }
+                return $this->render('forum/topic_form.html.twig', [
+                    'form' => $form->createView(),
+                    'is_edit' => false,
+                ]);
+            }
             $em->persist($topic);
             $em->flush();
 
@@ -127,7 +193,8 @@ class ForumController extends AbstractController
         ForumTopic $topic,
         Request $request,
         ForumResponseRepository $responseRepository,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        ForumSpamChecker $spamChecker
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -146,6 +213,25 @@ class ForumController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($form->has('website') && trim((string) $form->get('website')->getData()) !== '') {
+                $this->addFlash('danger', 'Your submission was rejected by our security check.');
+                return $this->render('forum/reply.html.twig', [
+                    'topic' => $topic,
+                    'form' => $form->createView(),
+                    'responses' => $responses,
+                ]);
+            }
+            $result = $spamChecker->checkResponse($response->getContent() ?? '');
+            if ($result->isSpam()) {
+                foreach ($result->getReasons() as $reason) {
+                    $this->addFlash('danger', $reason);
+                }
+                return $this->render('forum/reply.html.twig', [
+                    'topic' => $topic,
+                    'form' => $form->createView(),
+                    'responses' => $responses,
+                ]);
+            }
             $em->persist($response);
             $em->flush();
 
@@ -165,7 +251,8 @@ class ForumController extends AbstractController
     public function editTopic(
         ForumTopic $topic,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        ForumSpamChecker $spamChecker
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -177,7 +264,17 @@ class ForumController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // retour en attente après modification
+            if ($form->has('website') && trim((string) $form->get('website')->getData()) !== '') {
+                $this->addFlash('danger', 'Your submission was rejected by our security check.');
+                return $this->render('forum/topic_form.html.twig', ['form' => $form->createView(), 'is_edit' => true]);
+            }
+            $result = $spamChecker->checkTopic($topic->getTitle() ?? '', $topic->getContent() ?? '');
+            if ($result->isSpam()) {
+                foreach ($result->getReasons() as $reason) {
+                    $this->addFlash('danger', $reason);
+                }
+                return $this->render('forum/topic_form.html.twig', ['form' => $form->createView(), 'is_edit' => true]);
+            }
             $topic->setStatus(ForumStatus::PENDING);
             $em->flush();
 
@@ -217,19 +314,44 @@ class ForumController extends AbstractController
     public function editResponse(
         ForumResponse $response,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        ForumSpamChecker $spamChecker
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
         if ($response->getAuthor() !== $this->getUser()) {
             throw $this->createAccessDeniedException();
         }
+        if ($response->getStatus() !== ForumStatus::PENDING) {
+            $this->addFlash('danger', 'Only pending replies can be edited. Approved or rejected replies can only be viewed.');
+            return $this->redirectToRoute('app_forum_topic_reply', ['id' => $response->getTopic()->getId()]);
+        }
 
         $form = $this->createForm(ForumResponseType::class, $response);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // retour en attente après modification
+            if ($form->has('website') && trim((string) $form->get('website')->getData()) !== '') {
+                $this->addFlash('danger', 'Your submission was rejected by our security check.');
+                return $this->render('forum/response_form.html.twig', [
+                    'form' => $form->createView(),
+                    'response' => $response,
+                    'topic' => $response->getTopic(),
+                    'is_edit' => true,
+                ]);
+            }
+            $result = $spamChecker->checkResponse($response->getContent() ?? '');
+            if ($result->isSpam()) {
+                foreach ($result->getReasons() as $reason) {
+                    $this->addFlash('danger', $reason);
+                }
+                return $this->render('forum/response_form.html.twig', [
+                    'form' => $form->createView(),
+                    'response' => $response,
+                    'topic' => $response->getTopic(),
+                    'is_edit' => true,
+                ]);
+            }
             $response->setStatus(ForumStatus::PENDING);
             $response->setUpdatedAt(new \DateTime());
             $em->flush();
@@ -257,6 +379,10 @@ class ForumController extends AbstractController
 
         if ($response->getAuthor() !== $this->getUser()) {
             throw $this->createAccessDeniedException();
+        }
+        if ($response->getStatus() !== ForumStatus::PENDING) {
+            $this->addFlash('danger', 'Only pending replies can be deleted. Approved or rejected replies can only be viewed.');
+            return $this->redirectToRoute('app_forum_topic_reply', ['id' => $response->getTopic()->getId()]);
         }
 
         $topicId = $response->getTopic()->getId();

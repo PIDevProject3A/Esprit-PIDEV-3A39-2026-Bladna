@@ -36,5 +36,16 @@ services:
         arguments:
             $azureEmailSender: '%azure_email_sender%'
 
+    # Forum: spam checker with optional AI (OpenAI Moderation API)
+    App\Service\Forum\ForumSpamChecker:
+        arguments:
+            $openAiApiKey: '%env(default::OPENAI_API_KEY)%'
+            $forbiddenWords: '%forum.forbidden_words%'
+
+    # Forum: assistant chatbot (predefined answers + optional OpenAI)
+    App\Service\Forum\ForumAssistantService:
+        arguments:
+            $openAiApiKey: '%env(default::OPENAI_API_KEY)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
