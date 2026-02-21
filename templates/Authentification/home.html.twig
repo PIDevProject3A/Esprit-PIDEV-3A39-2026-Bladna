@@ -1,33 +1,92 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Welcome to Bladna{% endblock %}
+{% block title %}Welcome to Bladna - Building a Greener Future{% endblock %}
 
 {% block body %}
 <div class="container-fluid p-0">
     <!-- Hero Section -->
-    <section class="bg-eco py-5">
+    <section class="hero-nature position-relative">
         <div class="container">
-            <div class="row align-items-center min-vh-50">
-                <div class="col-lg-6">
-                    <h1 class="display-4 fw-bold text-eco mb-4">
-                        <i class="bi bi-recycle"></i> Bladna
+            <div class="row align-items-center py-5">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <span class="badge badge-nature mb-3">
+                        <i class="bi bi-leaf me-1"></i> Eco-Friendly Platform
+                    </span>
+                    <h1 class="display-4 fw-bold text-white mb-4">
+                        Together for a <br>
+                        <span style="color: #B8D4B8;">Greener Tomorrow</span>
                     </h1>
-                    <p class="lead text-muted mb-4">
+                    <p class="lead text-white-50 mb-4">
                         Join our community in making the world a cleaner place. 
                         Manage waste collection, connect with recycling buyers, and make donations that matter.
                     </p>
                     <div class="d-flex gap-3 flex-wrap">
-                        <a href="{{ path('app_register') }}" class="btn btn-eco btn-lg">
-                            <i class="bi bi-person-plus"></i> Get Started
+                        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg px-4 py-3 fw-semibold">
+                            <i class="bi bi-rocket-takeoff me-2"></i> Get Started Free
                         </a>
-                        <a href="{{ path('app_login') }}" class="btn btn-eco-outline btn-lg">
-                            <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
                         </a>
                     </div>
+                    <div class="mt-4 d-flex align-items-center gap-4">
+                        <div class="d-flex align-items-center">
+                            <div class="d-flex">
+                                <span class="badge bg-white text-success rounded-circle p-2 me-n2" style="z-index:3;"><i class="bi bi-person-fill"></i></span>
+                                <span class="badge bg-white text-success rounded-circle p-2 me-n2" style="z-index:2;"><i class="bi bi-person-fill"></i></span>
+                                <span class="badge bg-white text-success rounded-circle p-2" style="z-index:1;"><i class="bi bi-person-fill"></i></span>
+                            </div>
+                            <span class="text-white-50 ms-3 small">Join 1000+ eco-warriors</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-lg-6 text-center mt-4 mt-lg-0">
-                    <div class="display-1 text-eco">
-                        <i class="bi bi-globe-americas" style="font-size: 12rem; opacity: 0.3;"></i>
+                <div class="col-lg-6 text-center">
+                    <div class="position-relative">
+                        <div class="hero-illustration">
+                            <i class="bi bi-globe-americas" style="font-size: 15rem; color: rgba(255,255,255,0.1);"></i>
+                            <div class="floating-icons">
+                                <span class="floating-icon" style="top: 10%; left: 20%; animation-delay: 0s;">🌱</span>
+                                <span class="floating-icon" style="top: 30%; right: 15%; animation-delay: 0.5s;">♻️</span>
+                                <span class="floating-icon" style="bottom: 20%; left: 10%; animation-delay: 1s;">🌿</span>
+                                <span class="floating-icon" style="bottom: 30%; right: 25%; animation-delay: 1.5s;">🌍</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-wave">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+                <path fill="#F1F8E9" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-5" style="background: linear-gradient(180deg, #F1F8E9 0%, white 100%);">
+        <div class="container">
+            <div class="row g-4 justify-content-center">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Collections</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-number">200+</div>
+                        <div class="stat-label">Recyclers</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Locations</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card text-center">
+                        <div class="stat-number">1K+</div>
+                        <div class="stat-label">Community</div>
                     </div>
                 </div>
             </div>
@@ -37,45 +96,84 @@
     <!-- Features Section -->
     <section class="py-5">
         <div class="container">
-            <h2 class="text-center mb-5">Our Services</h2>
+            <div class="text-center mb-5">
+                <span class="badge badge-nature mb-3">Our Services</span>
+                <h2 class="section-title mx-auto" style="display: table;">What We Offer</h2>
+                <p class="text-muted mt-4">Comprehensive solutions for waste management and environmental sustainability</p>
+            </div>
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="card h-100 card-eco shadow-sm">
-                        <div class="card-body text-center">
-                            <div class="display-4 text-eco mb-3">
-                                <i class="bi bi-trash3"></i>
-                            </div>
-                            <h4 class="card-title">Waste Collection</h4>
-                            <p class="card-text text-muted">
-                                Schedule and manage waste collection points. Track your contributions to a cleaner environment.
-                            </p>
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-trash3"></i>
                         </div>
+                        <h4>Waste Collection</h4>
+                        <p>Schedule and manage waste collection points. Track your contributions to a cleaner environment.</p>
+                        <a href="{{ path('app_register') }}" class="btn btn-eco-outline btn-sm mt-3">
+                            Learn More <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 card-eco shadow-sm">
-                        <div class="card-body text-center">
-                            <div class="display-4 text-eco mb-3">
-                                <i class="bi bi-shop"></i>
-                            </div>
-                            <h4 class="card-title">Recycling Buyers</h4>
-                            <p class="card-text text-muted">
-                                Connect with recycling buyers. Sell your recyclable materials to verified buyers in your area.
-                            </p>
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-shop"></i>
                         </div>
+                        <h4>Recycling Marketplace</h4>
+                        <p>Connect with recycling buyers. Sell your recyclable materials to verified buyers in your area.</p>
+                        <a href="{{ path('app_register') }}" class="btn btn-eco-outline btn-sm mt-3">
+                            Learn More <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 card-eco shadow-sm">
-                        <div class="card-body text-center">
-                            <div class="display-4 text-eco mb-3">
-                                <i class="bi bi-heart"></i>
-                            </div>
-                            <h4 class="card-title">Donations</h4>
-                            <p class="card-text text-muted">
-                                Support environmental causes through donations. Every contribution makes a difference.
-                            </p>
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-heart"></i>
                         </div>
+                        <h4>Eco Donations</h4>
+                        <p>Support environmental causes through donations. Every contribution makes a difference.</p>
+                        <a href="{{ path('app_register') }}" class="btn btn-eco-outline btn-sm mt-3">
+                            Learn More <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-4 mt-2">
+                <div class="col-md-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <h4>GPS Mapping</h4>
+                        <p>Find collection points and recycling centers near you with our interactive GPS map.</p>
+                        <a href="{{ path('app_register') }}" class="btn btn-eco-outline btn-sm mt-3">
+                            Learn More <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <h4>Eco Events</h4>
+                        <p>Participate in community clean-up events and environmental awareness programs.</p>
+                        <a href="{{ path('app_register') }}" class="btn btn-eco-outline btn-sm mt-3">
+                            Learn More <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <h4>Community Forum</h4>
+                        <p>Connect with like-minded individuals, share tips, and discuss environmental issues.</p>
+                        <a href="{{ path('app_register') }}" class="btn btn-eco-outline btn-sm mt-3">
+                            Learn More <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -83,64 +181,139 @@
     </section>
 
     <!-- User Types Section -->
-    <section class="py-5 bg-light">
+    <section class="py-5" style="background: linear-gradient(180deg, white 0%, #E8F5E9 100%);">
         <div class="container">
-            <h2 class="text-center mb-5">Join as</h2>
+            <div class="text-center mb-5">
+                <span class="badge badge-nature mb-3">Join Our Community</span>
+                <h2 class="section-title mx-auto" style="display: table;">Choose Your Role</h2>
+                <p class="text-muted mt-4">Pick the role that best describes you and start making an impact today</p>
+            </div>
             <div class="row g-4 justify-content-center">
                 <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow">
-                        <div class="card-body text-center p-4">
-                            <div class="rounded-circle bg-eco d-inline-flex p-3 mb-3">
-                                <i class="bi bi-truck text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <h4>Collector</h4>
-                            <p class="text-muted">Collect waste and contribute to recycling efforts</p>
-                            <a href="{{ path('app_register') }}?type=collector" class="btn btn-eco-outline">Join as Collector</a>
+                    <div class="user-type-card h-100">
+                        <div class="user-type-icon collector">
+                            <i class="bi bi-truck"></i>
                         </div>
+                        <h4 class="mb-2">Collector</h4>
+                        <p class="text-muted mb-4">Collect waste and contribute to recycling efforts in your community</p>
+                        <ul class="list-unstyled text-start mb-4">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Schedule collections</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Track your impact</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Earn rewards</li>
+                        </ul>
+                        <a href="{{ path('app_register') }}?type=collector" class="btn btn-eco w-100">
+                            <i class="bi bi-person-plus me-1"></i> Join as Collector
+                        </a>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow">
-                        <div class="card-body text-center p-4">
-                            <div class="rounded-circle bg-eco d-inline-flex p-3 mb-3">
-                                <i class="bi bi-bag-check text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <h4>Buyer</h4>
-                            <p class="text-muted">Purchase recyclable materials from collectors</p>
-                            <a href="{{ path('app_register') }}?type=buyer" class="btn btn-eco-outline">Join as Buyer</a>
+                    <div class="user-type-card h-100 position-relative">
+                        <span class="position-absolute top-0 start-50 translate-middle badge bg-warning text-dark">
+                            <i class="bi bi-star-fill me-1"></i> Most Popular
+                        </span>
+                        <div class="user-type-icon buyer">
+                            <i class="bi bi-bag-check"></i>
                         </div>
+                        <h4 class="mb-2">Buyer</h4>
+                        <p class="text-muted mb-4">Purchase recyclable materials from collectors at fair prices</p>
+                        <ul class="list-unstyled text-start mb-4">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Access verified sellers</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Quality materials</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Secure transactions</li>
+                        </ul>
+                        <a href="{{ path('app_register') }}?type=buyer" class="btn btn-nature-warm w-100">
+                            <i class="bi bi-person-plus me-1"></i> Join as Buyer
+                        </a>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card h-100 border-0 shadow">
-                        <div class="card-body text-center p-4">
-                            <div class="rounded-circle bg-eco d-inline-flex p-3 mb-3">
-                                <i class="bi bi-gift text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <h4>Donor</h4>
-                            <p class="text-muted">Support environmental initiatives with donations</p>
-                            <a href="{{ path('app_register') }}?type=donor" class="btn btn-eco-outline">Join as Donor</a>
+                    <div class="user-type-card h-100">
+                        <div class="user-type-icon donor">
+                            <i class="bi bi-gift"></i>
                         </div>
+                        <h4 class="mb-2">Donor</h4>
+                        <p class="text-muted mb-4">Support environmental initiatives with your generous donations</p>
+                        <ul class="list-unstyled text-start mb-4">
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Support causes</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Track donations</li>
+                            <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Tax benefits</li>
+                        </ul>
+                        <a href="{{ path('app_register') }}?type=donor" class="btn btn-eco-outline w-100">
+                            <i class="bi bi-person-plus me-1"></i> Join as Donor
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Admin Section -->
+    <!-- How It Works -->
     <section class="py-5">
         <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge badge-nature mb-3">Simple Process</span>
+                <h2 class="section-title mx-auto" style="display: table;">How It Works</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-3 text-center">
+                    <div class="step-number mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-eco text-success fw-bold" style="width: 60px; height: 60px; font-size: 1.5rem;">1</span>
+                    </div>
+                    <h5>Create Account</h5>
+                    <p class="text-muted small">Sign up and choose your role in the eco-community</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="step-number mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-eco text-success fw-bold" style="width: 60px; height: 60px; font-size: 1.5rem;">2</span>
+                    </div>
+                    <h5>Set Up Profile</h5>
+                    <p class="text-muted small">Complete your profile and verify your account</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="step-number mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-eco text-success fw-bold" style="width: 60px; height: 60px; font-size: 1.5rem;">3</span>
+                    </div>
+                    <h5>Start Contributing</h5>
+                    <p class="text-muted small">Collect waste, make purchases, or donate</p>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="step-number mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-eco text-success fw-bold" style="width: 60px; height: 60px; font-size: 1.5rem;">4</span>
+                    </div>
+                    <h5>Make Impact</h5>
+                    <p class="text-muted small">Track your environmental contributions</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5" style="background: linear-gradient(135deg, #2D5A3D 0%, #4A7C59 100%);">
+        <div class="container text-center py-4">
+            <h2 class="text-white mb-3">Ready to Make a Difference?</h2>
+            <p class="text-white-50 mb-4">Join thousands of eco-warriors working together for a sustainable future</p>
+            <a href="{{ path('app_register') }}" class="btn btn-light btn-lg px-5">
+                <i class="bi bi-rocket-takeoff me-2"></i> Start Your Journey
+            </a>
+        </div>
+    </section>
+
+    <!-- Admin Access Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
             <div class="row justify-content-center">
-                <div class="col-md-6">
-                    <div class="card border-dark">
-                        <div class="card-body text-center p-4">
-                            <div class="display-4 text-dark mb-3">
-                                <i class="bi bi-shield-lock"></i>
+                <div class="col-md-6 col-lg-5">
+                    <div class="card card-nature text-center">
+                        <div class="card-body p-5">
+                            <div class="mb-4">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: linear-gradient(135deg, #343a40, #495057);">
+                                    <i class="bi bi-shield-lock text-white" style="font-size: 2rem;"></i>
+                                </span>
                             </div>
-                            <h4>Administrator Access</h4>
-                            <p class="text-muted">Manage the platform and oversee all operations</p>
-                            <a href="{{ path('app_admin_login') }}" class="btn btn-dark btn-lg">
-                                <i class="bi bi-box-arrow-in-right"></i> Admin Login
+                            <h4 class="mb-2">Administrator Access</h4>
+                            <p class="text-muted mb-4">Platform administrators can manage operations and oversee all activities</p>
+                            <a href="{{ path('app_admin_login') }}" class="btn btn-dark btn-lg px-4">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Admin Login
                             </a>
                         </div>
                     </div>
@@ -149,4 +322,56 @@
         </div>
     </section>
 </div>
+
+<style>
+    .hero-nature {
+        background: linear-gradient(135deg, #2D5A3D 0%, #4A7C59 50%, #5A8F6A 100%);
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-wave {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        line-height: 0;
+    }
+    
+    .hero-wave svg {
+        width: 100%;
+        height: 80px;
+    }
+    
+    .hero-illustration {
+        position: relative;
+    }
+    
+    .floating-icons {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+    
+    .floating-icon {
+        position: absolute;
+        font-size: 2.5rem;
+        animation: floatIcon 4s ease-in-out infinite;
+    }
+    
+    @keyframes floatIcon {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(10deg); }
+    }
+    
+    .section-title::after {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+</style>
 {% endblock %}

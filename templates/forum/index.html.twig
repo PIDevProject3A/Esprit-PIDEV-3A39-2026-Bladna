@@ -1,117 +1,188 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Forum{% endblock %}
+{% block title %}Forum - Community Discussions{% endblock %}
 
 {% block stylesheets %}
     <style>
-        .topic-card-hover {
+        .topic-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--light-border);
             transition: all 0.3s ease;
-            border: 1px solid #e9ecef;
+            overflow: hidden;
         }
-        .topic-card-hover:hover {
+        
+        .topic-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
-            border-color: var(--primary-green);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--sage-green);
         }
-        .topic-card-hover .card-title a:hover {
-            color: var(--primary-green) !important;
+        
+        .topic-card .card-body {
+            padding: 1.5rem;
+        }
+        
+        .topic-card .card-title a {
+            color: var(--dark-text);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        
+        .topic-card .card-title a:hover {
+            color: var(--leaf-green);
+        }
+        
+        .category-badge {
+            background: linear-gradient(135deg, var(--pale-green), var(--light-sage));
+            color: var(--forest-green);
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .author-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--mint-green), var(--sage-green));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--forest-green);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .reply-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--muted-text);
+            font-size: 0.85rem;
+        }
+        
+        .forum-header {
+            background: linear-gradient(135deg, var(--forest-green), var(--leaf-green));
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
         }
     </style>
 {% endblock %}
 
 {% block body %}
     <div class="container py-4">
+        <!-- Page Header -->
+        <div class="forum-header">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="h2 mb-2">
+                        <i class="bi bi-chat-dots me-2"></i>Community Forum
+                    </h1>
+                    <p class="mb-0 opacity-75">Discuss, ask questions, and share your ideas with fellow eco-warriors.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <div class="d-flex gap-2 justify-content-lg-end flex-wrap">
+                        <a href="{{ path('app_forum_my_topics') }}" class="btn btn-outline-light">
+                            <i class="bi bi-person-lines-fill me-1"></i> My Topics
+                        </a>
+                        <a href="{{ path('app_forum_topic_new') }}" class="btn btn-light text-success fw-semibold">
+                            <i class="bi bi-plus-circle me-1"></i> New Topic
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Flash Messages -->
         {% for label, messages in app.flashes %}
             {% for message in messages %}
                 <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
-                    <i class="bi bi-{{ label == 'success' ? 'check-circle' : 'exclamation-triangle' }}"></i>
+                    <i class="bi bi-{{ label == 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill' }} me-2"></i>
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endfor %}
         {% endfor %}
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h1 class="h3 mb-1 text-eco">
-                    <i class="bi bi-chat-dots"></i> Forum
-                </h1>
-                <p class="text-muted mb-0">Discuss, ask questions and share your ideas.</p>
-            </div>
-            <div class="btn-group">
-                <a href="{{ path('app_forum_my_topics') }}" class="btn btn-eco-outline">
-                    <i class="bi bi-person-lines-fill"></i> My topics
-                </a>
-                <a href="{{ path('app_forum_topic_new') }}" class="btn btn-eco">
-                    <i class="bi bi-plus-circle"></i> New topic
-                </a>
-            </div>
-        </div>
-
         {% if topics is empty %}
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle"></i> No topics yet. Be the first to create one!
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="bi bi-chat-square-text display-1 text-muted opacity-25 mb-4"></i>
+                    <h4 class="text-muted">No topics yet</h4>
+                    <p class="text-muted mb-4">Be the first to start a discussion in our community!</p>
+                    <a href="{{ path('app_forum_topic_new') }}" class="btn btn-eco btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i> Create First Topic
+                    </a>
+                </div>
             </div>
         {% else %}
-            <div class="row">
+            <div class="row g-4">
                 {% for topic in topics %}
-                    <div class="col-md-6 col-lg-4 mb-4">
-                        <div class="card card-eco shadow-sm h-100 topic-card-hover">
+                    <div class="col-md-6 col-lg-4">
+                        <div class="topic-card h-100">
                             <div class="card-body d-flex flex-column">
-                                <!-- Header avec catégorie -->
-                                <div class="mb-2">
-                                    <span class="badge bg-light text-dark mb-2">
+                                <!-- Category Badge -->
+                                <div class="mb-3">
+                                    <span class="category-badge">
                                         <i class="bi bi-tag-fill"></i> {{ topic.category.name }}
                                     </span>
                                 </div>
                                 
-                                <!-- Titre -->
+                                <!-- Title -->
                                 <h5 class="card-title mb-3">
-                                    <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" 
-                                       class="text-decoration-none text-dark fw-bold">
+                                    <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}">
                                         {{ topic.title }}
                                     </a>
                                 </h5>
                                 
-                                <!-- Contenu (aperçu) -->
+                                <!-- Content Preview -->
                                 <p class="card-text text-muted small mb-3 flex-grow-1">
-                                    {{ topic.content|slice(0, 100) }}{% if topic.content|length > 100 %}...{% endif %}
+                                    {{ topic.content|slice(0, 120) }}{% if topic.content|length > 120 %}...{% endif %}
                                 </p>
                                 
-                                <!-- Métadonnées -->
-                                <div class="mb-3">
-                                    <div class="d-flex align-items-center text-muted small mb-1">
-                                        <i class="bi bi-person-circle me-1"></i>
-                                        <span>{{ topic.author.firstName }} {{ topic.author.lastName }}</span>
-                                    </div>
-                                    <div class="d-flex align-items-center text-muted small">
-                                        <i class="bi bi-clock me-1"></i>
-                                        <span>{{ topic.createdAt|date('d/m/Y H:i') }}</span>
+                                <!-- Author Info -->
+                                <div class="author-info mb-3">
+                                    <span class="author-avatar">{{ topic.author.firstName|first|upper }}</span>
+                                    <div>
+                                        <div class="small fw-medium">{{ topic.author.firstName }} {{ topic.author.lastName }}</div>
+                                        <div class="text-muted small">
+                                            <i class="bi bi-clock me-1"></i>{{ topic.createdAt|date('M d, Y') }}
+                                        </div>
                                     </div>
                                 </div>
                                 
-                                <!-- Footer avec actions -->
-                                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                    <div class="d-flex align-items-center text-muted small">
-                                        <i class="bi bi-chat-left-text me-1"></i>
-                                        <span>{{ topic.responses|filter(p => p.status.value == 'approved')|length }} reply/replies</span>
-                                    </div>
-                                    <div class="btn-group" role="group">
+                                <!-- Footer Actions -->
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                    <span class="reply-count">
+                                        <i class="bi bi-chat-left-text"></i>
+                                        {{ topic.responses|filter(p => p.status.value == 'approved')|length }} replies
+                                    </span>
+                                    <div class="btn-group btn-group-sm">
                                         <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" 
-                                           class="btn btn-sm btn-outline-primary" 
-                                           title="View topic">
-                                            <i class="bi bi-eye"></i> View
+                                           class="btn btn-eco-outline">
+                                            <i class="bi bi-eye me-1"></i> View
                                         </a>
                                         {% if app.user %}
                                             <a href="{{ path('app_forum_topic_reply', { id: topic.id }) }}" 
-                                               class="btn btn-sm btn-eco" 
-                                               title="Reply">
-                                                <i class="bi bi-reply-fill"></i> Reply
+                                               class="btn btn-eco">
+                                                <i class="bi bi-reply-fill me-1"></i> Reply
                                             </a>
                                         {% else %}
                                             <a href="{{ path('app_login') }}" 
-                                               class="btn btn-sm btn-outline-secondary" 
+                                               class="btn btn-outline-secondary" 
                                                title="Log in to reply">
                                                 <i class="bi bi-lock"></i>
                                             </a>

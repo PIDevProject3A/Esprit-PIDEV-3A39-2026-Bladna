@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Form\Authentification\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -51,7 +52,8 @@ class SecurityController extends AbstractController
     public function register(
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        Security $security
     ): Response {
         // If user is already logged in, redirect to dashboard
         if ($this->getUser()) {
@@ -74,9 +76,12 @@ class SecurityController extends AbstractController
             $entityManager->persist($user);
             $entityManager->flush();
 
-            $this->addFlash('success', 'Your account has been created! You can now log in.');
+            // Automatically log in the user after registration
+            $security->login($user, 'form_login');
 
-            return $this->redirectToRoute('app_login');
+            $this->addFlash('success', 'Your account has been created! Welcome to Bladna.');
+
+            return $this->redirectToRoute('app_dashboard');
         }
 
         return $this->render('Authentification/security/register.html.twig', [

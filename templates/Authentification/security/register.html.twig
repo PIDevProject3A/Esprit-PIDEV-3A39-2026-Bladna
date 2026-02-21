@@ -2,38 +2,80 @@
 
 {% block title %}Sign Up - Bladna{% endblock %}
 
+{% block stylesheets %}
+<style>
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+    .is-invalid:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25) !important;
+    }
+    .invalid-feedback {
+        display: block;
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+    .input-group .is-invalid {
+        z-index: 3;
+    }
+    .form-error-message {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow">
-                <div class="card-body p-5">
-                    <div class="text-center mb-4">
-                        <div class="display-4 text-eco">
-                            <i class="bi bi-person-plus"></i>
-                        </div>
-                        <h2 class="mt-2">Create Account</h2>
-                        <p class="text-muted">Join the Bladna community</p>
+        <div class="col-md-7 col-lg-6">
+            <div class="card card-nature overflow-hidden">
+                <div class="card-header text-center py-4" style="background: linear-gradient(135deg, var(--forest-green), var(--leaf-green));">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 70px; height: 70px; background: rgba(255,255,255,0.2);">
+                            <i class="bi bi-person-plus text-white" style="font-size: 2rem;"></i>
+                        </span>
                     </div>
+                    <h3 class="text-white mb-1">Join the Movement</h3>
+                    <p class="text-white-50 mb-0 small">Create your eco-warrior account</p>
+                </div>
+                <div class="card-body p-4 p-md-5">
 
-                    {{ form_start(registrationForm, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    {{ form_start(registrationForm, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate', 'id': 'registrationForm'}}) }}
                         
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="firstName" class="form-label">First Name</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-person"></i></span>
-                                    {{ form_widget(registrationForm.firstName, {'attr': {'class': 'form-control', 'placeholder': 'First name'}}) }}
+                                    {{ form_widget(registrationForm.firstName, {'attr': {'class': 'form-control' ~ (registrationForm.firstName.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'First name', 'required': 'required'}}) }}
                                 </div>
-                                {{ form_errors(registrationForm.firstName) }}
+                                {% if registrationForm.firstName.vars.errors|length > 0 %}
+                                    <div class="invalid-feedback">
+                                        {% for error in registrationForm.firstName.vars.errors %}
+                                            {{ error.message }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="invalid-feedback" id="firstName-error" style="display: none;"></div>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label for="lastName" class="form-label">Last Name</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-person"></i></span>
-                                    {{ form_widget(registrationForm.lastName, {'attr': {'class': 'form-control', 'placeholder': 'Last name'}}) }}
+                                    {{ form_widget(registrationForm.lastName, {'attr': {'class': 'form-control' ~ (registrationForm.lastName.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Last name', 'required': 'required'}}) }}
                                 </div>
-                                {{ form_errors(registrationForm.lastName) }}
+                                {% if registrationForm.lastName.vars.errors|length > 0 %}
+                                    <div class="invalid-feedback">
+                                        {% for error in registrationForm.lastName.vars.errors %}
+                                            {{ error.message }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="invalid-feedback" id="lastName-error" style="display: none;"></div>
                             </div>
                         </div>
 
@@ -41,24 +83,38 @@
                             <label for="email" class="form-label">Email Address</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                                {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control', 'placeholder': 'Enter your email'}}) }}
+                                {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control' ~ (registrationForm.email.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Enter your email', 'required': 'required'}}) }}
                             </div>
-                            {{ form_errors(registrationForm.email) }}
+                            {% if registrationForm.email.vars.errors|length > 0 %}
+                                <div class="invalid-feedback">
+                                    {% for error in registrationForm.email.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="invalid-feedback" id="email-error" style="display: none;"></div>
                         </div>
 
                         <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                                {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control', 'placeholder': 'Create a password'}}) }}
+                                {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control' ~ (registrationForm.plainPassword.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Create a password', 'required': 'required', 'minlength': '8'}}) }}
                             </div>
-                            {{ form_errors(registrationForm.plainPassword) }}
+                            {% if registrationForm.plainPassword.vars.errors|length > 0 %}
+                                <div class="invalid-feedback">
+                                    {% for error in registrationForm.plainPassword.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="invalid-feedback" id="password-error" style="display: none;"></div>
                             <div class="form-text">Must be at least 8 characters long</div>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label">Account Type</label>
-                            <div class="row g-2">
+                            <div class="row g-2" id="userTypeContainer">
                                 <div class="col-md-4">
                                     <div class="form-check card p-3 h-100">
                                         <input class="form-check-input" type="radio" name="{{ registrationForm.userType.vars.full_name }}" 
@@ -93,16 +149,30 @@
                                     </div>
                                 </div>
                             </div>
-                            {{ form_errors(registrationForm.userType) }}
+                            {% if registrationForm.userType.vars.errors|length > 0 %}
+                                <div class="invalid-feedback">
+                                    {% for error in registrationForm.userType.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="invalid-feedback" id="userType-error" style="display: none;"></div>
                             {% do registrationForm.userType.setRendered %}
                         </div>
 
                         <div class="mb-4 form-check">
-                            {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'form-check-input' ~ (registrationForm.agreeTerms.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
                             <label class="form-check-label" for="{{ registrationForm.agreeTerms.vars.id }}">
                                 I agree to the <a href="#" class="text-eco">Terms of Service</a> and <a href="#" class="text-eco">Privacy Policy</a>
                             </label>
-                            {{ form_errors(registrationForm.agreeTerms) }}
+                            {% if registrationForm.agreeTerms.vars.errors|length > 0 %}
+                                <div class="invalid-feedback">
+                                    {% for error in registrationForm.agreeTerms.vars.errors %}
+                                        {{ error.message }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="invalid-feedback" id="agreeTerms-error" style="display: none;"></div>
                         </div>
 
                         <div class="d-grid">
@@ -113,23 +183,201 @@
 
                     {{ form_end(registrationForm) }}
 
-                    <hr class="my-4">
-
-                    <div class="text-center">
-                        <p class="mb-2">Already have an account?</p>
-                        <a href="{{ path('app_login') }}" class="btn btn-eco-outline">
-                            <i class="bi bi-box-arrow-in-right"></i> Sign In
-                        </a>
-                    </div>
-
-                    <div class="text-center mt-3">
-                        <a href="{{ path('app_home') }}" class="text-muted">
-                            <i class="bi bi-arrow-left"></i> Back to Home
-                        </a>
-                    </div>
                 </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <span class="text-muted">Already have an account?</span>
+                    <a href="{{ path('app_login') }}" class="text-eco fw-semibold text-decoration-none ms-1">
+                        Sign In <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="{{ path('app_home') }}" class="text-muted small text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Home
+                </a>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registrationForm');
+    const firstNameInput = document.querySelector('[name="registration_form[firstName]"]');
+    const lastNameInput = document.querySelector('[name="registration_form[lastName]"]');
+    const emailInput = document.querySelector('[name="registration_form[email]"]');
+    const passwordInput = document.querySelector('[name="registration_form[plainPassword]"]');
+    const agreeTermsInput = document.querySelector('[name="registration_form[agreeTerms]"]');
+    const userTypeInputs = document.querySelectorAll('[name="registration_form[userType]"]');
+
+    function showError(input, errorDiv, message) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+    }
+
+    function showSuccess(input, errorDiv) {
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+        errorDiv.style.display = 'none';
+    }
+
+    function clearValidation(input, errorDiv) {
+        input.classList.remove('is-invalid', 'is-valid');
+        errorDiv.style.display = 'none';
+    }
+
+    function validateEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+
+    function validateFirstName() {
+        const errorDiv = document.getElementById('firstName-error');
+        if (!firstNameInput.value.trim()) {
+            showError(firstNameInput, errorDiv, 'Veuillez entrer votre prénom');
+            return false;
+        }
+        showSuccess(firstNameInput, errorDiv);
+        return true;
+    }
+
+    function validateLastName() {
+        const errorDiv = document.getElementById('lastName-error');
+        if (!lastNameInput.value.trim()) {
+            showError(lastNameInput, errorDiv, 'Veuillez entrer votre nom');
+            return false;
+        }
+        showSuccess(lastNameInput, errorDiv);
+        return true;
+    }
+
+    function validateEmailField() {
+        const errorDiv = document.getElementById('email-error');
+        const email = emailInput.value.trim();
+        
+        if (!email) {
+            showError(emailInput, errorDiv, 'Veuillez entrer votre email');
+            return false;
+        }
+        
+        if (!validateEmail(email)) {
+            showError(emailInput, errorDiv, 'L\'email doit contenir un @ et un point après le @');
+            return false;
+        }
+        
+        showSuccess(emailInput, errorDiv);
+        return true;
+    }
+
+    function validatePassword() {
+        const errorDiv = document.getElementById('password-error');
+        const password = passwordInput.value;
+        
+        if (!password) {
+            showError(passwordInput, errorDiv, 'Veuillez entrer un mot de passe');
+            return false;
+        }
+        
+        if (password.length < 8) {
+            showError(passwordInput, errorDiv, 'Le mot de passe doit contenir au moins 8 caractères');
+            return false;
+        }
+        
+        showSuccess(passwordInput, errorDiv);
+        return true;
+    }
+
+    function validateUserType() {
+        const errorDiv = document.getElementById('userType-error');
+        let isSelected = false;
+        userTypeInputs.forEach(input => {
+            if (input.checked) isSelected = true;
+        });
+        
+        if (!isSelected) {
+            errorDiv.textContent = 'Veuillez sélectionner un type de compte';
+            errorDiv.style.display = 'block';
+            return false;
+        }
+        errorDiv.style.display = 'none';
+        return true;
+    }
+
+    function validateAgreeTerms() {
+        const errorDiv = document.getElementById('agreeTerms-error');
+        if (!agreeTermsInput.checked) {
+            agreeTermsInput.classList.add('is-invalid');
+            errorDiv.textContent = 'Vous devez accepter les conditions d\'utilisation';
+            errorDiv.style.display = 'block';
+            return false;
+        }
+        agreeTermsInput.classList.remove('is-invalid');
+        errorDiv.style.display = 'none';
+        return true;
+    }
+
+    // Real-time validation on blur
+    firstNameInput.addEventListener('blur', validateFirstName);
+    lastNameInput.addEventListener('blur', validateLastName);
+    emailInput.addEventListener('blur', validateEmailField);
+    passwordInput.addEventListener('blur', validatePassword);
+    agreeTermsInput.addEventListener('change', validateAgreeTerms);
+    userTypeInputs.forEach(input => {
+        input.addEventListener('change', validateUserType);
+    });
+
+    // Real-time validation on input
+    firstNameInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+            showSuccess(this, document.getElementById('firstName-error'));
+        }
+    });
+
+    lastNameInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+            showSuccess(this, document.getElementById('lastName-error'));
+        }
+    });
+
+    emailInput.addEventListener('input', function() {
+        const errorDiv = document.getElementById('email-error');
+        if (this.value.trim() && validateEmail(this.value.trim())) {
+            showSuccess(this, errorDiv);
+        }
+    });
+
+    passwordInput.addEventListener('input', function() {
+        const errorDiv = document.getElementById('password-error');
+        if (this.value.length >= 8) {
+            showSuccess(this, errorDiv);
+        }
+    });
+
+    // Form submission validation
+    form.addEventListener('submit', function(event) {
+        let isValid = true;
+
+        if (!validateFirstName()) isValid = false;
+        if (!validateLastName()) isValid = false;
+        if (!validateEmailField()) isValid = false;
+        if (!validatePassword()) isValid = false;
+        if (!validateUserType()) isValid = false;
+        if (!validateAgreeTerms()) isValid = false;
+
+        if (!isValid) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            // Scroll to first error
+            const firstError = form.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }
+    });
+});
+</script>
 {% endblock %}
