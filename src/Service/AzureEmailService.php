@@ -136,8 +136,98 @@ class AzureEmailService
     {
         $subject = 'Reset Your Password - Bladna';
         $htmlContent = $this->getPasswordResetEmailTemplate($resetUrl);
-        
+
         return $this->sendEmail($to, $subject, $htmlContent, $senderAddress);
+    }
+
+    /**
+     * Envoie un email de rappel pour un événement (J-1).
+     */
+    public function sendEventReminderEmail(
+        string $to,
+        string $recipientName,
+        string $eventName,
+        string $eventDateFormatted,
+        string $eventLocation,
+        ?string $eventDescription,
+        string $senderAddress
+    ): bool {
+        $subject = 'Reminder: ' . $eventName . ' — tomorrow — Bladna';
+        $htmlContent = $this->getEventReminderEmailTemplate(
+            $recipientName,
+            $eventName,
+            $eventDateFormatted,
+            $eventLocation,
+            $eventDescription ?? ''
+        );
+
+        return $this->sendEmail($to, $subject, $htmlContent, $senderAddress);
+    }
+
+    private function getEventReminderEmailTemplate(
+        string $recipientName,
+        string $eventName,
+        string $eventDateFormatted,
+        string $eventLocation,
+        string $eventDescription
+    ): string {
+        $name = htmlspecialchars($recipientName, \ENT_QUOTES, 'UTF-8');
+        $evName = htmlspecialchars($eventName, \ENT_QUOTES, 'UTF-8');
+        $evDate = htmlspecialchars($eventDateFormatted, \ENT_QUOTES, 'UTF-8');
+        $evLocation = htmlspecialchars($eventLocation, \ENT_QUOTES, 'UTF-8');
+        $descBlock = $eventDescription !== ''
+            ? '<p style="color: #666666; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">' . htmlspecialchars($eventDescription, \ENT_QUOTES, 'UTF-8') . '</p>'
+            : '';
+
+        return <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td align="center" style="padding: 40px 0;">
+                <table role="presentation" style="width: 600px; border-collapse: collapse; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <tr>
+                        <td style="padding: 40px 40px 20px 40px; text-align: center;">
+                            <h1 style="color: #2e7d32; margin: 0; font-size: 28px;">🌿 Bladna</h1>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 20px 40px;">
+                            <h2 style="color: #333333; margin: 0 0 20px 0;">Event reminder</h2>
+                            <p style="color: #666666; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">
+                                Hello <strong>{$name}</strong>,
+                            </p>
+                            <p style="color: #666666; font-size: 16px; line-height: 1.5; margin: 0 0 20px 0;">
+                                This is a reminder that you are registered for the following event <strong>tomorrow</strong>:
+                            </p>
+                            <table role="presentation" style="width: 100%; border: 1px solid #eeeeee; border-radius: 8px; margin: 20px 0;">
+                                <tr><td style="padding: 16px; background: #f8f9fa;"><strong>Event</strong></td><td style="padding: 16px;">{$evName}</td></tr>
+                                <tr><td style="padding: 16px; background: #f8f9fa;"><strong>Date & time</strong></td><td style="padding: 16px;">{$evDate}</td></tr>
+                                <tr><td style="padding: 16px; background: #f8f9fa;"><strong>Location</strong></td><td style="padding: 16px;">{$evLocation}</td></tr>
+                            </table>
+                            {$descBlock}
+                            <p style="color: #666666; font-size: 16px; line-height: 1.5; margin: 0;">
+                                See you there!
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 20px 40px 40px 40px; text-align: center; border-top: 1px solid #eeeeee;">
+                            <p style="color: #999999; font-size: 12px; margin: 0;">© 2026 Bladna. All rights reserved.</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+HTML;
     }
 
     private function getPasswordResetEmailTemplate(string $resetUrl): string

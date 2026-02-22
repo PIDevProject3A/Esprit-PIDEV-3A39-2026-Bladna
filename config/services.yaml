@@ -36,5 +36,19 @@ services:
         arguments:
             $azureEmailSender: '%azure_email_sender%'
 
+    App\Command\EventReminderCommand:
+        arguments:
+            $azureEmailSender: '%azure_email_sender%'
+
+    App\Service\FraudDetectionService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+
+    App\Service\CloudinaryService:
+        arguments:
+            $cloudName: '%env(CLOUDINARY_CLOUD_NAME)%'
+            $apiKey: '%env(CLOUDINARY_API_KEY)%'
+            $apiSecret: '%env(CLOUDINARY_API_SECRET)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

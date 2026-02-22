@@ -60,11 +60,6 @@
 
                     {{ form_start(form) }}
 
-                        <div id="card-fields-error" class="alert alert-danger d-none" role="alert">
-                            <i class="bi bi-exclamation-triangle me-2"></i>
-                            <strong>You must fill in all fields</strong>: card number, MM/AA, CVC and postal code.
-                        </div>
-
                         {# Amount #}
                         <div class="mb-3">
                             {{ form_label(form.amount, 'Amount (TND)', {
@@ -95,42 +90,21 @@
                             }) }}
                         </div>
 
-                        {# Block shown only when Credit Card is selected: card number, MM/AA, CVC, code postal + WE ACCEPT #}
+                        {# Block shown only when Credit Card is selected: redirect to Stripe Checkout #}
                         <div id="credit-card-block" class="border rounded p-4 mb-4 bg-light d-none">
-                            <p class="text-muted small mb-3">Checkout</p>
-                            <div class="mb-3">
-                                <label class="form-label small">Card</label>
-                                <div class="row g-2 align-items-end">
-                                    <div class="col-12 col-md">
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white border-end-0 py-2">
-                                                <span class="text-primary fw-bold small">VISA</span>
-                                            </span>
-                                            {{ form_widget(form.cardNumber, { attr: { class: 'form-control border-start-0 py-2', placeholder: '1234 1234 1234 1234' } }) }}
-                                        </div>
-                                    </div>
-                                    <div class="col-6 col-md-2">
-                                        {{ form_widget(form.cardExpiry, { attr: { class: 'form-control py-2', placeholder: 'MM/AA' } }) }}
-                                    </div>
-                                    <div class="col-6 col-md-2">
-                                        {{ form_widget(form.cardCvc, { attr: { class: 'form-control py-2', placeholder: 'CVC' } }) }}
-                                    </div>
-                                    <div class="col-6 col-md-2">
-                                        {{ form_widget(form.billingPostalCode, { attr: { class: 'form-control py-2', placeholder: 'Postal code' } }) }}
-                                    </div>
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <i class="bi bi-shield-check text-success fs-4"></i>
+                                <div>
+                                    <p class="fw-semibold mb-0">Pay securely with Stripe</p>
+                                    <p class="text-muted small mb-0">You will be redirected to Stripe's secure payment page to complete your card payment.</p>
                                 </div>
                             </div>
-                            <div class="pt-3 border-top">
+                            <div class="pt-2">
                                 <p class="text-uppercase fw-bold mb-2 small" style="color: #1a365d; letter-spacing: 0.08em;">We accept</p>
-                                <div class="d-flex flex-wrap align-items-center gap-3">
-                                    <img src="{{ asset('images/cards/visa.png') }}" alt="Visa" class="card-logo" height="32" onerror="this.style.display='none'; this.nextElementSibling?.classList.remove('d-none');">
-                                    <span class="badge bg-primary px-3 py-2 rounded d-none fallback-text">VISA</span>
-                                    <img src="{{ asset('images/cards/american-express.png') }}" alt="American Express" class="card-logo" height="32" onerror="this.style.display='none'; this.nextElementSibling?.classList.remove('d-none');">
-                                    <span class="badge px-3 py-2 rounded d-none fallback-text" style="background: #006fcf; color: #fff;">AMERICAN EXPRESS</span>
-                                    <img src="{{ asset('images/cards/discover.png') }}" alt="Discover" class="card-logo" height="32" onerror="this.style.display='none'; this.nextElementSibling?.classList.remove('d-none');">
-                                    <span class="badge px-3 py-2 rounded d-none fallback-text" style="background: #fff; color: #000; border: 1px solid #ddd;">DISCOVER</span>
-                                    <img src="{{ asset('images/cards/mastercard.png') }}" alt="Mastercard" class="card-logo" height="32" onerror="this.style.display='none'; this.nextElementSibling?.classList.remove('d-none');">
-                                    <span class="badge px-3 py-2 rounded d-none fallback-text" style="background: #eb001b; color: #fff;">Mastercard</span>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="badge bg-primary px-2 py-1">VISA</span>
+                                    <span class="badge px-2 py-1" style="background: #eb001b; color: #fff;">Mastercard</span>
+                                    <span class="badge px-2 py-1" style="background: #006fcf; color: #fff;">Amex</span>
                                 </div>
                             </div>
                         </div>
@@ -169,31 +143,11 @@ document.addEventListener('DOMContentLoaded', function() {
             block.classList.toggle('d-none', !isCreditCard);
             if (submitBtn && submitText) {
                 submitBtn.className = isCreditCard ? 'btn btn-success w-100 py-3 fw-bold' : 'btn btn-eco w-100 py-2';
-                submitText.textContent = isCreditCard ? 'Payment success' : 'Confirm Registration';
+                submitText.textContent = isCreditCard ? 'Pay with Stripe' : 'Confirm Registration';
             }
-            if (errorDiv) errorDiv.classList.add('d-none');
         }
     }
 
-    if (form) {
-        form.addEventListener('submit', function(ev) {
-            if (select && select.value === 'Credit Card') {
-                var cardNumber = (form.querySelector('input[name*="[cardNumber]"]') || {}).value || '';
-                var cardExpiry = (form.querySelector('input[name*="[cardExpiry]"]') || {}).value || '';
-                var cardCvc = (form.querySelector('input[name*="[cardCvc]"]') || {}).value || '';
-                var postalCode = (form.querySelector('input[name*="[billingPostalCode]"]') || {}).value || '';
-                if (!cardNumber.trim() || !cardExpiry.trim() || !cardCvc.trim() || !postalCode.trim()) {
-                    ev.preventDefault();
-                    if (errorDiv) {
-                        errorDiv.classList.remove('d-none');
-                        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    }
-                    return false;
-                }
-            }
-            if (errorDiv) errorDiv.classList.add('d-none');
-        });
-    }
     if (select) select.addEventListener('change', toggle);
     toggle();
 });

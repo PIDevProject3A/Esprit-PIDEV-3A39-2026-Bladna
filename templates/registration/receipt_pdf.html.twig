@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Receipt</title>
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; margin: 40px; }
+        h1 { font-size: 20px; color: #2d5a27; border-bottom: 2px solid #2d5a27; padding-bottom: 8px; }
+        .receipt-block { margin: 25px 0; }
+        .row { margin: 10px 0; }
+        .label { font-weight: bold; display: inline-block; width: 140px; }
+        .value { }
+        .footer { margin-top: 40px; font-size: 10px; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>PAYMENT RECEIPT</h1>
+    <p style="color: #666; margin-bottom: 25px;">Registration #{{ registration.id }}</p>
+
+    <div class="receipt-block">
+        <div class="row"><span class="label">Event:</span><span class="value">{{ registration.event.name }}</span></div>
+        <div class="row"><span class="label">Location:</span><span class="value">{{ registration.event.location }}</span></div>
+        <div class="row"><span class="label">Date & time:</span><span class="value">{{ registration.event.eventDate|date('d/m/Y H:i') }}</span></div>
+        <div class="row"><span class="label">Registration date:</span><span class="value">{{ registration.registrationDate|date('d/m/Y H:i') }}</span></div>
+        <div class="row"><span class="label">Amount:</span><span class="value"><strong>{{ registration.amount }} TND</strong></span></div>
+        <div class="row"><span class="label">Payment method:</span><span class="value">{{ registration.paymentMethod.value }}</span></div>
+        <div class="row"><span class="label">Customer:</span><span class="value">{{ userName }}</span></div>
+        <div class="row"><span class="label">Email:</span><span class="value">{{ userEmail }}</span></div>
+    </div>
+
+    <div class="footer">
+        This receipt was generated on {{ "now"|date('d/m/Y H:i') }}. Thank you for your registration.
+    </div>
+</body>
+</html>

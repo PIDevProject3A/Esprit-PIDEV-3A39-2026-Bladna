@@ -81,4 +81,36 @@ class EventRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Événements dont la date est demain (pour envoi des rappels J-1).
+     *
+     * @return Event[]
+     */
+    public function findEventsTomorrow(): array
+    {
+        $tomorrowStart = (new \DateTime())->modify('+1 day')->setTime(0, 0, 0);
+
+        return $this->findEventsOnDate($tomorrowStart);
+    }
+
+    /**
+     * Événements dont la date tombe le jour donné (pour tests avec --date).
+     *
+     * @return Event[]
+     */
+    public function findEventsOnDate(\DateTimeInterface $day): array
+    {
+        $start = (clone $day)->setTime(0, 0, 0);
+        $end = (clone $start)->modify('+1 day');
+
+        return $this->createQueryBuilder('e')
+            ->andWhere('e.eventDate >= :start')
+            ->andWhere('e.eventDate < :end')
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->orderBy('e.eventDate', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

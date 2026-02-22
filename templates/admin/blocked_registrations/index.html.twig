@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Blocked Registrations - Admin{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-shield-exclamation text-danger"></i> Blocked Registrations
+            </h2>
+            <p class="text-muted mb-0">Users blocked for fraud (too many registrations) — Unblock here</p>
+        </div>
+        <a href="{{ path('app_event_index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Events
+        </a>
+    </div>
+
+    <!-- Stats Card -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 bg-danger bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-6 text-danger mb-2">
+                        <i class="bi bi-person-x-fill"></i>
+                    </div>
+                    <h6 class="text-muted">Users Blocked</h6>
+                    <h3 class="mb-0">{{ alerts|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-list-ul"></i> Blocked Users</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if alerts|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Reason</th>
+                            <th>Blocked At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr>
+                            <td>
+                                {% set u = alert.user %}
+                                {% if u %}
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-danger bg-opacity-25 text-danger rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                        {{ u.firstName|default('')|first }}{{ u.lastName|default('')|first }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ u.firstName }} {{ u.lastName }}</strong>
+                                        <br><small class="text-muted">{{ u.email }}</small>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <span class="text-muted">Unknown user</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-danger">{{ alert.reason }}</span>
+                            </td>
+                            <td>{{ alert.blockedAt|date('d/m/Y H:i') }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ path('app_admin_blocked_registration_unblock', {id: alert.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('unblock_' ~ alert.id) }}">
+                                    <button type="submit" class="btn btn-success btn-sm" title="Unblock user">
+                                        <i class="bi bi-unlock"></i> Unblock
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-shield-check display-4 d-block mb-2 text-success"></i>
+                <p class="mb-0">No blocked users. All clear!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrations — {{ event.name }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-eco mb-0">
+            <i class="bi bi-people"></i> Registrations — {{ event.name }}
+        </h2>
+        <a href="{{ path('app_event_index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to events list
+        </a>
+    </div>
+
+    <p class="text-muted mb-3">
+        {{ event.eventDate ? event.eventDate|date('d/m/Y H:i') : '-' }} — {{ event.location }}
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if registrations is not empty %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Amount paid</th>
+                                <th>Payment method</th>
+                                <th>Registration date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in registrations %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ reg.user ? reg.user.firstName ~ ' ' ~ reg.user.lastName : '-' }}</td>
+                                    <td>{{ reg.user ? reg.user.email : '-' }}</td>
+                                    <td>{{ reg.amount }} TND</td>
+                                    <td>{{ reg.paymentMethod ? reg.paymentMethod.value : '-' }}</td>
+                                    <td>{{ reg.registrationDate ? reg.registrationDate|date('d/m/Y H:i') : '-' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No registrations yet for this event.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

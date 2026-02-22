@@ -58,6 +58,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeInterface $resetTokenExpiresAt = null;
 
     /**
+     * Bloqué côté inscriptions (fraude détectée). Seul l'admin peut débloquer.
+     */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $registrationBlocked = false;
+
+    /**
      * @var Collection<int, WasteCollection>
      */
     #[ORM\OneToMany(targetEntity: WasteCollection::class, mappedBy: 'collector')]
@@ -271,6 +277,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setResetTokenExpiresAt(?\DateTimeInterface $resetTokenExpiresAt): static
     {
         $this->resetTokenExpiresAt = $resetTokenExpiresAt;
+        return $this;
+    }
+
+    public function isRegistrationBlocked(): bool
+    {
+        return $this->registrationBlocked;
+    }
+
+    public function setRegistrationBlocked(bool $registrationBlocked): static
+    {
+        $this->registrationBlocked = $registrationBlocked;
         return $this;
     }
 

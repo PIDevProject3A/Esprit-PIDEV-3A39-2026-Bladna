@@ -51,7 +51,8 @@ class AdminSecurityController extends AbstractController
         ForumTopicRepository $topicRepository,
         ForumResponseRepository $responseRepository,
         DonationRepository $donationRepository,
-        UserRepository $userRepository
+        UserRepository $userRepository,
+        \App\Repository\FraudAlertRepository $fraudAlertRepository
     ): Response {
         // L'event manager ne voit que la liste des évènements, pas le dashboard admin
         $user = $this->getUser();
@@ -71,6 +72,9 @@ class AdminSecurityController extends AbstractController
         // User stats
         $totalUsers = $userRepository->count([]);
 
+        // Fraud alerts (blocked registrations)
+        $blockedRegistrationsCount = $fraudAlertRepository->countUnresolved();
+
         return $this->render('Authentification/admin/dashboard.html.twig', [
             'pendingTopics' => $pendingTopics,
             'pendingResponses' => $pendingResponses,
@@ -78,6 +82,7 @@ class AdminSecurityController extends AbstractController
             'totalDonations' => $totalDonations,
             'totalDonationAmount' => $totalDonationAmount,
             'totalUsers' => $totalUsers,
+            'blockedRegistrationsCount' => $blockedRegistrationsCount,
         ]);
     }
 }
