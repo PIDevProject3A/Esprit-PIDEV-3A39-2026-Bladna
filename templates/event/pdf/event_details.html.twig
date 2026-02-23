@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Event Details - {{ event.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #333;
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #28a745;
+        }
+        
+        .header h1 {
+            color: #28a745;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        
+        .event-title {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .event-title h2 {
+            font-size: 22px;
+            margin: 0;
+        }
+        
+        .details-section {
+            margin: 20px 0;
+        }
+        
+        .details-section h3 {
+            color: #28a745;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .detail-row {
+            display: table;
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .detail-label {
+            display: table-cell;
+            width: 30%;
+            font-weight: bold;
+            color: #495057;
+            vertical-align: top;
+        }
+        
+        .detail-value {
+            display: table-cell;
+            width: 70%;
+            color: #212529;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-planned {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .status-ongoing {
+            background: #17a2b8;
+            color: #fff;
+        }
+        
+        .status-completed {
+            background: #28a745;
+            color: #fff;
+        }
+        
+        .status-cancelled {
+            background: #dc3545;
+            color: #fff;
+        }
+        
+        .description-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin: 15px 0;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+            color: #6c757d;
+            font-size: 10px;
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🌿 Bladna</div>
+        <h1>Event Details</h1>
+        <p>Environmental Community Platform</p>
+    </div>
+
+    <div class="event-title">
+        <h2>{{ event.name }}</h2>
+    </div>
+
+    <div class="details-section">
+        <h3>📋 Event Information</h3>
+        
+        <div class="detail-row">
+            <span class="detail-label">Event ID</span>
+            <span class="detail-value">#{{ event.id }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="detail-label">Date & Time</span>
+            <span class="detail-value">
+                {{ event.eventDate ? event.eventDate|date('l, F j, Y \\a\\t H:i') : 'Not specified' }}
+            </span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="detail-label">Location</span>
+            <span class="detail-value">{{ event.location }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="detail-label">Budget</span>
+            <span class="detail-value">{{ event.budget ? event.budget ~ ' TND' : 'Not specified' }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="detail-value">
+                {% set statusClass = 'planned' %}
+                {% if event.status %}
+                    {% if event.status.value == 'Ongoing' %}
+                        {% set statusClass = 'ongoing' %}
+                    {% elseif event.status.value == 'Completed' %}
+                        {% set statusClass = 'completed' %}
+                    {% elseif event.status.value == 'Cancelled' %}
+                        {% set statusClass = 'cancelled' %}
+                    {% endif %}
+                {% endif %}
+                <span class="status-badge status-{{ statusClass }}">
+                    {{ event.status ? event.status.value : 'N/A' }}
+                </span>
+            </span>
+        </div>
+        
+        {% if event.organizer %}
+        <div class="detail-row">
+            <span class="detail-label">Organizer</span>
+            <span class="detail-value">{{ event.organizer.email }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if event.description %}
+    <div class="details-section">
+        <h3>📝 Description</h3>
+        <div class="description-box">
+            {{ event.description|nl2br }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        <p>Generated on {{ "now"|date('F j, Y \\a\\t H:i') }}</p>
+        <p>Bladna - Environmental Community Platform | www.bladna.com</p>
+        <p>This document is automatically generated and serves as an official event summary.</p>
+    </div>
+</body>
+</html>
