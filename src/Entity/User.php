@@ -60,6 +60,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $azureFacePersonId = null;
 
+        /**
+     * Bloqué côté inscriptions (fraude détectée). Seul l'admin peut débloquer.
+     */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $registrationBlocked = false;
+
     /**
      * @var Collection<int, WasteCollection>
      */
@@ -285,6 +291,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setAzureFacePersonId(?string $azureFacePersonId): static
     {
         $this->azureFacePersonId = $azureFacePersonId;
+        return $this;
+    }
+    
+    public function isRegistrationBlocked(): bool
+    {
+        return $this->registrationBlocked;
+    }
+
+    public function setRegistrationBlocked(bool $registrationBlocked): static
+    {
+        $this->registrationBlocked = $registrationBlocked;
         return $this;
     }
 

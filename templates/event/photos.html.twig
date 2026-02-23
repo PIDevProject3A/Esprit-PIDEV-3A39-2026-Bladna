@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Photos - {{ event.name }}{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-images text-warning"></i> Photos
+            </h2>
+            <p class="text-muted mb-0">{{ event.name }}</p>
+        </div>
+        <div>
+            {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
+            <a href="{{ path('app_event_edit', {id: event.id}) }}#photos" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add Photos
+            </a>
+            {% endif %}
+            <a href="{{ path('app_event_index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Events
+            </a>
+        </div>
+    </div>
+
+    {% if photos|length > 0 %}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row g-3">
+                {% for index, url in photos %}
+                <div class="col-md-4 col-lg-3">
+                    <div class="card border-0 shadow-sm h-100 position-relative">
+                        <a href="{{ url }}" target="_blank" rel="noopener" class="d-block text-decoration-none">
+                            <img src="{{ url }}" alt="Event photo" class="card-img-top" style="height: 200px; object-fit: cover; width: 100%;">
+                        </a>
+                        <div class="card-body p-2 d-flex justify-content-between align-items-center">
+                            <small class="text-muted">Click to view full size</small>
+                            {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
+                            <form method="post" action="{{ path('app_event_photo_remove', {id: event.id}) }}" class="d-inline" onsubmit="return confirm('Remove this photo?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('remove_photo_' ~ event.id) }}">
+                                <input type="hidden" name="photo_index" value="{{ index }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete photo">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-image display-1 text-muted mb-3"></i>
+            <h5 class="text-muted">No photos yet</h5>
+            {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
+            <p class="text-muted mb-3">Add photos to this event by clicking "Add Photos" above.</p>
+            <a href="{{ path('app_event_edit', {id: event.id}) }}#photos" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Add Photos
+            </a>
+            {% else %}
+            <p class="text-muted">Photos will appear here once added by the event manager.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

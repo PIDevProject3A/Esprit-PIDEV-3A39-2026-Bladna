@@ -1,23 +1,25 @@
-{{ form_start(form) }}
+{{ form_start(form, { attr: { novalidate: 'novalidate', enctype: 'multipart/form-data' } }) }}
 
 <div class="mb-3">
     {{ form_label(form.name, 'Event Name') }}
     {{ form_widget(form.name, {
         attr: {
-            class: 'form-control',
-            placeholder: 'Enter event name'
+            class: 'form-control' ~ (form.name.vars.errors|length ? ' is-invalid' : ''),
+            placeholder: 'e.g. Clean Up Day'
         }
     }) }}
+    <div class="text-danger">{{ form_errors(form.name) }}</div>
 </div>
 
 <div class="mb-3">
     {{ form_label(form.description, 'Description') }}
     {{ form_widget(form.description, {
         attr: {
-            class: 'form-control',
+            class: 'form-control' ~ (form.description.vars.errors|length ? ' is-invalid' : ''),
             placeholder: 'Describe the event'
         }
     }) }}
+    <div class="text-danger">{{ form_errors(form.description) }}</div>
 </div>
 
 <div class="row">
@@ -25,19 +27,21 @@
         {{ form_label(form.location, 'Location') }}
         {{ form_widget(form.location, {
             attr: {
-                class: 'form-control',
-                placeholder: 'Event address'
+                class: 'form-control' ~ (form.location.vars.errors|length ? ' is-invalid' : ''),
+                placeholder: 'e.g. Sfax, Tunis'
             }
         }) }}
+        <div class="text-danger">{{ form_errors(form.location) }}</div>
     </div>
 
     <div class="col-md-6 mb-3">
         {{ form_label(form.eventDate, 'Date & Time') }}
         {{ form_widget(form.eventDate, {
             attr: {
-                class: 'form-control'
+                class: 'form-control' ~ (form.eventDate.vars.errors|length ? ' is-invalid' : '')
             }
         }) }}
+        <div class="text-danger">{{ form_errors(form.eventDate) }}</div>
     </div>
 </div>
 
@@ -46,21 +50,60 @@
         {{ form_label(form.budget, 'Organization Budget (TND)') }}
         {{ form_widget(form.budget, {
             attr: {
-                class: 'form-control',
+                class: 'form-control' ~ (form.budget.vars.errors|length ? ' is-invalid' : ''),
                 placeholder: 'Budget in TND'
             }
         }) }}
+        <div class="text-danger">{{ form_errors(form.budget) }}</div>
     </div>
 
     <div class="col-md-6 mb-3">
         {{ form_label(form.status, 'Status') }}
         {{ form_widget(form.status, {
             attr: {
-                class: 'form-select'
+                class: 'form-select' ~ (form.status.vars.errors|length ? ' is-invalid' : '')
             }
         }) }}
+        <div class="text-danger">{{ form_errors(form.status) }}</div>
     </div>
 </div>
+
+<div class="mb-3">
+    {{ form_label(form.maxPlaces, 'Number of places') }}
+    {{ form_widget(form.maxPlaces, {
+        attr: {
+            class: 'form-control' ~ (form.maxPlaces.vars.errors|length ? ' is-invalid' : ''),
+            placeholder: 'Unlimited if empty',
+            min: 1
+        }
+    }) }}
+    <div class="form-text">Leave empty for <strong>Unlimited</strong> places, or enter a number.</div>
+    <div class="text-danger">{{ form_errors(form.maxPlaces) }}</div>
+</div>
+
+{% if form.photoFiles is defined %}
+<div class="mb-3" id="photos">
+    {{ form_label(form.photoFiles, 'Photos') }}
+    {% set form_event = form.vars.value %}
+    {% if form_event and form_event.getPhotosArray()|length > 0 %}
+    <div class="mb-2">
+        <span class="text-muted small">Photos actuelles :</span>
+        <div class="d-flex flex-wrap gap-1 mt-1">
+            {% for url in form_event.getPhotosArray() %}
+            <img src="{{ url }}" alt="Photo" class="rounded" style="height: 60px; width: auto; object-fit: cover;">
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {{ form_widget(form.photoFiles, {
+        attr: {
+            class: 'form-control' ~ (form.photoFiles.vars.errors|length ? ' is-invalid' : '')
+        }
+    }) }}
+    <div class="form-text">Images hébergées sur Cloudinary. Vous pouvez sélectionner plusieurs fichiers.</div>
+    <div class="text-danger">{{ form_errors(form.photoFiles) }}</div>
+</div>
+{% endif %}
 
 <button class="btn btn-eco">
     {{ button_label|default('Create') }}
