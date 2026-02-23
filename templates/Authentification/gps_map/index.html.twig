@@ -2,6 +2,21 @@
 
 {% block title %}GPS Locations - Bladna{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<!-- Azure Maps CSS -->
+<link rel="stylesheet" href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" type="text/css">
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+    }
+    @media print {
+        .btn, .input-group, .form-select, #map { display: none; }
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="container py-4">
     <!-- Header -->
@@ -60,7 +75,7 @@
             <h5 class="mb-0"><i class="bi bi-map"></i> Map View</h5>
         </div>
         <div class="card-body p-0">
-            <div id="map" style="height: 400px; width: 100%;"></div>
+            <div id="map"></div>
         </div>
     </div>
 
@@ -154,156 +169,237 @@
 <form method="post" id="deleteForm" style="display: none;">
     <input type="hidden" name="_token" id="deleteToken">
 </form>
+{% endblock %}
 
+{% block body_scripts %}
+<!-- Azure Maps JavaScript SDK -->
+<script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
 <script>
-// Initialize map
-let map;
-let markers = [];
-
-function initMap() {
-    // Default center (Algiers, Algeria)
-    const defaultCenter = { lat: 36.7372, lng: 3.0865 };
+(function() {
+    'use strict';
     
-    map = new google.maps.Map(document.getElementById('map'), {
-        zoom: 12,
-        center: defaultCenter
-    });
+    var map = null;
+    var azureMapsKey = '{{ azure_maps_key }}';
+    var tunisiaCenter = [9.5375, 33.8869]; // Tunisia center [lng, lat]
+    
+    // GPS locations data from Twig
+    var gpsLocations = [
+        {% for gps_map in gps_maps %}
+            {% set coords = gps_map.gpsLocation|split(',') %}
+            {% if coords|length == 2 %}
+            {
+                id: {{ gps_map.id }},
+                lat: {{ coords[0]|trim }},
+                lng: {{ coords[1]|trim }},
+                type: '{{ gps_map.pointType.value }}',
+                location: '{{ gps_map.gpsLocation }}'
+            }{% if not loop.last %},{% endif %}
+            {% endif %}
+        {% endfor %}
+    ];
 
-    // Add markers for all GPS locations
-    {% for gps_map in gps_maps %}
-        {% set coords = gps_map.gpsLocation|split(',') %}
-        {% if coords|length == 2 %}
-            const marker{{ loop.index }} = new google.maps.Marker({
-                position: { lat: {{ coords[0]|trim }}, lng: {{ coords[1]|trim }} },
-                map: map,
-                title: '{{ gps_map.pointType.value }}',
-                icon: {
-                    url: 'http://maps.google.com/mapfiles/ms/icons/{{ gps_map.pointType.value == 'Recycling Buyer' ? 'blue' : (gps_map.pointType.value == 'Event' ? 'green' : 'red') }}-dot.png'
+    function initMap() {
+        if (typeof atlas === 'undefined') {
+            document.getElementById('map').innerHTML = '<div class="alert alert-danger m-3">Failed to load Azure Maps SDK.</div>';
+            return;
+        }
+
+        if (!azureMapsKey || azureMapsKey === 'your-azure-maps-subscription-key') {
+            document.getElementById('map').innerHTML = '<div class="alert alert-warning m-3">Azure Maps API key not configured.</div>';
+            return;
+        }
+
+        try {
+            map = new atlas.Map('map', {
+                center: tunisiaCenter,
+                zoom: 6,
+                language: 'en-US',
+                authOptions: {
+                    authType: 'subscriptionKey',
+                    subscriptionKey: azureMapsKey
                 }
             });
-            
-            const infoWindow{{ loop.index }} = new google.maps.InfoWindow({
-                content: '<div><strong>{{ gps_map.pointType.value }}</strong><br>{{ gps_map.gpsLocation }}</div>'
+
+            map.events.add('ready', onMapReady);
+            map.events.add('error', function(e) {
+                console.error('Map error:', e.error);
             });
-            
-            marker{{ loop.index }}.addListener('click', function() {
-                infoWindow{{ loop.index }}.open(map, marker{{ loop.index }});
-            });
-            
-            markers.push(marker{{ loop.index }});
-        {% endif %}
-    {% endfor %}
-}
 
-// Search functionality
-document.getElementById('searchInput').addEventListener('keyup', filterTable);
-document.getElementById('typeFilter').addEventListener('change', filterTable);
-
-function filterTable() {
-    const searchValue = document.getElementById('searchInput').value.toLowerCase();
-    const typeValue = document.getElementById('typeFilter').value;
-    const rows = document.querySelectorAll('#gpsTableBody .gps-row');
-    let visibleCount = 0;
-
-    rows.forEach(row => {
-        const location = row.cells[1].textContent.toLowerCase();
-        const type = row.cells[2].textContent.trim();
-        
-        const matchesSearch = location.includes(searchValue);
-        const matchesType = !typeValue || type.includes(typeValue);
-
-        if (matchesSearch && matchesType) {
-            row.style.display = '';
-            visibleCount++;
-        } else {
-            row.style.display = 'none';
+        } catch (error) {
+            console.error('Error initializing map:', error);
         }
-    });
+    }
 
-    document.getElementById('resultsCount').textContent = `${visibleCount} location(s)`;
-}
+    function onMapReady() {
+        var datasource = new atlas.source.DataSource();
+        map.sources.add(datasource);
 
-// Sort table
-function sortTable(columnIndex) {
-    const table = document.getElementById('gpsTable');
-    const tbody = document.getElementById('gpsTableBody');
-    const rows = Array.from(tbody.querySelectorAll('tr'));
-    
-    rows.sort((a, b) => {
-        let aValue = a.cells[columnIndex].textContent.trim();
-        let bValue = b.cells[columnIndex].textContent.trim();
-        
-        // Handle numeric values
-        if (columnIndex === 0 || columnIndex === 3) {
-            aValue = parseFloat(aValue) || 0;
-            bValue = parseFloat(bValue) || 0;
-        }
-        
-        return aValue > bValue ? 1 : -1;
-    });
-    
-    rows.forEach(row => tbody.appendChild(row));
-}
+        // Add markers for each GPS location
+        gpsLocations.forEach(function(loc) {
+            var point = new atlas.data.Feature(
+                new atlas.data.Point([loc.lng, loc.lat]),
+                {
+                    id: loc.id,
+                    type: loc.type,
+                    location: loc.location
+                }
+            );
+            datasource.add(point);
+        });
 
-// Export to CSV
-function exportToCSV() {
-    const rows = document.querySelectorAll('#gpsTable tr:not([style*="display: none"])');
-    let csv = [];
-    
-    rows.forEach(row => {
-        const cols = row.querySelectorAll('td, th');
-        let rowData = [];
-        cols.forEach((col, index) => {
-            if (index < cols.length - 1) { // Skip Actions column
-                rowData.push('"' + col.textContent.trim().replace(/"/g, '""') + '"');
+        // Create symbol layer with different colors based on type
+        var symbolLayer = new atlas.layer.SymbolLayer(datasource, null, {
+            iconOptions: {
+                image: 'marker-red',
+                anchor: 'bottom',
+                allowOverlap: true
             }
         });
-        csv.push(rowData.join(','));
-    });
-    
-    const csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
-    const downloadLink = document.createElement('a');
-    downloadLink.download = 'gps_locations_' + new Date().toISOString().slice(0,10) + '.csv';
-    downloadLink.href = window.URL.createObjectURL(csvFile);
-    downloadLink.style.display = 'none';
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    document.body.removeChild(downloadLink);
-}
+        map.layers.add(symbolLayer);
 
-// Delete confirmation
-function confirmDelete(id) {
-    if (confirm('Are you sure you want to delete this GPS location?')) {
-        const form = document.getElementById('deleteForm');
-        form.action = '/gps/' + id;
-        
-        // Generate CSRF token (you might need to pass this from Symfony)
-        fetch('/gps/' + id, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: new URLSearchParams({
-                '_token': '{{ csrf_token('delete' ~ (gps_maps[0].id ?? '')) }}'
-            })
-        }).then(() => {
-            window.location.reload();
+        // Create popup
+        var popup = new atlas.Popup({
+            pixelOffset: [0, -30],
+            closeButton: true
         });
+
+        // Show popup on marker click
+        map.events.add('click', symbolLayer, function(e) {
+            if (e.shapes && e.shapes.length > 0) {
+                var props = e.shapes[0].getProperties();
+                var coords = e.shapes[0].getCoordinates();
+                
+                popup.setOptions({
+                    content: '<div style="padding: 10px;"><strong>' + props.type + '</strong><br>' + props.location + '<br><a href="/gps/' + props.id + '">View Details</a></div>',
+                    position: coords
+                });
+                popup.open(map);
+            }
+        });
+
+        // Cursor change on hover
+        map.events.add('mouseover', symbolLayer, function() {
+            map.getCanvasContainer().style.cursor = 'pointer';
+        });
+        map.events.add('mouseout', symbolLayer, function() {
+            map.getCanvasContainer().style.cursor = 'grab';
+        });
+
+        // Add controls
+        map.controls.add([
+            new atlas.control.ZoomControl(),
+            new atlas.control.CompassControl(),
+            new atlas.control.StyleControl({ mapStyles: ['road', 'satellite', 'satellite_road_labels'] })
+        ], { position: 'top-right' });
+
+        // Fit map to show all markers if there are any
+        if (gpsLocations.length > 0) {
+            var bounds = atlas.data.BoundingBox.fromData(datasource.toJson());
+            map.setCamera({
+                bounds: bounds,
+                padding: 50
+            });
+        }
     }
-}
 
-// Load Google Maps API (Note: You'll need to add your API key)
-window.initMap = initMap;
-</script>
+    // Search functionality
+    function filterTable() {
+        var searchValue = document.getElementById('searchInput').value.toLowerCase();
+        var typeValue = document.getElementById('typeFilter').value;
+        var rows = document.querySelectorAll('#gpsTableBody .gps-row');
+        var visibleCount = 0;
 
-<!-- Note: Add this to your base.html.twig or here -->
-<script async defer 
-    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap">
-</script>
+        rows.forEach(function(row) {
+            var location = row.cells[1].textContent.toLowerCase();
+            var type = row.cells[2].textContent.trim();
+            
+            var matchesSearch = location.includes(searchValue);
+            var matchesType = !typeValue || type.includes(typeValue);
 
-<style>
-    @media print {
-        .btn, .input-group, .form-select, #map { display: none; }
+            if (matchesSearch && matchesType) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        document.getElementById('resultsCount').textContent = visibleCount + ' location(s)';
     }
-</style>
+
+    // Sort table
+    window.sortTable = function(columnIndex) {
+        var tbody = document.getElementById('gpsTableBody');
+        var rows = Array.from(tbody.querySelectorAll('tr'));
+        
+        rows.sort(function(a, b) {
+            var aValue = a.cells[columnIndex].textContent.trim();
+            var bValue = b.cells[columnIndex].textContent.trim();
+            
+            if (columnIndex === 0 || columnIndex === 3) {
+                aValue = parseFloat(aValue) || 0;
+                bValue = parseFloat(bValue) || 0;
+            }
+            
+            return aValue > bValue ? 1 : -1;
+        });
+        
+        rows.forEach(function(row) { tbody.appendChild(row); });
+    };
+
+    // Export to CSV
+    window.exportToCSV = function() {
+        var rows = document.querySelectorAll('#gpsTable tr:not([style*="display: none"])');
+        var csv = [];
+        
+        rows.forEach(function(row) {
+            var cols = row.querySelectorAll('td, th');
+            var rowData = [];
+            cols.forEach(function(col, index) {
+                if (index < cols.length - 1) {
+                    rowData.push('"' + col.textContent.trim().replace(/"/g, '""') + '"');
+                }
+            });
+            csv.push(rowData.join(','));
+        });
+        
+        var csvFile = new Blob([csv.join('\n')], { type: 'text/csv' });
+        var downloadLink = document.createElement('a');
+        downloadLink.download = 'gps_locations_' + new Date().toISOString().slice(0,10) + '.csv';
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = 'none';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    };
+
+    // Delete confirmation
+    window.confirmDelete = function(id) {
+        if (confirm('Are you sure you want to delete this GPS location?')) {
+            fetch('/gps/' + id, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    '_token': '{{ csrf_token('delete' ~ (gps_maps[0].id ?? '')) }}'
+                })
+            }).then(function() {
+                window.location.reload();
+            });
+        }
+    };
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', function() {
+        var searchInput = document.getElementById('searchInput');
+        var typeFilter = document.getElementById('typeFilter');
+        
+        if (searchInput) searchInput.addEventListener('keyup', filterTable);
+        if (typeFilter) typeFilter.addEventListener('change', filterTable);
+        
+        setTimeout(initMap, 200);
+    });
+})();
+</script>
 {% endblock %}

@@ -287,6 +287,8 @@ document.getElementById('gpsForm').addEventListener('submit', function(e) {
 });
 
 // Initialize map when DOM is loaded
-document.addEventListener('DOMContentLoaded', initMap);
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(initMap, 200);
+});
 </script>
 {% endblock %}
