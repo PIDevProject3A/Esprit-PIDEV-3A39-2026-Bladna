@@ -11,8 +11,68 @@
         height: 400px;
         width: 100%;
     }
-    .azure-maps-control-button {
-        margin: 10px;
+    .search-container {
+        position: relative;
+    }
+    .search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: none;
+    }
+    .search-results.show {
+        display: block;
+    }
+    .search-result-item {
+        padding: 12px 15px;
+        cursor: pointer;
+        border-bottom: 1px solid #eee;
+        transition: background 0.2s;
+    }
+    .search-result-item:hover {
+        background: #f8f9fa;
+    }
+    .search-result-item:last-child {
+        border-bottom: none;
+    }
+    .search-result-item .place-name {
+        font-weight: 500;
+        color: #333;
+    }
+    .search-result-item .place-address {
+        font-size: 0.85em;
+        color: #666;
+        margin-top: 2px;
+    }
+    .search-spinner {
+        display: none;
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .search-spinner.show {
+        display: block;
+    }
+    .selected-location {
+        background: #e8f5e9;
+        border: 1px solid #4caf50;
+        border-radius: 8px;
+        padding: 10px 15px;
+        margin-top: 10px;
+        display: none;
+    }
+    .selected-location.show {
+        display: block;
     }
 </style>
 {% endblock %}
@@ -34,6 +94,43 @@
                 </a>
             </div>
 
+            <!-- Search Box -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-eco text-white">
+                    <h5 class="mb-0"><i class="bi bi-search"></i> Search for a Place</h5>
+                </div>
+                <div class="card-body">
+                    <div class="search-container">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                            <input type="text" 
+                                   id="placeSearchInput" 
+                                   class="form-control form-control-lg" 
+                                   placeholder="Search for a place (e.g., Tunis, Sfax, Sousse...)"
+                                   autocomplete="off">
+                            <div class="search-spinner" id="searchSpinner">
+                                <div class="spinner-border spinner-border-sm text-eco" role="status">
+                                    <span class="visually-hidden">Searching...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="search-results" id="searchResults"></div>
+                    </div>
+                    <div class="selected-location" id="selectedLocation">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <strong id="selectedPlaceName">-</strong>
+                                <div class="text-muted small" id="selectedPlaceCoords">-</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearSelection()">
+                                <i class="bi bi-x"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Interactive Map for Location Selection -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-eco text-white">
@@ -46,7 +143,7 @@
                     <div class="d-flex align-items-center">
                         <i class="bi bi-info-circle text-eco me-2"></i>
                         <small class="text-muted">
-                            Click on the map to set your GPS location, or enter coordinates manually below
+                            Search for a place above or click directly on the map to select a location
                         </small>
                     </div>
                 </div>
@@ -60,21 +157,15 @@
                 <div class="card-body">
                     {{ form_start(form, {'attr': {'id': 'gpsForm', 'novalidate': 'novalidate'}}) }}
                     
-                    <!-- Hidden latitude and longitude inputs -->
-                    <input type="hidden" id="latitude" name="latitude" value="">
-                    <input type="hidden" id="longitude" name="longitude" value="">
-                    
-                    <div class="mb-4">
-                        {{ form_label(form.gpsLocation) }}
-                        {{ form_widget(form.gpsLocation, {'attr': {'id': 'gpsLocationInput', 'class': 'form-control'}}) }}
-                        {{ form_help(form.gpsLocation) }}
-                        {{ form_errors(form.gpsLocation) }}
-                    </div>
+                    <!-- GPS Location field (hidden - populated by map click) -->
+                    {{ form_widget(form.gpsLocation, {'attr': {'id': 'gpsLocationInput', 'type': 'hidden'}}) }}
+                    {{ form_errors(form.gpsLocation) }}
 
-                    <div class="mb-4">
-                        {{ form_label(form.pointType) }}
-                        {{ form_widget(form.pointType, {'attr': {'class': 'form-select'}}) }}
+                    <div class="mb-4" id="pointTypeGroup">
+                        {{ form_label(form.pointType) }} <span class="text-danger">*</span>
+                        {{ form_widget(form.pointType, {'attr': {'class': 'form-select', 'id': 'pointTypeSelect'}}) }}
                         {{ form_errors(form.pointType) }}
+                        <div class="invalid-feedback" id="pointTypeError">Please select a point type.</div>
                         <div class="form-text">
                             <i class="bi bi-lightbulb"></i> 
                             Choose the type of location you're marking
@@ -82,7 +173,7 @@
                     </div>
 
                     <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-eco btn-lg">
+                        <button type="submit" class="btn btn-eco btn-lg" id="submitBtn">
                             <i class="bi bi-check-circle"></i> Save GPS Location
                         </button>
                         <a href="{{ path('app_gps_map_index') }}" class="btn btn-outline-secondary">
@@ -110,6 +201,7 @@
 {% block body_scripts %}
 <!-- Azure Maps JavaScript SDK -->
 <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+<script src="https://atlas.microsoft.com/sdk/javascript/service/2/atlas-service.min.js"></script>
 <script>
 (function() {
     'use strict';
@@ -119,6 +211,7 @@
     var azureMapsKey = '{{ azure_maps_key }}';
     var tunisiaCenter = [9.5375, 33.8869];
     var mapContainer = document.getElementById('map');
+    var searchTimeout = null;
 
     function showError(message, type) {
         type = type || 'danger';
@@ -129,17 +222,13 @@
     }
 
     function initMap() {
-        console.log('Initializing Azure Maps...');
-        console.log('API Key present:', !!azureMapsKey);
-        console.log('API Key value:', azureMapsKey ? azureMapsKey.substring(0, 10) + '...' : 'none');
-        
         if (typeof atlas === 'undefined') {
             showError('Failed to load Azure Maps SDK. Please check your internet connection.');
             return;
         }
 
         if (!azureMapsKey || azureMapsKey === 'your-azure-maps-subscription-key' || azureMapsKey === '') {
-            showError('Azure Maps API key not configured. Please set AZURE_MAPS_KEY in your .env file and run php bin/console cache:clear', 'warning');
+            showError('Azure Maps API key not configured.', 'warning');
             return;
         }
 
@@ -166,8 +255,6 @@
     }
 
     function onMapReady() {
-        console.log('Azure Map is ready');
-        
         datasource = new atlas.source.DataSource();
         map.sources.add(datasource);
 
@@ -188,14 +275,14 @@
 
         map.events.add('click', function(e) {
             if (e.position) {
-                placeMarker(e.position);
+                placeMarker(e.position, 'Selected Location');
             }
         });
 
         tryGetUserLocation();
     }
 
-    function placeMarker(position) {
+    function placeMarker(position, placeName) {
         var longitude = position[0];
         var latitude = position[1];
 
@@ -203,18 +290,34 @@
         var point = new atlas.data.Point(position);
         datasource.add(new atlas.data.Feature(point));
 
-        document.getElementById('latitude').value = latitude.toFixed(6);
-        document.getElementById('longitude').value = longitude.toFixed(6);
-        document.getElementById('gpsLocationInput').value = latitude.toFixed(6) + ', ' + longitude.toFixed(6);
+        var coordsString = latitude.toFixed(6) + ', ' + longitude.toFixed(6);
+        
+        // Update the hidden form field
+        var gpsField = document.getElementById('gpsLocationInput');
+        if (gpsField) {
+            gpsField.value = coordsString;
+        }
+        
+        // Update selected location display
+        document.getElementById('selectedPlaceName').textContent = placeName || 'Selected Location';
+        document.getElementById('selectedPlaceCoords').textContent = coordsString;
+        document.getElementById('selectedLocation').classList.add('show');
 
         map.setCamera({
             center: position,
-            zoom: Math.max(map.getCamera().zoom, 12)
+            zoom: Math.max(map.getCamera().zoom, 14)
         });
     }
-    
-    // Expose placeMarker globally for manual input sync
-    window.placeMarkerOnMap = placeMarker;
+
+    window.clearSelection = function() {
+        datasource.clear();
+        var gpsField = document.getElementById('gpsLocationInput');
+        if (gpsField) {
+            gpsField.value = '';
+        }
+        document.getElementById('selectedLocation').classList.remove('show');
+        document.getElementById('placeSearchInput').value = '';
+    };
 
     function tryGetUserLocation() {
         if (!navigator.geolocation) return;
@@ -222,8 +325,7 @@
         navigator.geolocation.getCurrentPosition(
             function(position) {
                 var userPos = [position.coords.longitude, position.coords.latitude];
-                
-                map.setCamera({ center: userPos, zoom: 14 });
+                map.setCamera({ center: userPos, zoom: 10 });
 
                 var userLocationSource = new atlas.source.DataSource();
                 map.sources.add(userLocationSource);
@@ -245,60 +347,196 @@
 
     window.getCurrentLocation = function() {
         if (!navigator.geolocation) {
-            alert('Geolocation is not supported by your browser.');
+            showLocationMessage('Geolocation is not supported by your browser.', 'warning');
             return;
         }
         
         navigator.geolocation.getCurrentPosition(
             function(position) {
                 var userPos = [position.coords.longitude, position.coords.latitude];
-                placeMarker(userPos);
+                placeMarker(userPos, 'My Current Location');
             },
             function(error) {
-                alert('Could not get your current location. Error: ' + error.message);
+                showLocationMessage('Could not get your current location: ' + error.message, 'danger');
             },
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
     };
 
-    // Form validation
-    document.addEventListener('DOMContentLoaded', function() {
-        var form = document.getElementById('gpsForm');
-        var gpsInput = document.getElementById('gpsLocationInput');
-        
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                var gpsLocation = gpsInput.value;
-                var pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
-                
-                if (!pattern.test(gpsLocation)) {
-                    e.preventDefault();
-                    alert('Please enter valid GPS coordinates (e.g., 36.8065, 10.1815) or click on the map.');
-                    return false;
-                }
+    function showLocationMessage(message, type) {
+        var btn = document.querySelector('[onclick="getCurrentLocation()"]');
+        if (btn) {
+            var container = btn.closest('.card-body');
+            var existingMsg = container.querySelector('.location-message');
+            if (existingMsg) existingMsg.remove();
+            
+            var msgDiv = document.createElement('div');
+            msgDiv.className = 'location-message alert alert-' + type + ' mt-2 mb-0 py-2 small';
+            msgDiv.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>' + message;
+            container.appendChild(msgDiv);
+            
+            setTimeout(function() { msgDiv.remove(); }, 5000);
+        }
+    }
 
-                var parts = gpsLocation.split(',').map(function(s) { return s.trim(); });
-                document.getElementById('latitude').value = parts[0];
-                document.getElementById('longitude').value = parts[1];
+    // Place Search functionality using Azure Maps Search API
+    function searchPlaces(query) {
+        if (!query || query.length < 2) {
+            hideSearchResults();
+            return;
+        }
+
+        showSpinner();
+
+        var searchUrl = 'https://atlas.microsoft.com/search/fuzzy/json?' +
+            'api-version=1.0&subscription-key=' + encodeURIComponent(azureMapsKey) +
+            '&query=' + encodeURIComponent(query) +
+            '&countrySet=TN&limit=8&language=en-US';
+
+        fetch(searchUrl)
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                hideSpinner();
+                displaySearchResults(data.results || []);
+            })
+            .catch(function(error) {
+                hideSpinner();
+                console.error('Search error:', error);
+            });
+    }
+
+    function displaySearchResults(results) {
+        var container = document.getElementById('searchResults');
+        container.innerHTML = '';
+
+        if (results.length === 0) {
+            container.innerHTML = '<div class="search-result-item text-muted"><i class="bi bi-info-circle"></i> No places found. Try a different search term.</div>';
+            container.classList.add('show');
+            return;
+        }
+
+        results.forEach(function(result) {
+            var item = document.createElement('div');
+            item.className = 'search-result-item';
+            
+            var name = result.poi ? result.poi.name : result.address.freeformAddress;
+            var address = result.address.freeformAddress;
+            
+            item.innerHTML = '<div class="place-name"><i class="bi bi-geo-alt text-eco me-2"></i>' + escapeHtml(name) + '</div>' +
+                            '<div class="place-address">' + escapeHtml(address) + '</div>';
+            
+            item.addEventListener('click', function() {
+                selectPlace(result);
+            });
+            
+            container.appendChild(item);
+        });
+
+        container.classList.add('show');
+    }
+
+    function selectPlace(result) {
+        var position = [result.position.lon, result.position.lat];
+        var name = result.poi ? result.poi.name : result.address.freeformAddress;
+        
+        document.getElementById('placeSearchInput').value = name;
+        hideSearchResults();
+        
+        placeMarker(position, name);
+    }
+
+    function hideSearchResults() {
+        document.getElementById('searchResults').classList.remove('show');
+    }
+
+    function showSpinner() {
+        document.getElementById('searchSpinner').classList.add('show');
+    }
+
+    function hideSpinner() {
+        document.getElementById('searchSpinner').classList.remove('show');
+    }
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        var searchInput = document.getElementById('placeSearchInput');
+        var form = document.getElementById('gpsForm');
+        
+        // Search input handling
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                var query = this.value.trim();
+                
+                searchTimeout = setTimeout(function() {
+                    searchPlaces(query);
+                }, 300);
+            });
+
+            searchInput.addEventListener('focus', function() {
+                if (this.value.trim().length >= 2) {
+                    document.getElementById('searchResults').classList.add('show');
+                }
             });
         }
 
-        if (gpsInput) {
-            gpsInput.addEventListener('change', function() {
-                var gpsLocation = this.value;
-                var pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
-                
-                if (pattern.test(gpsLocation)) {
-                    var parts = gpsLocation.split(',').map(function(s) { return s.trim(); });
-                    var lat = parseFloat(parts[0]);
-                    var lng = parseFloat(parts[1]);
-                    
-                    document.getElementById('latitude').value = lat;
-                    document.getElementById('longitude').value = lng;
+        // Close search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-container')) {
+                hideSearchResults();
+            }
+        });
 
-                    if (datasource && window.placeMarkerOnMap) {
-                        window.placeMarkerOnMap([lng, lat]);
+        // Form validation - inline errors, no popups
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                var gpsLocationField = document.getElementById('gpsLocationInput');
+                var pointTypeField = document.getElementById('pointTypeSelect');
+                var pointTypeError = document.getElementById('pointTypeError');
+                var selectedLocationBox = document.getElementById('selectedLocation');
+                var submitBtn = document.getElementById('submitBtn');
+                
+                var gpsLocation = gpsLocationField ? gpsLocationField.value.trim() : '';
+                var pointType = pointTypeField ? pointTypeField.value : '';
+                
+                var hasErrors = false;
+
+                // Reset validation states
+                pointTypeField.classList.remove('is-invalid', 'is-valid');
+                if (pointTypeError) pointTypeError.style.display = 'none';
+
+                // Validate GPS Location - show message near submit button
+                if (!gpsLocation) {
+                    hasErrors = true;
+                    // Highlight the selected location area
+                    if (selectedLocationBox) {
+                        selectedLocationBox.classList.add('show');
+                        selectedLocationBox.innerHTML = '<div class="text-danger"><i class="bi bi-exclamation-circle me-2"></i>Please select a location on the map first</div>';
                     }
+                    // Scroll to map
+                    document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                // Validate Point Type
+                if (!pointType) {
+                    pointTypeField.classList.add('is-invalid');
+                    if (pointTypeError) pointTypeError.style.display = 'block';
+                    hasErrors = true;
+                } else {
+                    pointTypeField.classList.add('is-valid');
+                }
+
+                if (hasErrors) {
+                    e.preventDefault();
+                    return false;
                 }
             });
         }
