@@ -20,7 +20,7 @@
                     {% if error %}
                         <div class="alert alert-danger d-flex align-items-center">
                             <i class="bi bi-exclamation-circle-fill me-2"></i>
-                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                            {{ error }}
                         </div>
                     {% endif %}
 
@@ -41,7 +41,6 @@
                                    placeholder="Enter your password" required>
                         </div>
 
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
                         <div class="d-grid">
                             <button type="submit" class="btn btn-lg text-white" style="background: linear-gradient(135deg, #2C3E2D, #3D5140);">

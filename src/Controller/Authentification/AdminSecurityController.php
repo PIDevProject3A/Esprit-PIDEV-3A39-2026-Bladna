@@ -4,21 +4,32 @@ namespace App\Controller\Authentification;
 
 use App\Entity\AdminAccount;
 use App\Enum\AdminType;
+use App\Repository\AdminAccountRepository;
 use App\Repository\ForumTopicRepository;
 use App\Repository\ForumResponseRepository;
 use App\Repository\DonationRepository;
 use App\Repository\UserRepository;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class AdminSecurityController extends AbstractController
 {
-    #[Route('/admin/login', name: 'app_admin_login')]
-    public function login(AuthenticationUtils $authenticationUtils): Response
-    {
-        // Si déjà connecté en admin : responsable évènement → liste des évènements, sinon → dashboard admin
+    public function __construct(
+        private JWTTokenManagerInterface $jwtManager,
+    ) {
+    }
+
+    #[Route('/admin/login', name: 'app_admin_login', methods: ['GET', 'POST'])]
+    public function login(
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        AdminAccountRepository $adminRepository,
+    ): Response {
         $user = $this->getUser();
         if ($user instanceof AdminAccount) {
             if ($user->getAdminType() === AdminType::EVENT_MANAGER) {
@@ -27,11 +38,38 @@ class AdminSecurityController extends AbstractController
             return $this->redirectToRoute('app_admin_dashboard');
         }
 
-        // Get the login error if there is one
-        $error = $authenticationUtils->getLastAuthenticationError();
+        $error = null;
+        $lastUsername = '';
 
-        // Last username entered by the user
-        $lastUsername = $authenticationUtils->getLastUsername();
+        if ($request->isMethod('POST')) {
+            $username = $request->request->get('_username', '');
+            $password = $request->request->get('_password', '');
+            $lastUsername = $username;
+
+            $admin = $adminRepository->findOneBy(['email' => $username]);
+
+            if ($admin && $passwordHasher->isPasswordValid($admin, $password)) {
+                $token = $this->jwtManager->create($admin);
+
+                $targetRoute = ($admin->getAdminType() === AdminType::EVENT_MANAGER)
+                    ? 'app_event_index'
+                    : 'app_admin_dashboard';
+
+                $response = $this->redirectToRoute($targetRoute);
+                $response->headers->setCookie(
+                    Cookie::create('BEARER')
+                        ->withValue($token)
+                        ->withExpires(time() + 3600)
+                        ->withPath('/')
+                        ->withHttpOnly(true)
+                        ->withSameSite('lax')
+                );
+
+                return $response;
+            }
+
+            $error = 'Invalid credentials.';
+        }
 
         return $this->render('Authentification/security/admin_login.html.twig', [
             'last_username' => $lastUsername,
@@ -40,10 +78,11 @@ class AdminSecurityController extends AbstractController
     }
 
     #[Route('/admin/logout', name: 'app_admin_logout')]
-    public function logout(): void
+    public function logout(): Response
     {
-        // This method can be blank - it will be intercepted by the logout key on your firewall
-        throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
+        $response = $this->redirectToRoute('app_home');
+        $response->headers->clearCookie('BEARER', '/');
+        return $response;
     }
 
     #[Route('/admin/dashboard', name: 'app_admin_dashboard')]

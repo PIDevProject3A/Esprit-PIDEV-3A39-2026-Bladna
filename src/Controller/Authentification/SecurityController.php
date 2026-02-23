@@ -3,22 +3,32 @@
 namespace App\Controller\Authentification;
 
 use App\Entity\User;
+use App\Form\Authentification\LoginFormType;
 use App\Form\Authentification\RegistrationFormType;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecurityController extends AbstractController
 {
-    #[Route('/login', name: 'app_login')]
-    public function login(AuthenticationUtils $authenticationUtils): Response
-    {
-        // Si déjà connecté : event manager → liste des évènements, autre admin → dashboard admin, sinon → dashboard user
+    public function __construct(
+        private JWTTokenManagerInterface $jwtManager,
+    ) {
+    }
+
+    #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
+    public function login(
+        Request $request,
+        UserPasswordHasherInterface $passwordHasher,
+        UserRepository $userRepository,
+    ): Response {
+        // If already authenticated via JWT cookie, redirect
         if ($this->getUser()) {
             if ($this->isGranted('ROLE_ADMIN_EVENT_MANAGER')) {
                 return $this->redirectToRoute('app_event_index');
@@ -29,23 +39,58 @@ class SecurityController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
 
-        // Get the login error if there is one
-        $error = $authenticationUtils->getLastAuthenticationError();
+        $error = null;
+        $lastUsername = '';
 
-        // Last username entered by the user
-        $lastUsername = $authenticationUtils->getLastUsername();
+        $form = $this->createForm(LoginFormType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $email = $form->get('email')->getData();
+            $password = $form->get('password')->getData();
+            $lastUsername = $email;
+
+            try {
+                $user = $userRepository->findOneBy(['email' => $email]);
+
+                if ($user && $passwordHasher->isPasswordValid($user, $password)) {
+                    $token = $this->jwtManager->create($user);
+
+                    $response = $this->redirectToRoute('app_dashboard');
+                    $response->headers->setCookie(
+                        Cookie::create('BEARER')
+                            ->withValue($token)
+                            ->withExpires(time() + 3600)
+                            ->withPath('/')
+                            ->withHttpOnly(true)
+                            ->withSameSite('lax')
+                    );
+
+                    return $response;
+                }
+
+                $error = 'Invalid credentials.';
+            } catch (\Exception $e) {
+                $error = 'Invalid credentials.';
+            }
+        } elseif ($form->isSubmitted()) {
+            // Form has errors (including reCAPTCHA validation)
+            $lastUsername = $form->get('email')->getData() ?? '';
+        }
 
         return $this->render('Authentification/security/login.html.twig', [
+            'loginForm' => $form,
             'last_username' => $lastUsername,
             'error' => $error,
         ]);
     }
 
     #[Route('/logout', name: 'app_logout')]
-    public function logout(): void
+    public function logout(): Response
     {
-        // This method can be blank - it will be intercepted by the logout key on your firewall
-        throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
+        $response = $this->redirectToRoute('app_home');
+        $response->headers->clearCookie('BEARER', '/');
+        return $response;
     }
 
     #[Route('/register', name: 'app_register')]
@@ -53,9 +98,7 @@ class SecurityController extends AbstractController
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
         EntityManagerInterface $entityManager,
-        Security $security
     ): Response {
-        // If user is already logged in, redirect to dashboard
         if ($this->getUser()) {
             return $this->redirectToRoute('app_dashboard');
         }
@@ -65,23 +108,30 @@ class SecurityController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Hash the password
             $hashedPassword = $passwordHasher->hashPassword(
                 $user,
                 $form->get('plainPassword')->getData()
             );
             $user->setPassword($hashedPassword);
 
-            // Save the user
             $entityManager->persist($user);
             $entityManager->flush();
 
-            // Automatically log in the user after registration
-            $security->login($user, 'form_login');
+            // Auto-login via JWT cookie
+            $token = $this->jwtManager->create($user);
+            $response = $this->redirectToRoute('app_dashboard');
+            $response->headers->setCookie(
+                Cookie::create('BEARER')
+                    ->withValue($token)
+                    ->withExpires(time() + 3600)
+                    ->withPath('/')
+                    ->withHttpOnly(true)
+                    ->withSameSite('lax')
+            );
 
             $this->addFlash('success', 'Your account has been created! Welcome to Bladna.');
 
-            return $this->redirectToRoute('app_dashboard');
+            return $response;
         }
 
         return $this->render('Authentification/security/register.html.twig', [

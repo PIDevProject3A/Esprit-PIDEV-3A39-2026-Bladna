@@ -1,0 +1,275 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Face Registration - Bladna{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .webcam-container {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 4/3;
+    }
+    .webcam-container video,
+    .webcam-container canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .webcam-container canvas {
+        display: none;
+    }
+    .face-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 220px;
+        height: 280px;
+        border: 3px dashed rgba(255,255,255,0.6);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .webcam-status {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.6);
+        color: white;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+    }
+    .capture-btn {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 4px solid var(--leaf-green);
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0 auto;
+    }
+    .capture-btn:hover {
+        background: var(--light-sage);
+        transform: scale(1.05);
+    }
+    .capture-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    .capture-btn .inner {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--leaf-green), var(--forest-green));
+    }
+    .result-message {
+        display: none;
+    }
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 1.5rem;
+    }
+    .step-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--light-border);
+        transition: background 0.3s;
+    }
+    .step-dot.active {
+        background: var(--leaf-green);
+    }
+    .step-dot.done {
+        background: var(--forest-green);
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="display-4 text-eco">
+                            <i class="bi bi-person-bounding-box"></i>
+                        </div>
+                        <h2 class="mt-2">Face Registration</h2>
+                        <p class="text-muted">
+                            {% if hasExistingFace %}
+                                Your face is already registered. You can update it below.
+                            {% else %}
+                                Register your face to enable facial login.
+                            {% endif %}
+                        </p>
+                        <span class="badge bg-{{ provider == 'compreface' ? 'success' : 'primary' }}">
+                            <i class="bi bi-{{ provider == 'compreface' ? 'server' : 'cloud' }}"></i>
+                            {{ provider == 'compreface' ? 'CompreFace (Local)' : 'Azure Face ID' }}
+                        </span>
+                    </div>
+
+                    <!-- Step indicators -->
+                    <div class="step-indicator">
+                        <div class="step-dot active" id="step1"></div>
+                        <div class="step-dot" id="step2"></div>
+                        <div class="step-dot" id="step3"></div>
+                    </div>
+
+                    <!-- Webcam -->
+                    <div class="webcam-container mb-4" id="webcamContainer">
+                        <video id="webcamVideo" autoplay playsinline muted></video>
+                        <canvas id="webcamCanvas"></canvas>
+                        <div class="face-overlay"></div>
+                        <div class="webcam-status" id="webcamStatus">Initializing camera...</div>
+                    </div>
+
+                    <!-- Capture button -->
+                    <div class="text-center mb-4">
+                        <button class="capture-btn" id="captureBtn" disabled title="Capture photo">
+                            <div class="inner"></div>
+                        </button>
+                        <p class="text-muted small mt-2">Position your face inside the oval and click to capture</p>
+                    </div>
+
+                    <!-- Result message -->
+                    <div class="result-message" id="resultMessage">
+                        <div class="alert" id="resultAlert">
+                            <i class="bi" id="resultIcon"></i>
+                            <span id="resultText"></span>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="d-flex gap-2 justify-content-center mt-3">
+                        <button class="btn btn-eco-outline" id="retryBtn" style="display:none;">
+                            <i class="bi bi-arrow-clockwise"></i> Retry
+                        </button>
+                        <a href="{{ path('app_dashboard') }}" class="btn btn-eco-outline">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const video = document.getElementById('webcamVideo');
+    const canvas = document.getElementById('webcamCanvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const webcamStatus = document.getElementById('webcamStatus');
+    const resultMessage = document.getElementById('resultMessage');
+    const resultAlert = document.getElementById('resultAlert');
+    const resultIcon = document.getElementById('resultIcon');
+    const resultText = document.getElementById('resultText');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+
+    let stream = null;
+
+    // Start webcam
+    async function startWebcam() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+            });
+            video.srcObject = stream;
+            video.style.display = 'block';
+            canvas.style.display = 'none';
+            captureBtn.disabled = false;
+            webcamStatus.textContent = 'Camera ready';
+            setTimeout(() => { webcamStatus.style.opacity = '0'; }, 2000);
+        } catch (err) {
+            webcamStatus.textContent = 'Camera access denied';
+            console.error('Webcam error:', err);
+        }
+    }
+
+    // Capture photo
+    captureBtn.addEventListener('click', async function() {
+        if (captureBtn.disabled) return;
+
+        // Draw current frame to canvas
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0);
+
+        // Show canvas, hide video
+        video.style.display = 'none';
+        canvas.style.display = 'block';
+        captureBtn.disabled = true;
+        webcamStatus.style.opacity = '1';
+        webcamStatus.textContent = 'Processing...';
+        step2.classList.add('active');
+
+        // Get base64 image
+        const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+        try {
+            const response = await fetch('{{ path("app_face_enroll_submit") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageDataUrl })
+            });
+
+            const data = await response.json();
+
+            resultMessage.style.display = 'block';
+            if (data.success) {
+                resultAlert.className = 'alert alert-success';
+                resultIcon.className = 'bi bi-check-circle-fill me-2';
+                step3.classList.add('done');
+                webcamStatus.textContent = 'Success!';
+            } else {
+                resultAlert.className = 'alert alert-danger';
+                resultIcon.className = 'bi bi-exclamation-circle-fill me-2';
+                webcamStatus.textContent = 'Failed';
+                retryBtn.style.display = 'inline-block';
+            }
+            resultText.textContent = data.message;
+            step2.classList.remove('active');
+            step2.classList.add('done');
+
+        } catch (err) {
+            resultMessage.style.display = 'block';
+            resultAlert.className = 'alert alert-danger';
+            resultIcon.className = 'bi bi-exclamation-circle-fill me-2';
+            resultText.textContent = 'Network error. Please try again.';
+            webcamStatus.textContent = 'Error';
+            retryBtn.style.display = 'inline-block';
+        }
+    });
+
+    // Retry
+    retryBtn.addEventListener('click', function() {
+        resultMessage.style.display = 'none';
+        retryBtn.style.display = 'none';
+        step2.classList.remove('active', 'done');
+        step3.classList.remove('done');
+        startWebcam();
+    });
+
+    // Initialize
+    startWebcam();
+});
+</script>
+{% endblock %}

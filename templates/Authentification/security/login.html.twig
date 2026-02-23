@@ -2,6 +2,88 @@
 
 {% block title %}Sign In - Bladna{% endblock %}
 
+{% block stylesheets %}
+<style>
+    .face-login-webcam {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 4/3;
+    }
+    .face-login-webcam video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .face-login-webcam .face-oval {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 180px;
+        height: 230px;
+        border: 3px dashed rgba(255,255,255,0.5);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .face-login-webcam .face-status {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.6);
+        color: white;
+        padding: 4px 14px;
+        border-radius: 16px;
+        font-size: 0.8rem;
+    }
+    .face-scan-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 3px solid var(--leaf-green);
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0 auto;
+    }
+    .face-scan-btn:hover {
+        background: var(--light-sage);
+        transform: scale(1.05);
+    }
+    .face-scan-btn .inner-dot {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--leaf-green), var(--forest-green));
+    }
+    #faceLoginSection { display: none; }
+    .divider-text {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        color: #999;
+        font-size: 0.85rem;
+    }
+    .divider-text::before,
+    .divider-text::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #ddd;
+    }
+    .divider-text::before { margin-right: 10px; }
+    .divider-text::after { margin-left: 10px; }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="container py-5">
     <div class="row justify-content-center">
@@ -18,48 +100,107 @@
 
                     {% if error %}
                         <div class="alert alert-danger">
-                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                            {{ error }}
                         </div>
                     {% endif %}
 
-                    <form method="post" action="{{ path('app_login') }}">
-                        <div class="mb-3">
-                            <label for="username" class="form-label">Email Address</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-                                <input type="email" name="_username" id="username" class="form-control" 
-                                       placeholder="Enter your email" value="{{ last_username }}" required autofocus>
+                    <!-- Face Login Section (hidden by default) -->
+                    <div id="faceLoginSection">
+                        <div class="face-login-webcam mb-3" id="faceLoginWebcam">
+                            <video id="faceLoginVideo" autoplay playsinline muted></video>
+                            <div class="face-oval"></div>
+                            <div class="face-status" id="faceLoginStatus">Initializing camera...</div>
+                        </div>
+                        <div class="text-center mb-3">
+                            <button class="face-scan-btn" id="faceScanBtn" disabled title="Scan face">
+                                <div class="inner-dot"></div>
+                            </button>
+                            <p class="text-muted small mt-2">Position your face and click to scan</p>
+                        </div>
+                        <div id="faceLoginResult" style="display:none;">
+                            <div class="alert" id="faceLoginAlert">
+                                <span id="faceLoginMessage"></span>
                             </div>
                         </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                                <input type="password" name="_password" id="password" class="form-control" 
-                                       placeholder="Enter your password" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" name="_remember_me" id="remember_me" class="form-check-input">
-                            <label class="form-check-label" for="remember_me">Remember me</label>
-                        </div>
-
-                        <div class="mb-3 text-end">
-                            <a href="{{ path('app_forgot_password') }}" class="text-muted small">
-                                <i class="bi bi-question-circle"></i> Forgot your password?
-                            </a>
-                        </div>
-
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-eco btn-lg">
-                                <i class="bi bi-box-arrow-in-right"></i> Sign In
+                        <div class="text-center mb-3">
+                            <button class="btn btn-sm btn-eco-outline" id="switchToPassword">
+                                <i class="bi bi-keyboard"></i> Use email/password instead
                             </button>
                         </div>
-                    </form>
+                        <div class="divider-text mb-3">or</div>
+                    </div>
+
+                    <!-- Standard Login Form -->
+                    <div id="passwordLoginSection">
+                        {{ form_start(loginForm, {'action': path('app_login'), 'method': 'POST'}) }}
+                            <div class="mb-3">
+                                <label for="{{ loginForm.email.vars.id }}" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                    {{ form_widget(loginForm.email, {'attr': {'class': 'form-control' ~ (loginForm.email.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Enter your email', 'autofocus': true}}) }}
+                                </div>
+                                {% if loginForm.email.vars.errors|length > 0 %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in loginForm.email.vars.errors %}
+                                            {{ error.message }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ loginForm.password.vars.id }}" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                    {{ form_widget(loginForm.password, {'attr': {'class': 'form-control' ~ (loginForm.password.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Enter your password'}}) }}
+                                </div>
+                                {% if loginForm.password.vars.errors|length > 0 %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in loginForm.password.vars.errors %}
+                                            {{ error.message }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3 form-check">
+                                {{ form_widget(loginForm.rememberMe, {'attr': {'class': 'form-check-input'}}) }}
+                                <label class="form-check-label" for="{{ loginForm.rememberMe.vars.id }}">Remember me</label>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_widget(loginForm.recaptcha) }}
+                                {% if loginForm.recaptcha.vars.errors|length > 0 %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in loginForm.recaptcha.vars.errors %}
+                                            {{ error.message }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3 text-end">
+                                <a href="{{ path('app_forgot_password') }}" class="text-muted small">
+                                    <i class="bi bi-question-circle"></i> Forgot your password?
+                                </a>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-eco btn-lg">
+                                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                                </button>
+                            </div>
+                        {{ form_end(loginForm) }}
+
+                        <div class="divider-text my-3">or</div>
+
+                        <!-- Face Login Toggle Button -->
+                        <div class="d-grid mb-3">
+                            <button class="btn btn-eco-outline btn-lg" id="toggleFaceLogin">
+                                <i class="bi bi-person-bounding-box"></i> Sign in with Face ID
+                            </button>
+                        </div>
+                    </div>
 
                     <hr class="my-4">
 
@@ -80,4 +221,105 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleFaceLoginBtn = document.getElementById('toggleFaceLogin');
+    const switchToPasswordBtn = document.getElementById('switchToPassword');
+    const faceLoginSection = document.getElementById('faceLoginSection');
+    const passwordLoginSection = document.getElementById('passwordLoginSection');
+    const faceLoginVideo = document.getElementById('faceLoginVideo');
+    const faceScanBtn = document.getElementById('faceScanBtn');
+    const faceLoginStatus = document.getElementById('faceLoginStatus');
+    const faceLoginResult = document.getElementById('faceLoginResult');
+    const faceLoginAlert = document.getElementById('faceLoginAlert');
+    const faceLoginMessage = document.getElementById('faceLoginMessage');
+
+    let faceStream = null;
+
+    async function startFaceCamera() {
+        try {
+            faceStream = await navigator.mediaDevices.getUserMedia({
+                video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+            });
+            faceLoginVideo.srcObject = faceStream;
+            faceScanBtn.disabled = false;
+            faceLoginStatus.textContent = 'Camera ready';
+            setTimeout(() => { faceLoginStatus.style.opacity = '0'; }, 2000);
+        } catch (err) {
+            faceLoginStatus.textContent = 'Camera access denied';
+        }
+    }
+
+    function stopFaceCamera() {
+        if (faceStream) {
+            faceStream.getTracks().forEach(t => t.stop());
+            faceStream = null;
+        }
+    }
+
+    // Toggle to face login
+    toggleFaceLoginBtn.addEventListener('click', function() {
+        faceLoginSection.style.display = 'block';
+        passwordLoginSection.style.display = 'none';
+        startFaceCamera();
+    });
+
+    // Switch back to password
+    switchToPasswordBtn.addEventListener('click', function() {
+        faceLoginSection.style.display = 'none';
+        passwordLoginSection.style.display = 'block';
+        stopFaceCamera();
+        faceLoginResult.style.display = 'none';
+    });
+
+    // Scan face
+    faceScanBtn.addEventListener('click', async function() {
+        if (faceScanBtn.disabled) return;
+        faceScanBtn.disabled = true;
+        faceLoginStatus.style.opacity = '1';
+        faceLoginStatus.textContent = 'Scanning...';
+        faceLoginResult.style.display = 'none';
+
+        // Capture frame
+        const captureCanvas = document.createElement('canvas');
+        captureCanvas.width = faceLoginVideo.videoWidth;
+        captureCanvas.height = faceLoginVideo.videoHeight;
+        captureCanvas.getContext('2d').drawImage(faceLoginVideo, 0, 0);
+        const imageDataUrl = captureCanvas.toDataURL('image/jpeg', 0.9);
+
+        try {
+            const response = await fetch('{{ path("app_face_login") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ image: imageDataUrl })
+            });
+
+            const data = await response.json();
+            faceLoginResult.style.display = 'block';
+
+            if (data.success) {
+                faceLoginAlert.className = 'alert alert-success';
+                faceLoginMessage.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>' + data.message +
+                    (data.confidence ? ' (' + data.confidence + '% match)' : '');
+                faceLoginStatus.textContent = 'Authenticated!';
+                stopFaceCamera();
+                // Redirect after short delay
+                setTimeout(() => { window.location.href = data.redirect; }, 1500);
+            } else {
+                faceLoginAlert.className = 'alert alert-danger';
+                faceLoginMessage.innerHTML = '<i class="bi bi-exclamation-circle-fill me-2"></i>' + data.message;
+                faceLoginStatus.textContent = 'Try again';
+                faceScanBtn.disabled = false;
+            }
+        } catch (err) {
+            faceLoginResult.style.display = 'block';
+            faceLoginAlert.className = 'alert alert-danger';
+            faceLoginMessage.innerHTML = '<i class="bi bi-exclamation-circle-fill me-2"></i>Network error. Please try again.';
+            faceLoginStatus.textContent = 'Error';
+            faceScanBtn.disabled = false;
+        }
+    });
+});
+</script>
 {% endblock %}

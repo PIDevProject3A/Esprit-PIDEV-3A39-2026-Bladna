@@ -57,6 +57,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $resetTokenExpiresAt = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $azureFacePersonId = null;
+
     /**
      * @var Collection<int, WasteCollection>
      */
@@ -271,6 +274,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setResetTokenExpiresAt(?\DateTimeInterface $resetTokenExpiresAt): static
     {
         $this->resetTokenExpiresAt = $resetTokenExpiresAt;
+        return $this;
+    }
+
+    public function getAzureFacePersonId(): ?string
+    {
+        return $this->azureFacePersonId;
+    }
+
+    public function setAzureFacePersonId(?string $azureFacePersonId): static
+    {
+        $this->azureFacePersonId = $azureFacePersonId;
         return $this;
     }
 

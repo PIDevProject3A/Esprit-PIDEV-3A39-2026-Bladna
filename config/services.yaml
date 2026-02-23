@@ -10,6 +10,7 @@ parameters:
     azure_email_endpoint: '%env(AZURE_COMMUNICATION_ENDPOINT)%'
     azure_email_access_key: '%env(AZURE_COMMUNICATION_ACCESS_KEY)%'
     azure_email_sender: '%env(AZURE_COMMUNICATION_SENDER)%'
+    google_recaptcha_site_key: '%env(GOOGLE_RECAPTCHA_SITE_KEY)%'
 
 services:
     # default configuration for services in *this* file
@@ -35,6 +36,24 @@ services:
     App\Command\TestAzureEmailCommand:
         arguments:
             $azureEmailSender: '%azure_email_sender%'
+
+    # Azure Face API Service configuration
+    App\Service\AzureFaceService:
+        arguments:
+            $azureFaceApiKey: '%env(AZURE_FACE_API_KEY)%'
+            $azureFaceEndpoint: '%env(AZURE_FACE_ENDPOINT)%'
+            $azureFacePersonGroupId: '%env(AZURE_FACE_PERSON_GROUP_ID)%'
+
+    # CompreFace Service configuration
+    App\Service\CompreFaceService:
+        arguments:
+            $compreFaceApiKey: '%env(COMPREFACE_API_KEY)%'
+            $compreFaceBaseUrl: '%env(COMPREFACE_BASE_URL)%'
+
+    # Face Recognition Manager (provider switcher)
+    App\Service\FaceRecognitionManager:
+        arguments:
+            $faceProvider: '%env(FACE_RECOGNITION_PROVIDER)%'
 
     # Forum: spam checker with optional AI (OpenAI Moderation API)
     App\Service\Forum\ForumSpamChecker:
