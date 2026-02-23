@@ -12,7 +12,9 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
@@ -23,7 +25,13 @@ class WasteCollectionType extends AbstractType
         $builder
             ->add('location', TextType::class, [
                 'label' => 'Localisation',
-                'attr' => ['class' => 'form-control']
+                'attr' => ['class' => 'form-control'],
+                'constraints' => [
+                    new Assert\Regex([
+                        'pattern' => '/[a-zA-ZÀ-ÿ\s]+/',
+                        'message' => 'La localisation doit contenir au moins des lettres',
+                    ]),
+                ],
             ])
             ->add('quantity', NumberType::class, [
                 'label' => 'Quantité',
@@ -54,9 +62,14 @@ class WasteCollectionType extends AbstractType
                 'label' => 'Description',
                 'required' => false,
                 'attr' => ['class' => 'form-control', 'rows' => 3]
+            ])
+            ->add('image', FileType::class, [
+                'label' => "Image du déchet",
+                'mapped' => false,
+                'required' => false,
+                'attr' => ['class' => 'form-control', 'id' => 'wasteImageInput'],
             ]);
 
-        
         $wasteTypeChoices = [];
         foreach (WasteType::cases() as $wasteType) {
             $wasteTypeChoices[$wasteType->getLabel()] = $wasteType->value;
@@ -85,11 +98,12 @@ class WasteCollectionType extends AbstractType
         ));
 
         
-        $statusChoices = [];
-        foreach (CollectionStatus::cases() as $status) {
-            $statusChoices[$status->getLabel()] = $status->value;
-        }
-        
+        // Seulement "En attente" (défaut à la création) et "Terminée" (pour modification)
+        $statusChoices = [
+            CollectionStatus::PENDING->getLabel() => CollectionStatus::PENDING->value,
+            CollectionStatus::COMPLETED->getLabel() => CollectionStatus::COMPLETED->value,
+        ];
+
         $builder->add('status', ChoiceType::class, [
             'label' => 'Statut',
             'choices' => $statusChoices,
@@ -102,7 +116,7 @@ class WasteCollectionType extends AbstractType
             },
             function (?string $value): ?CollectionStatus {
                 if (null === $value || '' === $value) {
-                    return null;
+                    return CollectionStatus::PENDING;
                 }
                 try {
                     return CollectionStatus::from($value);

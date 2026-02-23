@@ -10,6 +10,7 @@ parameters:
     azure_email_endpoint: '%env(AZURE_COMMUNICATION_ENDPOINT)%'
     azure_email_access_key: '%env(AZURE_COMMUNICATION_ACCESS_KEY)%'
     azure_email_sender: '%env(AZURE_COMMUNICATION_SENDER)%'
+    huggingface_api_key: '%env(HUGGINGFACE_API_KEY)%'
 
 services:
     # default configuration for services in *this* file
@@ -46,6 +47,13 @@ services:
     App\Service\Forum\ForumAssistantService:
         arguments:
             $openAiApiKey: '%env(default::OPENAI_API_KEY)%'
+
+    # Waste Collection - détecteur IA (après App\ pour éviter override par l'autowiring)
+    App\Service\WasteImageClassifierService:
+        arguments:
+            $apiKey: '%huggingface_api_key%'
+            $model: 'google/vit-base-patch16-224'
+            $environment: '%kernel.environment%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

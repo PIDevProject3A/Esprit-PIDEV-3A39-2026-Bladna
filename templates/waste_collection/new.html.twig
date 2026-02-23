@@ -1,99 +1,260 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Nouvelle collecte - Bledna{% endblock %}
+{% block title %}Soumettre une collecte - Bladna{% endblock %}
 
 {% block body %}
 <div class="container mt-4">
     <h1 class="mb-4">Soumettre une collecte</h1>
-    
-    <div class="card">
-        <div class="card-body">
-            {{ form_start(form, {'attr': {'class': 'needs-validation'}}) }}
-            
-            {% if form_errors(form) %}
-                <div class="alert alert-danger">
-                    {{ form_errors(form) }}
-                </div>
-            {% endif %}
-            
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    {{ form_label(form.location) }}
-                    {{ form_widget(form.location) }}
-                    <div class="text-danger">{{ form_errors(form.location) }}</div>
-                </div>
-                <div class="col-md-6">
-                    {{ form_label(form.wasteType) }}
-                    {{ form_widget(form.wasteType) }}
-                    <div class="text-danger">{{ form_errors(form.wasteType) }}</div>
+
+    <div class="row">
+        {# Colonne gauche : formulaire #}
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'id': 'wasteCollectionForm'}}) }}
+
+                    {% if form_errors(form) %}
+                        <div class="alert alert-danger">{{ form_errors(form) }}</div>
+                    {% endif %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.location) }}
+                            {{ form_widget(form.location) }}
+                            <div class="text-danger">{{ form_errors(form.location) }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.wasteType) }}
+                            {{ form_widget(form.wasteType, {'attr': {'id': 'wasteTypeSelect'}}) }}
+                            <div class="text-danger">{{ form_errors(form.wasteType) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.image) }}
+                        {{ form_widget(form.image) }}
+                        <div class="text-danger">{{ form_errors(form.image) }}</div>
+                        <div id="imageClassificationStatus" class="mt-2" style="display: none;">
+                            <span id="classificationSpinner" class="spinner-border spinner-border-sm text-primary" role="status"></span>
+                            <span id="classificationMessage" class="ms-2"></span>
+                        </div>
+                        <div id="detectionAlert" class="alert mt-2" style="display: none;" role="alert"></div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            {{ form_label(form.collectionDate) }}
+                            {{ form_widget(form.collectionDate) }}
+                            <div class="text-danger">{{ form_errors(form.collectionDate) }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.quantity) }}
+                            {{ form_widget(form.quantity) }}
+                            <div class="text-danger">{{ form_errors(form.quantity) }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.unit) }}
+                            {{ form_widget(form.unit) }}
+                            <div class="text-danger">{{ form_errors(form.unit) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.status) }}
+                            {{ form_widget(form.status) }}
+                            <div class="text-danger">{{ form_errors(form.status) }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.gpsLocation) }}
+                            {{ form_widget(form.gpsLocation) }}
+                            <div class="text-danger">{{ form_errors(form.gpsLocation) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.description) }}
+                        {{ form_widget(form.description) }}
+                        <div class="text-danger">{{ form_errors(form.description) }}</div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <a href="{{ path('app_waste_collection_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
                 </div>
             </div>
-            
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    {{ form_label(form.quantity) }}
-                    {{ form_widget(form.quantity) }}
-                    <div class="text-danger">{{ form_errors(form.quantity) }}</div>
+        </div>
+
+        {# Colonne droite : Assistant Recyclage #}
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-leaf text-muted"></i> Assistant Recyclage
+                        </h5>
+                        <span class="badge bg-secondary">V1.0</span>
+                    </div>
+                    <p class="text-muted small mb-3">
+                        Sélectionnez un type de déchet pour obtenir des conseils détaillés sur le recyclage.
+                    </p>
+                    <p class="mb-2"><strong>Type de déchet :</strong> <span id="selectedWasteTypeLabel">—</span></p>
+                    <div id="recyclingAdviceContent">
+                        <p class="text-muted">Choisissez un type dans le formulaire ou uploadez une image pour voir les conseils.</p>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    {{ form_label(form.unit) }}
-                    {{ form_widget(form.unit) }}
-                    <div class="text-danger">{{ form_errors(form.unit) }}</div>
-                </div>
-                <div class="col-md-4">
-                    {{ form_label(form.collectionDate) }}
-                    {{ form_widget(form.collectionDate) }}
-                    <div class="text-danger">{{ form_errors(form.collectionDate) }}</div>
-                </div>
             </div>
-            
-            <div class="mb-3">
-                {{ form_label(form.gpsLocation) }}
-                {{ form_widget(form.gpsLocation) }}
-                <div class="text-danger">{{ form_errors(form.gpsLocation) }}</div>
-            </div>
-            
-            <div class="mb-3">
-                {{ form_label(form.description) }}
-                {{ form_widget(form.description) }}
-                <div class="text-danger">{{ form_errors(form.description) }}</div>
-            </div>
-            
-            <div class="mb-3">
-                {{ form_label(form.status) }}
-                {{ form_widget(form.status) }}
-                <div class="text-danger">{{ form_errors(form.status) }}</div>
-            </div>
-            
-            <div class="mt-4">
-                <button type="submit" class="btn btn-success">
-                    <i class="fas fa-save"></i> Enregistrer
-                </button>
-                <a href="{{ path('app_waste_collection_index') }}" class="btn btn-secondary">
-                    <i class="fas fa-times"></i> Annuler
-                </a>
-            </div>
-            
-            {{ form_end(form) }}
         </div>
     </div>
 </div>
 
 <script>
-// Ajouter Bootstrap validation
-(function () {
-    'use strict'
-    var forms = document.querySelectorAll('.needs-validation')
-    Array.prototype.slice.call(forms)
-        .forEach(function (form) {
-            form.addEventListener('submit', function (event) {
-                if (!form.checkValidity()) {
-                    event.preventDefault()
-                    event.stopPropagation()
-                }
-                form.classList.add('was-validated')
-            }, false)
+document.addEventListener('DOMContentLoaded', function () {
+    'use strict';
+
+    var form = document.getElementById('wasteCollectionForm');
+    if (!form) return;
+
+    // Sélecteurs robustes : Symfony préfixe les id (ex: waste_collection_type_image)
+    var wasteImageInput = form.querySelector('input[type="file"]') || document.getElementById('wasteImageInput');
+    var wasteTypeSelect = form.querySelector('select[name*="wasteType"]') || document.getElementById('wasteTypeSelect');
+    var imageClassificationStatus = document.getElementById('imageClassificationStatus');
+    var classificationMessage = document.getElementById('classificationMessage');
+    var detectionAlert = document.getElementById('detectionAlert');
+    var recyclingAdviceContent = document.getElementById('recyclingAdviceContent');
+    var selectedWasteTypeLabel = document.getElementById('selectedWasteTypeLabel');
+    var classifyUrl = '{{ path('api_classify_waste')|e('js') }}';
+    var adviceUrl = '{{ path('api_recycling_advice')|e('js') }}';
+    var tokenInput = form.querySelector('input[name*="_token"]');
+    var csrfToken = tokenInput ? tokenInput.value : '';
+
+    function showClassificationStatus(show, message) {
+        if (imageClassificationStatus) {
+            imageClassificationStatus.style.display = show ? 'block' : 'none';
+            if (classificationMessage) classificationMessage.textContent = message || '';
+        }
+    }
+
+    function showDetectionAlert(success, message) {
+        if (detectionAlert) {
+            detectionAlert.style.display = 'block';
+            detectionAlert.className = 'alert mt-2 ' + (success ? 'alert-success' : 'alert-warning');
+            detectionAlert.textContent = message;
+        }
+    }
+
+    function hideDetectionAlert() {
+        if (detectionAlert) detectionAlert.style.display = 'none';
+    }
+
+    function getSelectedWasteTypeLabel() {
+        if (!wasteTypeSelect || !wasteTypeSelect.options || !wasteTypeSelect.options[wasteTypeSelect.selectedIndex]) return '—';
+        return wasteTypeSelect.options[wasteTypeSelect.selectedIndex].text;
+    }
+
+    function loadRecyclingAdvice(wasteTypeValue) {
+        if (!recyclingAdviceContent) return;
+        if (!wasteTypeValue) {
+            recyclingAdviceContent.innerHTML = '<p class="text-muted">Choisissez un type dans le formulaire ou uploadez une image pour voir les conseils.</p>';
+            if (selectedWasteTypeLabel) selectedWasteTypeLabel.textContent = '—';
+            return;
+        }
+        var formData = new FormData();
+        formData.append('wasteType', wasteTypeValue);
+        if (csrfToken) formData.append('_token', csrfToken);
+
+        fetch(adviceUrl, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
-})()
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.success && data.advice) {
+                var a = data.advice;
+                if (selectedWasteTypeLabel) selectedWasteTypeLabel.textContent = getSelectedWasteTypeLabel();
+                var html = '<h6 class="mb-3">' + (a.title || 'Conseils') + '</h6>';
+                if (a.steps && typeof a.steps === 'object') {
+                    html += '<ul class="list-unstyled">';
+                    for (var k in a.steps) { if (a.steps.hasOwnProperty(k)) html += '<li class="mb-2"><strong>' + k + ':</strong> ' + a.steps[k] + '</li>'; }
+                    html += '</ul>';
+                }
+                if (a.important) html += '<p class="text-danger small mt-2">' + a.important + '</p>';
+                if (a.tips) html += '<p class="text-success small">' + a.tips + '</p>';
+                recyclingAdviceContent.innerHTML = html;
+            }
+        })
+        .catch(function () {
+            recyclingAdviceContent.innerHTML = '<p class="text-muted">Impossible de charger les conseils.</p>';
+        });
+    }
+
+    if (wasteTypeSelect) {
+        wasteTypeSelect.addEventListener('change', function () {
+            loadRecyclingAdvice(this.value);
+        });
+        if (wasteTypeSelect.value) loadRecyclingAdvice(wasteTypeSelect.value);
+    }
+
+    if (wasteImageInput) {
+        wasteImageInput.addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            if (!file || !file.type.startsWith('image/')) {
+                showClassificationStatus(false);
+                hideDetectionAlert();
+                return;
+            }
+            showClassificationStatus(true, 'Analyse en cours…');
+            hideDetectionAlert();
+
+            var formDataImg = new FormData();
+            formDataImg.append('image', file);
+            if (csrfToken) formDataImg.append('_token', csrfToken);
+
+            fetch(classifyUrl, {
+                method: 'POST',
+                body: formDataImg,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(function (r) {
+                return r.json().catch(function () { return { message: 'Erreur serveur ' + r.status }; }).then(function (data) {
+                    if (!r.ok) {
+                        showClassificationStatus(false);
+                        showDetectionAlert(false, (data && data.message) ? data.message : ('Erreur serveur ' + r.status));
+                        return;
+                    }
+                    showClassificationStatus(false);
+                    if (data.success && data.wasteType) {
+                        showDetectionAlert(true, 'Type détecté : ' + (data.label || data.wasteType));
+                        if (wasteTypeSelect) {
+                            var opt = Array.prototype.find.call(wasteTypeSelect.options, function (o) { return o.value === data.wasteType; });
+                            if (opt) {
+                                wasteTypeSelect.value = data.wasteType;
+                                loadRecyclingAdvice(data.wasteType);
+                            }
+                        }
+                    } else {
+                        showDetectionAlert(false, (data && data.message) ? data.message : 'Impossible de classifier l\'image.');
+                    }
+                });
+            })
+            .catch(function (err) {
+                showClassificationStatus(false);
+                var msg = 'Erreur lors de l\'analyse. ';
+                if (err && err.message) msg += err.message;
+                showDetectionAlert(false, msg);
+            });
+        });
+    }
+});
 </script>
 {% endblock %}
