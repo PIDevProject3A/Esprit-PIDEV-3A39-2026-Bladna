@@ -7,6 +7,8 @@ use App\Form\EventType;
 use App\Repository\EventRepository;
 use App\Repository\RegistrationRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -98,6 +100,43 @@ class EventController extends AbstractController
             'event' => $event,
             'form' => $form,
         ]);
+    }
+
+    #[Route('/{id}/export-pdf', name: 'app_event_export_pdf', methods: ['GET'])]
+    public function exportPdf(Event $event): Response
+    {
+        // Configure Dompdf options
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+
+        // Render the PDF template
+        $html = $this->renderView('event/pdf/event_details.html.twig', [
+            'event' => $event,
+        ]);
+
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        // Generate filename
+        $filename = sprintf('event_%s_%s.pdf', 
+            $event->getId(), 
+            (new \DateTime())->format('Y-m-d')
+        );
+
+        // Return PDF as download response
+        return new Response(
+            $dompdf->output(),
+            Response::HTTP_OK,
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => sprintf('attachment; filename="%s"', $filename),
+            ]
+        );
     }
 
     #[Route('/{id}', name: 'app_event_delete', methods: ['POST'])]

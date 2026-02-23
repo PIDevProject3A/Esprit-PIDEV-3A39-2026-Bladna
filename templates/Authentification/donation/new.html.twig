@@ -28,7 +28,7 @@
                         </div>
                     </div>
 
-                    {{ form_start(form, {'attr': {'class': 'donation-form', 'id': 'donationForm'}}) }}
+                    {{ form_start(form, {'attr': {'class': 'donation-form', 'id': 'donationForm', 'novalidate': 'novalidate'}}) }}
 
                     <!-- Donation Type Selection -->
                     <div class="mb-5">
@@ -92,7 +92,7 @@
                                     <span class="input-group-text bg-success text-white">
                                         <i class="bi bi-currency-dollar"></i>
                                     </span>
-                                    {{ form_widget(form.amount, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '0.00', 'required': 'required', 'min': '0.01', 'step': '0.01'}}) }}
+                                    {{ form_widget(form.amount, {'attr': {'class': 'form-control form-control-lg', 'placeholder': '0.00', 'step': '0.01'}}) }}
                                 </div>
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.amount) }}
@@ -127,7 +127,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-tag"></i> Type of Goods <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.goodsType, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'minlength': '3', 'maxlength': '255'}}) }}
+                                {{ form_widget(form.goodsType, {'attr': {'class': 'form-control form-control-lg'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.goodsType) }}
                                 </div>
@@ -137,7 +137,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-123"></i> Quantity <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.goodsQuantity, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'min': '1', 'type': 'number'}}) }}
+                                {{ form_widget(form.goodsQuantity, {'attr': {'class': 'form-control form-control-lg', 'type': 'number'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.goodsQuantity) }}
                                 </div>
@@ -147,7 +147,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-star"></i> Condition <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.goodsCondition, {'attr': {'class': 'form-select form-select-lg', 'required': 'required'}}) }}
+                                {{ form_widget(form.goodsCondition, {'attr': {'class': 'form-select form-select-lg'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.goodsCondition) }}
                                 </div>
@@ -157,7 +157,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-text-paragraph"></i> Description <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.goodsDescription, {'attr': {'class': 'form-control', 'rows': 4, 'required': 'required', 'minlength': '10', 'maxlength': '1000'}}) }}
+                                {{ form_widget(form.goodsDescription, {'attr': {'class': 'form-control', 'rows': 4}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.goodsDescription) }}
                                 </div>
@@ -197,7 +197,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-briefcase"></i> Type of Service <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.serviceType, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'minlength': '3', 'maxlength': '255'}}) }}
+                                {{ form_widget(form.serviceType, {'attr': {'class': 'form-control form-control-lg'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.serviceType) }}
                                 </div>
@@ -207,7 +207,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-clock"></i> Estimated Hours <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.estimatedHours, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'min': '1', 'max': '1000', 'type': 'number'}}) }}
+                                {{ form_widget(form.estimatedHours, {'attr': {'class': 'form-control form-control-lg', 'type': 'number'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.estimatedHours) }}
                                 </div>
@@ -217,7 +217,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-calendar-check"></i> Available From <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.availabilityDate, {'attr': {'class': 'form-control form-control-lg', 'required': 'required'}}) }}
+                                {{ form_widget(form.availabilityDate, {'attr': {'class': 'form-control form-control-lg'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.availabilityDate) }}
                                 </div>
@@ -227,7 +227,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-award"></i> Skills / Expertise <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.skills, {'attr': {'class': 'form-control form-control-lg', 'required': 'required', 'minlength': '3', 'maxlength': '255'}}) }}
+                                {{ form_widget(form.skills, {'attr': {'class': 'form-control form-control-lg'}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.skills) }}
                                 </div>
@@ -240,7 +240,7 @@
                                 <label class="form-label fw-bold">
                                     <i class="bi bi-text-paragraph"></i> Service Description <span class="text-danger">*</span>
                                 </label>
-                                {{ form_widget(form.serviceDescription, {'attr': {'class': 'form-control', 'rows': 4, 'required': 'required', 'minlength': '10', 'maxlength': '1000'}}) }}
+                                {{ form_widget(form.serviceDescription, {'attr': {'class': 'form-control', 'rows': 4}}) }}
                                 <div class="invalid-feedback d-block">
                                     {{ form_errors(form.serviceDescription) }}
                                 </div>
@@ -356,6 +356,33 @@
         animation: fadeIn 0.3s ease-in;
     }
 
+    /* Form error styling */
+    .invalid-feedback {
+        color: #dc3545;
+        font-size: 0.875em;
+        margin-top: 0.25rem;
+    }
+    
+    .invalid-feedback ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .invalid-feedback li {
+        padding: 0.25rem 0;
+    }
+    
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        border-color: #dc3545;
+    }
+    
+    .has-error .form-control,
+    .has-error .form-select {
+        border-color: #dc3545;
+    }
+
     @keyframes fadeIn {
         from { opacity: 0; transform: translateY(10px); }
         to { opacity: 1; transform: translateY(0); }
@@ -416,46 +443,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const submitBtnText = document.getElementById('submitBtnText');
     const form = document.getElementById('donationForm');
 
-    // Get all fields for each section
-    const moneyFields = moneySection.querySelectorAll('input, select, textarea');
-    const goodsFields = goodsSection.querySelectorAll('input, select, textarea');
-    const servicesFields = servicesSection.querySelectorAll('input, select, textarea');
-
     function updateFormSections() {
-        const selectedType = document.querySelector('input[name$="[donationType]"]:checked').value;
+        const selectedRadio = document.querySelector('input[name$="[donationType]"]:checked');
+        const selectedType = selectedRadio ? selectedRadio.value : 'Money';
         
         // Hide all sections first
         moneySection.style.display = 'none';
         goodsSection.style.display = 'none';
         servicesSection.style.display = 'none';
 
-        // Disable all fields
-        moneyFields.forEach(field => field.removeAttribute('required'));
-        goodsFields.forEach(field => field.removeAttribute('required'));
-        servicesFields.forEach(field => field.removeAttribute('required'));
-
-        // Show the selected section and enable its required fields
+        // Show the selected section
         switch(selectedType) {
             case 'Money':
                 moneySection.style.display = 'block';
                 submitBtnText.textContent = 'Donate Now';
-                moneySection.querySelectorAll('[data-required]').forEach(field => {
-                    field.setAttribute('required', 'required');
-                });
                 break;
             case 'Goods':
                 goodsSection.style.display = 'block';
                 submitBtnText.textContent = 'Submit Goods Donation';
-                goodsSection.querySelectorAll('[data-required]').forEach(field => {
-                    field.setAttribute('required', 'required');
-                });
                 break;
             case 'Services':
                 servicesSection.style.display = 'block';
                 submitBtnText.textContent = 'Offer Services';
-                servicesSection.querySelectorAll('[data-required]').forEach(field => {
-                    field.setAttribute('required', 'required');
-                });
                 break;
         }
     }
@@ -480,62 +489,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 amountInput.value = this.dataset.amount;
             }
         });
-    });
-
-    // Form validation on submit
-    form.addEventListener('submit', function(e) {
-        const selectedType = document.querySelector('input[name$="[donationType]"]:checked').value;
-        let isValid = true;
-        let errorMessages = [];
-
-        // Validate based on donation type
-        if (selectedType === 'Money') {
-            const amount = form.querySelector('input[name$="[amount]"]').value;
-            if (!amount || parseFloat(amount) <= 0) {
-                isValid = false;
-                errorMessages.push('Please enter a valid donation amount greater than $0');
-            }
-        } else if (selectedType === 'Goods') {
-            const goodsType = form.querySelector('input[name$="[goodsType]"]').value;
-            const quantity = form.querySelector('input[name$="[goodsQuantity]"]').value;
-            const description = form.querySelector('textarea[name$="[goodsDescription]"]').value;
-            
-            if (!goodsType || goodsType.trim().length < 3) {
-                isValid = false;
-                errorMessages.push('Please enter a valid type of goods (minimum 3 characters)');
-            }
-            if (!quantity || parseInt(quantity) < 1) {
-                isValid = false;
-                errorMessages.push('Please enter a valid quantity (minimum 1)');
-            }
-            if (!description || description.trim().length < 10) {
-                isValid = false;
-                errorMessages.push('Please provide a description (minimum 10 characters)');
-            }
-        } else if (selectedType === 'Services') {
-            const serviceType = form.querySelector('input[name$="[serviceType]"]').value;
-            const hours = form.querySelector('input[name$="[estimatedHours]"]').value;
-            const description = form.querySelector('textarea[name$="[serviceDescription]"]').value;
-            
-            if (!serviceType || serviceType.trim().length < 3) {
-                isValid = false;
-                errorMessages.push('Please enter a valid type of service (minimum 3 characters)');
-            }
-            if (!hours || parseInt(hours) < 1) {
-                isValid = false;
-                errorMessages.push('Please enter valid estimated hours (minimum 1)');
-            }
-            if (!description || description.trim().length < 10) {
-                isValid = false;
-                errorMessages.push('Please provide a service description (minimum 10 characters)');
-            }
-        }
-
-        if (!isValid) {
-            e.preventDefault();
-            alert('Please fix the following errors:\n\n' + errorMessages.join('\n'));
-            return false;
-        }
     });
 
     // Initialize form sections

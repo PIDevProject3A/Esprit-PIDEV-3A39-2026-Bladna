@@ -2,6 +2,18 @@
 
 {% block title %}GPS Location Details - Bladna{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<!-- Azure Maps CSS -->
+<link rel="stylesheet" href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" type="text/css">
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="container py-4">
     <div class="row justify-content-center">
@@ -30,7 +42,7 @@
                     <h5 class="mb-0"><i class="bi bi-map"></i> Location on Map</h5>
                 </div>
                 <div class="card-body p-0">
-                    <div id="map" style="height: 400px; width: 100%;"></div>
+                    <div id="map"></div>
                 </div>
             </div>
 
@@ -131,73 +143,128 @@
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block body_scripts %}
+<!-- Azure Maps JavaScript SDK -->
+<script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
 <script>
 let map;
-let marker;
+const azureMapsKey = '{{ azure_maps_key }}';
+
+// Get GPS location from entity
+const coords = '{{ gps_map.gpsLocation }}'.split(',');
+const lat = parseFloat(coords[0].trim());
+const lng = parseFloat(coords[1].trim());
+const position = [lng, lat]; // Azure Maps uses [longitude, latitude]
 
 function initMap() {
-    const coords = '{{ gps_map.gpsLocation }}'.split(',');
-    const lat = parseFloat(coords[0].trim());
-    const lng = parseFloat(coords[1].trim());
-    const location = { lat: lat, lng: lng };
-    
-    map = new google.maps.Map(document.getElementById('map'), {
+    // Initialize Azure Map
+    map = new atlas.Map('map', {
+        center: position,
         zoom: 15,
-        center: location
-    });
-
-    marker = new google.maps.Marker({
-        position: location,
-        map: map,
-        title: '{{ gps_map.pointType.value }}',
-        icon: {
-            url: 'http://maps.google.com/mapfiles/ms/icons/{{ gps_map.pointType.value == 'Recycling Buyer' ? 'blue' : (gps_map.pointType.value == 'Event' ? 'green' : 'red') }}-dot.png'
+        language: 'en-US',
+        authOptions: {
+            authType: 'subscriptionKey',
+            subscriptionKey: azureMapsKey
         }
     });
 
-    const infoWindow = new google.maps.InfoWindow({
-        content: '<div><strong>{{ gps_map.pointType.value }}</strong><br>{{ gps_map.gpsLocation }}</div>'
-    });
-    
-    marker.addListener('click', function() {
-        infoWindow.open(map, marker);
+    // Wait for map to be ready
+    map.events.add('ready', function() {
+        // Create a data source for the marker
+        const datasource = new atlas.source.DataSource();
+        map.sources.add(datasource);
+
+        // Add the marker point
+        const point = new atlas.data.Point(position);
+        const feature = new atlas.data.Feature(point, {
+            title: '{{ gps_map.pointType.value }}',
+            description: '{{ gps_map.gpsLocation }}'
+        });
+        datasource.add(feature);
+
+        // Determine marker color based on point type
+        let markerColor = 'marker-red';
+        {% if gps_map.pointType.value == 'Recycling Buyer' %}
+        markerColor = 'marker-blue';
+        {% elseif gps_map.pointType.value == 'Event' %}
+        markerColor = 'marker-green';
+        {% endif %}
+
+        // Create a symbol layer for the marker
+        const symbolLayer = new atlas.layer.SymbolLayer(datasource, null, {
+            iconOptions: {
+                image: markerColor,
+                anchor: 'bottom',
+                allowOverlap: true
+            }
+        });
+        map.layers.add(symbolLayer);
+
+        // Create a popup
+        const popup = new atlas.Popup({
+            pixelOffset: [0, -30],
+            closeButton: true
+        });
+
+        // Show popup on marker click
+        map.events.add('click', symbolLayer, function(e) {
+            if (e.shapes && e.shapes.length > 0) {
+                const properties = e.shapes[0].getProperties();
+                popup.setOptions({
+                    content: '<div style="padding: 10px;"><strong>' + properties.title + '</strong><br>' + properties.description + '</div>',
+                    position: e.shapes[0].getCoordinates()
+                });
+                popup.open(map);
+            }
+        });
+
+        // Add zoom and compass controls
+        map.controls.add([
+            new atlas.control.ZoomControl(),
+            new atlas.control.CompassControl(),
+            new atlas.control.StyleControl({ mapStyles: ['road', 'satellite', 'satellite_road_labels'] })
+        ], {
+            position: 'top-right'
+        });
     });
 }
 
 function openInGoogleMaps() {
     const coords = '{{ gps_map.gpsLocation }}';
-    window.open(`https://www.google.com/maps/search/?api=1&query=${coords}`, '_blank');
+    window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coords), '_blank');
 }
 
 function copyCoordinates() {
     const coords = '{{ gps_map.gpsLocation }}';
-    navigator.clipboard.writeText(coords).then(() => {
+    navigator.clipboard.writeText(coords).then(function() {
         alert('Coordinates copied to clipboard!');
-    }).catch(err => {
+    }).catch(function(err) {
         console.error('Failed to copy:', err);
     });
 }
 
 function shareLocation() {
     const coords = '{{ gps_map.gpsLocation }}';
-    const url = `https://www.google.com/maps/search/?api=1&query=${coords}`;
+    const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(coords);
     
     if (navigator.share) {
         navigator.share({
             title: 'GPS Location - {{ gps_map.pointType.value }}',
-            text: `Check out this location: ${coords}`,
+            text: 'Check out this location: ' + coords,
             url: url
-        }).catch(err => console.error('Error sharing:', err));
+        }).catch(function(err) {
+            console.error('Error sharing:', err);
+        });
     } else {
         prompt('Share this URL:', url);
     }
 }
 
-window.initMap = initMap;
-</script>
-
-<script async defer 
-    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap">
+// Initialize map when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(initMap, 200);
+});
 </script>
 {% endblock %}

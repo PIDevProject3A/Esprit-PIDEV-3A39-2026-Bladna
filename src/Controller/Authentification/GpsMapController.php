@@ -32,14 +32,21 @@ class GpsMapController extends AbstractController
         $form = $this->createForm(GpsMapType::class, $gpsMap);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            $gpsMap->setUser($this->getUser());
-            $entityManager->persist($gpsMap);
-            $entityManager->flush();
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                $gpsMap->setUser($this->getUser());
+                $entityManager->persist($gpsMap);
+                $entityManager->flush();
 
-            $this->addFlash('success', 'GPS location added successfully!');
+                $this->addFlash('success', 'GPS location added successfully!');
 
-            return $this->redirectToRoute('app_gps_map_index', [], Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('app_gps_map_index', [], Response::HTTP_SEE_OTHER);
+            } else {
+                // Log form errors for debugging
+                foreach ($form->getErrors(true) as $error) {
+                    $this->addFlash('danger', $error->getMessage());
+                }
+            }
         }
 
         return $this->render('Authentification/gps_map/new.html.twig', [

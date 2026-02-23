@@ -10,6 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class GpsMapType extends AbstractType
 {
@@ -20,10 +22,19 @@ class GpsMapType extends AbstractType
                 'label' => 'GPS Location',
                 'attr' => [
                     'class' => 'form-control',
-                    'placeholder' => 'e.g., 36.7372, 3.0865 or use map below',
-                    'pattern' => '^-?\d+\.?\d*,\s*-?\d+\.?\d*$',
+                    'placeholder' => 'Search for a place or click on the map',
+                    'autocomplete' => 'off',
                 ],
-                'help' => 'Enter coordinates as: latitude, longitude (e.g., 36.7372, 3.0865)'
+                'help' => 'Search by place name (e.g., "Tunis", "Sfax, Tunisia") or click on the map to select a location',
+                'constraints' => [
+                    new NotBlank([
+                        'message' => 'Please select a location on the map or search for a place.',
+                    ]),
+                    new Regex([
+                        'pattern' => '/^-?\d+\.?\d*,\s*-?\d+\.?\d*$/',
+                        'message' => 'GPS location must be in format: latitude, longitude (e.g., 36.8065, 10.1815)',
+                    ]),
+                ],
             ])
             ->add('pointType', ChoiceType::class, [
                 'label' => 'Point Type',
@@ -35,7 +46,12 @@ class GpsMapType extends AbstractType
                 'attr' => [
                     'class' => 'form-select',
                 ],
-                'placeholder' => 'Select point type...'
+                'placeholder' => 'Select point type...',
+                'constraints' => [
+                    new NotBlank([
+                        'message' => 'Please select a point type.',
+                    ]),
+                ],
             ])
         ;
     }
