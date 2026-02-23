@@ -54,4 +54,36 @@ class WasteCollectionRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * @return WasteCollection[]
+     */
+    public function search(?string $location = null, ?string $wasteType = null, ?string $status = null, ?int $userId = null): array
+    {
+        $qb = $this->createQueryBuilder('w');
+
+        if ($userId !== null) {
+            $qb->andWhere('w.collector = :userId')
+                ->setParameter('userId', $userId);
+        }
+
+        if ($location !== null && $location !== '') {
+            $qb->andWhere('w.location LIKE :location')
+                ->setParameter('location', '%' . $location . '%');
+        }
+
+        if ($wasteType !== null && $wasteType !== '') {
+            $qb->andWhere('w.wasteType = :wasteType')
+                ->setParameter('wasteType', $wasteType);
+        }
+
+        if ($status !== null && $status !== '') {
+            $qb->andWhere('w.status = :status')
+                ->setParameter('status', $status);
+        }
+
+        return $qb->orderBy('w.collectionDate', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }
