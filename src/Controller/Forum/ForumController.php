@@ -14,6 +14,7 @@ use App\Service\Forum\ForumAssistantService;
 use App\Service\Forum\ForumSpamChecker;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -36,44 +37,19 @@ class ForumController extends AbstractController
     {
         $question = '';
         $answer = null;
-        $hasImage = false;
 
         if ($request->isMethod('POST') && $this->isCsrfTokenValid('forum_assistant', $request->request->get('_token'))) {
             $question = trim((string) $request->request->get('question', ''));
-            $file = $request->files->get('image');
-
-            if ($file !== null && $file->isValid()) {
-                $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-                $mime = $file->getMimeType();
-                $size = $file->getSize();
-                if (\in_array($mime, $allowed, true) && $size > 0 && $size <= 5 * 1024 * 1024) { // 5 MB
-                    $content = file_get_contents($file->getPathname());
-                    if ($content !== false) {
-                        $answer = $assistant->answerWithImage($question, base64_encode($content), $mime);
-                        $hasImage = true;
-                        if ($question === '') {
-                            $question = '[' . $file->getClientOriginalName() . ']';
-                        }
-                    }
-                } else {
-                    $answer = 'Please send a valid image (JPEG, PNG, GIF or WebP, max 5 MB).';
-                    $hasImage = true;
-                }
-            }
-
-            if ($answer === null && $question !== '') {
+            if ($question !== '') {
                 $answer = $assistant->answer($question);
-            }
-
-            if ($answer === null && $question === '' && ($file === null || !$file->isValid())) {
-                $answer = 'Type a question or send a photo of a place to ask (e.g. "Can I do an event here?", "How to clean this place?").';
+            } else {
+                $answer = 'Please type a question (e.g. "What events are there?", "How do I create a topic?", "Donations?", "Recycling?").';
             }
         }
 
         return $this->render('forum/assistant.html.twig', [
             'question' => $question,
             'answer' => $answer,
-            'has_image' => $hasImage ?? false,
         ]);
     }
 

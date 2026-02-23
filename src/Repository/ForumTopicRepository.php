@@ -86,6 +86,43 @@ class ForumTopicRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    /**
+     * Recherche par mots-clés dans titre ou contenu (pour l’assistant « mon idée existe déjà ? »).
+     *
+     * @return ForumTopic[]
+     */
+    public function findApprovedTopicsContaining(string $search, int $maxResults = 10): array
+    {
+        $terms = array_filter(preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY));
+        if ($terms === []) {
+            return $this->findApprovedTopics();
+        }
+
+        $qb = $this->createQueryBuilder('t')
+            ->andWhere('t.status = :status')
+            ->setParameter('status', ForumStatus::APPROVED)
+            ->orderBy('t.createdAt', 'DESC')
+            ->setMaxResults($maxResults);
+
+        $or = $qb->expr()->orX();
+        foreach (array_slice($terms, 0, 5) as $i => $term) {
+            if (mb_strlen($term) < 2) {
+                continue;
+            }
+            $param = 'term' . $i;
+            $or->add($qb->expr()->orX(
+                $qb->expr()->like('t.title', ':' . $param),
+                $qb->expr()->like('t.content', ':' . $param)
+            ));
+            $qb->setParameter($param, '%' . addcslashes($term, '%_') . '%');
+        }
+        if ($or->count() > 0) {
+            $qb->andWhere($or);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
 
 

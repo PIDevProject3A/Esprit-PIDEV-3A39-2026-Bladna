@@ -20,6 +20,7 @@ final class ForumAssistantService
         #[\SensitiveParameter] private readonly ?string $openAiApiKey = null,
         private readonly ?EventRepository $eventRepository = null,
         private readonly ?ForumTopicRepository $forumTopicRepository = null,
+        private readonly ?ForumEmbeddingService $embeddingService = null,
     ) {
         $this->predefined = [
             // Forum - list of topics (more specific, checked first in answer() via tryListTopics)
@@ -41,6 +42,7 @@ final class ForumAssistantService
             'événement' => 'Les événements sont dans la section "Events" du menu. Vous pouvez voir les prochains événements, leur date et lieu, et vous inscrire. Allez dans Events pour parcourir.',
             'events' => 'Events are in the "Events" section of the menu. You can see upcoming events, their date and location, and register. Go to Events to browse.',
             'événements' => 'Les événements sont dans la section "Events" du menu. Vous pouvez voir les prochains événements, leur date et lieu, et vous inscrire. Allez dans Events pour parcourir.',
+            'evenement' => 'Les événements sont dans la section "Events" du menu. Vous pouvez voir les prochains événements, leur date et lieu, et vous inscrire. Allez dans Events pour parcourir.',
             'where event' => 'Upcoming events are listed in the Events section (menu). Each event shows its name, date and location. You can also ask me "what events are there?" for a summary if the assistant has access to the list.',
             'où événement' => 'Les prochains événements sont listés dans la section Events (menu). Chaque événement affiche son nom, sa date et son lieu. Vous pouvez aussi demander "quels événements il y a" pour un résumé.',
             // Places / locations
@@ -77,10 +79,28 @@ final class ForumAssistantService
 
         $lower = mb_strtolower($question);
 
-        // Questions sur les nouveaux / derniers sujets → liste réelle depuis la BDD
+        // Liste réelle des derniers événements (depuis la BDD) : nom, date, lieu
+        $listEventsResponse = $this->tryListEvents($lower);
+        if ($listEventsResponse !== null) {
+            return $listEventsResponse;
+        }
+
+        // Liste réelle des sujets du forum (depuis la BDD)
         $listTopicsResponse = $this->tryListRecentTopics($lower);
         if ($listTopicsResponse !== null) {
             return $listTopicsResponse;
+        }
+
+        // « Mon idée / ce sujet existe déjà ? » → sujets similaires (embeddings ou recherche par mots-clés)
+        $similarTopicsResponse = $this->trySuggestSimilarTopics($lower, $question);
+        if ($similarTopicsResponse !== null) {
+            return $similarTopicsResponse;
+        }
+
+        // Si la question parle d’événements mais pas de liste → message générique
+        if (str_contains($lower, 'evenement') || str_contains($lower, 'événement') || str_contains($lower, 'events') || str_contains($lower, 'événements')
+            || (str_contains($lower, 'event') && !str_contains($lower, 'donation'))) {
+            return 'Les événements sont dans la section "Events" du menu. Vous pouvez voir les prochains événements, leur date et lieu, et vous inscrire. Allez dans Events pour parcourir.';
         }
 
         foreach ($this->predefined as $keyword => $answer) {
@@ -90,65 +110,70 @@ final class ForumAssistantService
         }
 
         if ($this->openAiApiKey !== null && $this->openAiApiKey !== '' && $this->httpClient !== null) {
-            return $this->askOpenAi($question);
+            $result = $this->askOpenAi($question);
+            // Si OpenAI a renvoyé "temporarily unavailable", proposer quand même une réponse selon les mots de la question
+            if (str_contains($result, 'temporarily unavailable')) {
+                if (str_contains($lower, 'evenement') || str_contains($lower, 'événement') || str_contains($lower, 'event') || str_contains($lower, 'events')) {
+                    return 'Les événements sont dans la section "Events" du menu. Vous pouvez voir les prochains événements, leur date et lieu. Allez dans Events pour parcourir.';
+                }
+                if (str_contains($lower, 'don') || str_contains($lower, 'donation') || str_contains($lower, 'dons')) {
+                    return 'Les dons sont dans la section "Donations" du menu. Vous pouvez voir comment donner et participer aux actions de don.';
+                }
+                if (str_contains($lower, 'recyclage') || str_contains($lower, 'recycling')) {
+                    return 'Le recyclage : consultez "Recycling Buyers" et "Waste Collection" dans le menu.';
+                }
+            }
+            return $result;
         }
 
         return 'I understood your question. You can ask about: the forum (rules, create topic, reply), events (where, when), places/locations, donations, recycling, and waste collection. For detailed answers on events and places, configure OPENAI_API_KEY in .env so the assistant can use real data.';
     }
 
-    /**
-     * Answer a question about a place from an uploaded image (e.g. "Can I do an event here?", "How to clean this place?").
-     * Requires OPENAI_API_KEY and uses Vision API (gpt-4o-mini).
-     */
-    public function answerWithImage(string $question, string $imageBase64, string $mimeType = 'image/jpeg'): string
+    /** If the user is asking for events list, return formatted list from DB or null. */
+    private function tryListEvents(string $lower): ?string
     {
-        if ($this->openAiApiKey === null || $this->openAiApiKey === '' || $this->httpClient === null) {
-            return 'Image analysis is not available (OpenAI API key not configured). You can still ask text questions about the forum, events, or places.';
+        if ($this->eventRepository === null) {
+            return null;
         }
 
-        $text = trim($question) !== ''
-            ? $question
-            : 'Look at this place. Can we organize an event here? How could we clean or improve this place? Answer in a short, practical way. / Regarde ce lieu. Peut-on y organiser un événement ? Comment nettoyer ou améliorer cet endroit ? Réponds de façon courte et pratique.';
+        $aboutEvents = str_contains($lower, 'evenement') || str_contains($lower, 'événement')
+            || str_contains($lower, 'event') || str_contains($lower, 'events') || str_contains($lower, 'événements');
+        $wantsList = str_contains($lower, 'liste') || str_contains($lower, 'dernier') || str_contains($lower, 'quels')
+            || str_contains($lower, 'donne') || str_contains($lower, 'donn') || str_contains($lower, 'kistaer')
+            || str_contains($lower, 'what') || str_contains($lower, 'which') || str_contains($lower, 'ici');
 
-        $content = [
-            ['type' => 'text', 'text' => mb_substr($text, 0, 500)],
-            ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $mimeType . ';base64,' . $imageBase64]],
-        ];
-
-        $systemPrompt = <<<PROMPT
-You are the Bladna platform assistant. The user is sending you a photo of a place (park, street, square, etc.).
-Answer their question about:
-- Whether they can organize an event there (practical advice: space, safety, access).
-- How to clean or improve the place (eco-friendly tips: waste, recycling, green actions).
-Be brief (2-5 sentences), practical and friendly. Use the same language as the user (French or English).
-PROMPT;
-
-        try {
-            $response = $this->httpClient->request('POST', 'https://api.openai.com/v1/chat/completions', [
-                'headers' => [
-                    'Authorization' => 'Bearer ' . $this->openAiApiKey,
-                    'Content-Type' => 'application/json',
-                ],
-                'json' => [
-                    'model' => 'gpt-4o-mini',
-                    'messages' => [
-                        ['role' => 'system', 'content' => $systemPrompt],
-                        ['role' => 'user', 'content' => $content],
-                    ],
-                    'max_tokens' => 300,
-                    'temperature' => 0.6,
-                ],
-                'timeout' => 15,
-            ]);
-            $data = $response->toArray();
-            $messageContent = $data['choices'][0]['message']['content'] ?? '';
-            return trim($messageContent) !== '' ? trim($messageContent) : 'I couldn\'t analyze the image. Please try again with another photo or rephrase your question.';
-        } catch (\Throwable $e) {
-            return 'Image analysis is temporarily unavailable. Try again later or ask your question in text only.';
+        if (!$aboutEvents || !$wantsList) {
+            return null;
         }
+
+        $events = $this->eventRepository->findRecentEvents(15);
+        $isFrench = preg_match('/\b(liste|dernier|quels|donne|evenement|événement|sont|les)\b/u', $lower);
+
+        if ($events === []) {
+            return $isFrench
+                ? 'Il n\'y a pas encore d\'événements en base. Consultez la section "Events" du menu pour en créer ou voir les mises à jour.'
+                : 'There are no events in the database yet. Check the "Events" section in the menu for updates.';
+        }
+
+        $lines = [];
+        foreach ($events as $i => $event) {
+            $name = $event->getName() ?? 'Event';
+            $date = $event->getEventDate() ? $event->getEventDate()->format('d/m/Y H:i') : '';
+            $location = $event->getLocation() ?? '';
+            $lines[] = ($i + 1) . '. ' . $name . ($date ? ' — ' . $date : '') . ($location ? ' — Lieu : ' . $location : '');
+        }
+
+        $intro = $isFrench
+            ? 'Voici les derniers événements (données réelles) :'
+            : 'Here are the latest events (real data):';
+        $outro = $isFrench
+            ? 'Allez dans la section "Events" du menu pour voir les détails et vous inscrire.'
+            : 'Go to the "Events" section in the menu to see details and register.';
+
+        return $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $outro;
     }
 
-    /** If the user is asking for new/recent topics list, return formatted response or null. */
+    /** If the user is asking for forum topics list, return formatted list from DB or null. */
     private function tryListRecentTopics(string $lower): ?string
     {
         if ($this->forumTopicRepository === null) {
@@ -160,11 +185,13 @@ PROMPT;
             || str_contains($lower, 'liste') || str_contains($lower, 'quels')
             || str_contains($lower, 'quel ') || str_contains($lower, 'what are')
             || str_contains($lower, 'which topic') || str_contains($lower, 'quelles sont')
-            || str_contains($lower, 'qu\'elles') || str_contains($lower, 'quels sont');
+            || str_contains($lower, 'qu\'elles') || str_contains($lower, 'quels sont')
+            || str_contains($lower, 'existant') || str_contains($lower, 'exist') || str_contains($lower, 'qui existent');
 
         $aboutTopics = str_contains($lower, 'topic') || str_contains($lower, 'sujet')
             || str_contains($lower, 'sujets') || str_contains($lower, 'topics')
-            || str_contains($lower, 'discussion') || str_contains($lower, 'discussions');
+            || str_contains($lower, 'discussion') || str_contains($lower, 'discussions')
+            || (str_contains($lower, 'forum') && $wantsList);
 
         if (!$wantsList || !$aboutTopics) {
             return null;
@@ -198,10 +225,79 @@ PROMPT;
         return $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $outro;
     }
 
+    /**
+     * « Mon idée / ce sujet existe déjà ? » : cherche des sujets similaires (embeddings ou mots-clés)
+     * et répond "Oui, des sujets proches : …" ou "Aucun sujet similaire, vous pouvez créer le vôtre".
+     */
+    private function trySuggestSimilarTopics(string $lower, string $question): ?string
+    {
+        if ($this->forumTopicRepository === null) {
+            return null;
+        }
+
+        $isIdeaCheck = str_contains($lower, 'idée') || str_contains($lower, 'idee')
+            || str_contains($lower, 'existe déjà') || str_contains($lower, 'existe deja')
+            || str_contains($lower, 'déjà exist') || str_contains($lower, 'deja exist')
+            || str_contains($lower, 'sujet similaire') || str_contains($lower, 'similar topic')
+            || str_contains($lower, 'déjà parlé') || str_contains($lower, 'deja parle')
+            || str_contains($lower, 'already exist') || str_contains($lower, 'any topic about')
+            || str_contains($lower, 'quelqu\'un a déjà') || str_contains($lower, 'quelquun a deja')
+            || str_contains($lower, 'sujet sur ') || str_contains($lower, 'topic about')
+            || (preg_match('/\b(avoir|créer)\s+un\s+sujet\s+sur\b/u', $lower))
+            || (preg_match('/\by a[- ]t[- ]il\s+(un\s+)?sujet\b/u', $lower));
+
+        if (!$isIdeaCheck) {
+            return null;
+        }
+
+        $topics = [];
+        $minScore = 0.35;
+
+        if ($this->embeddingService !== null && $this->embeddingService->isAvailable()) {
+            $scored = $this->embeddingService->findSimilarTopics($question, 8);
+            foreach ($scored as $item) {
+                $score = $item['score'] ?? 0;
+                if ($score >= $minScore && isset($item['topic'])) {
+                    $topics[] = $item['topic'];
+                }
+            }
+        }
+
+        if ($topics === []) {
+            $searchText = $question;
+            $topics = $this->forumTopicRepository->findApprovedTopicsContaining($searchText, 8);
+        }
+
+        $isFrench = preg_match('/\b(idée|existe|sujet|déjà|parlé|forum)\b/u', $lower);
+
+        if ($topics === []) {
+            return $isFrench
+                ? 'Aucun sujet similaire trouvé pour l\'instant. Vous pouvez créer le vôtre avec "New topic" sur la page Forum.'
+                : 'No similar topic found yet. You can create yours with "New topic" on the Forum page.';
+        }
+
+        $lines = [];
+        foreach (array_slice($topics, 0, 5) as $i => $topic) {
+            $title = $topic->getTitle() ?? 'Topic';
+            $cat = $topic->getCategory()?->getName() ?? '';
+            $lines[] = ($i + 1) . '. ' . $title . ($cat ? ' — ' . $cat : '');
+        }
+
+        $intro = $isFrench
+            ? 'Oui, des sujets proches existent déjà. Vous pouvez les consulter sur la page Forum :'
+            : 'Yes, similar topics already exist. You can view them on the Forum page:';
+        $outro = $isFrench
+            ? 'Vous pouvez participer à ces discussions ou créer un nouveau sujet avec "New topic" si le vôtre est différent.'
+            : 'You can join these discussions or create a new topic with "New topic" if yours is different.';
+
+        return $intro . "\n\n" . implode("\n", $lines) . "\n\n" . $outro;
+    }
+
     private function askOpenAi(string $question): string
     {
-        $context = $this->buildEventsContext();
-        $systemPrompt = $this->buildSystemPrompt($context);
+        $eventsContext = $this->buildEventsContext();
+        $forumContext = $this->buildForumContext($question);
+        $systemPrompt = $this->buildSystemPrompt($eventsContext, $forumContext);
 
         try {
             $response = $this->httpClient->request('POST', 'https://api.openai.com/v1/chat/completions', [
@@ -228,6 +324,50 @@ PROMPT;
         }
     }
 
+    /**
+     * RAG: build context from forum topics relevant to the question (used by answer() to replace "temporarily unavailable" when possible).
+     */
+    public static function getUnavailableFallbackMessage(): string
+    {
+        return 'L’assistant est temporairement indisponible. Vous pouvez consulter : Forum, Events (menu), Donations, Recycling Buyers, Waste Collection. Réessayez plus tard.';
+    }
+
+    /**
+     * RAG: build context from forum topics relevant to the question.
+     * Uses semantic search (embeddings) if available, else recent approved topics.
+     */
+    private function buildForumContext(string $question): string
+    {
+        if ($this->forumTopicRepository === null) {
+            return '';
+        }
+
+        $topics = [];
+        if ($this->embeddingService !== null && $this->embeddingService->isAvailable()) {
+            $scored = $this->embeddingService->findSimilarTopics($question, 10);
+            foreach ($scored as $item) {
+                $topics[] = $item['topic'];
+            }
+        }
+        if ($topics === []) {
+            $all = $this->forumTopicRepository->findApprovedTopics();
+            $topics = array_slice($all, 0, 10);
+        }
+
+        if ($topics === []) {
+            return '';
+        }
+
+        $lines = [];
+        foreach ($topics as $i => $topic) {
+            $title = $topic->getTitle() ?? 'Topic';
+            $content = $topic->getContent() ? mb_substr($topic->getContent(), 0, 200) . (mb_strlen($topic->getContent()) > 200 ? '...' : '') : '';
+            $cat = $topic->getCategory()?->getName() ?? '';
+            $lines[] = ($i + 1) . ". [{$title}] ({$cat})\n   " . str_replace("\n", ' ', $content);
+        }
+        return "Relevant forum topics (use these to answer; cite topic titles when useful):\n\n" . implode("\n\n", $lines);
+    }
+
     private function buildEventsContext(): string
     {
         if ($this->eventRepository === null) {
@@ -247,20 +387,22 @@ PROMPT;
         return "Upcoming events (name | date | location):\n" . implode("\n", $lines) . "\n\nTell the user they can see and register for these in the Events section of the menu.";
     }
 
-    private function buildSystemPrompt(string $eventsContext): string
+    private function buildSystemPrompt(string $eventsContext, string $forumContext = ''): string
     {
+        $forumBlock = $forumContext !== '' ? "\n\n{$forumContext}" : '';
+
         return <<<PROMPT
 You are the Bladna platform assistant. Bladna is an eco/recycling platform with: Forum (discussions), Events (with date and location), Donations, Recycling Buyers, Waste Collection.
 
 You can answer questions about:
-- Forum: rules, how to create a topic, how to reply, categories.
+- Forum: rules, how to create a topic, how to reply, categories. When the user asks about existing discussions or what people said, use the forum topics listed below and cite them by title when relevant (e.g. "In the topic '...' we discuss...").
 - Events: what events exist, where they are, when they are. Use the list below for real data.
 - Places / locations: event locations are in the events list; for recycling/donation places, direct users to the menu sections.
 - Donations, recycling, waste collection: direct users to the relevant menu sections (Donations, Recycling Buyers, Waste Collection).
 
-Answer briefly (1-4 sentences). Be helpful and friendly. Use the same language as the user (French or English). If you don't know, say so and suggest where to look on the site.
+Answer briefly (1-4 sentences). Be helpful and friendly. Use the same language as the user (French or English). When your answer is based on forum topics, mention them by title so the user can find them on the Forum page.
 
-Current data - {$eventsContext}
+Current data - {$eventsContext}{$forumBlock}
 PROMPT;
     }
 }

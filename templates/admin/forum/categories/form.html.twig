@@ -10,28 +10,65 @@
         </a>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <h4 class="mb-0">
-                <i class="bi bi-{{ is_edit ? 'pencil' : 'plus-circle' }}"></i> 
-                {{ is_edit ? 'Edit category' : 'New category' }}
-            </h4>
-        </div>
-        <div class="card-body">
-            {# Désactiver la validation HTML5 pour afficher les messages d'erreur côté serveur (contrôle de saisie) #}
-            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
-                {{ form_row(form.name) }}
-                {{ form_row(form.slug) }}
-                {{ form_row(form.description) }}
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-eco">
-                        <i class="bi bi-check-circle"></i> {{ is_edit ? 'Update' : 'Create' }}
-                    </button>
-                    <a href="{{ path('app_admin_forum_categories') }}" class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-eco-soft d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 text-eco">
+                            <i class="bi bi-{{ is_edit ? 'pencil-square' : 'plus-circle' }}"></i>
+                            {{ is_edit ? 'Edit category' : 'New category' }}
+                        </h4>
+                        <p class="mb-0 text-muted small">
+                            Define clear categories so users can easily find the right place for their topics.
+                        </p>
+                    </div>
+                    <span class="badge bg-light text-eco text-uppercase small">
+                        Forum structure
+                    </span>
                 </div>
-            {{ form_end(form) }}
+
+                <div class="card-body">
+                    {# Désactiver la validation HTML5 pour afficher les messages d'erreur côté serveur (contrôle de saisie) #}
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        <div class="mb-3">
+                            {{ form_label(form.name, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                            {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'e.g. General questions'}}) }}
+                            {{ form_errors(form.name) }}
+                            <div class="form-text">
+                                Visible label for users in the forum (keep it short and meaningful).
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.slug, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                            {{ form_widget(form.slug, {'attr': {'class': 'form-control', 'placeholder': 'e.g. general-questions'}}) }}
+                            {{ form_errors(form.slug) }}
+                            <div class="form-text">
+                                URL-friendly identifier. Leave empty to auto-generate it from the name.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form_label(form.description, null, {'label_attr': {'class': 'form-label fw-semibold'}}) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Short description of what should be posted in this category...'}}) }}
+                            {{ form_errors(form.description) }}
+                            <div class="form-text">
+                                Help moderators and users understand what belongs in this category.
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-eco">
+                                <i class="bi bi-check-circle"></i> {{ is_edit ? 'Update' : 'Create' }}
+                            </button>
+                            <a href="{{ path('app_admin_forum_categories') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
         </div>
     </div>
 </div>

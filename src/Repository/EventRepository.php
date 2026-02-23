@@ -81,4 +81,18 @@ class EventRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Derniers événements (par date, les plus récents en premier), pour l’assistant forum.
+     *
+     * @return Event[]
+     */
+    public function findRecentEvents(int $maxResults = 15): array
+    {
+        return $this->createQueryBuilder('e')
+            ->orderBy('e.eventDate', 'DESC')
+            ->setMaxResults($maxResults)
+            ->getQuery()
+            ->getResult();
+    }
 }
