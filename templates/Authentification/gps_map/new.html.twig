@@ -2,6 +2,21 @@
 
 {% block title %}Add GPS Location - Bladna{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<!-- Azure Maps CSS -->
+<link rel="stylesheet" href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css" type="text/css">
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+    }
+    .azure-maps-control-button {
+        margin: 10px;
+    }
+</style>
+{% endblock %}
+
 {% block body %}
 <div class="container py-4">
     <div class="row justify-content-center">
@@ -25,7 +40,7 @@
                     <h5 class="mb-0"><i class="bi bi-map"></i> Select Location on Map</h5>
                 </div>
                 <div class="card-body p-0">
-                    <div id="map" style="height: 400px; width: 100%;"></div>
+                    <div id="map"></div>
                 </div>
                 <div class="card-footer bg-light">
                     <div class="d-flex align-items-center">
@@ -44,6 +59,10 @@
                 </div>
                 <div class="card-body">
                     {{ form_start(form, {'attr': {'id': 'gpsForm', 'novalidate': 'novalidate'}}) }}
+                    
+                    <!-- Hidden latitude and longitude inputs -->
+                    <input type="hidden" id="latitude" name="latitude" value="">
+                    <input type="hidden" id="longitude" name="longitude" value="">
                     
                     <div class="mb-4">
                         {{ form_label(form.gpsLocation) }}
@@ -86,120 +105,207 @@
         </div>
     </div>
 </div>
+{% endblock %}
 
+{% block body_scripts %}
+<!-- Azure Maps JavaScript SDK -->
+<script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
 <script>
-let map;
-let marker;
-let userLocation = null;
-
-function initMap() {
-    // Default center (Algiers, Algeria)
-    const defaultCenter = { lat: 36.7372, lng: 3.0865 };
+(function() {
+    'use strict';
     
-    map = new google.maps.Map(document.getElementById('map'), {
-        zoom: 12,
-        center: defaultCenter
-    });
+    var map = null;
+    var datasource = null;
+    var azureMapsKey = '{{ azure_maps_key }}';
+    var tunisiaCenter = [9.5375, 33.8869];
+    var mapContainer = document.getElementById('map');
 
-    // Try to get user's current location
-    if (navigator.geolocation) {
+    function showError(message, type) {
+        type = type || 'danger';
+        if (mapContainer) {
+            mapContainer.innerHTML = '<div class="alert alert-' + type + ' m-3">' + message + '</div>';
+        }
+        console.error(message);
+    }
+
+    function initMap() {
+        console.log('Initializing Azure Maps...');
+        console.log('API Key present:', !!azureMapsKey);
+        console.log('API Key value:', azureMapsKey ? azureMapsKey.substring(0, 10) + '...' : 'none');
+        
+        if (typeof atlas === 'undefined') {
+            showError('Failed to load Azure Maps SDK. Please check your internet connection.');
+            return;
+        }
+
+        if (!azureMapsKey || azureMapsKey === 'your-azure-maps-subscription-key' || azureMapsKey === '') {
+            showError('Azure Maps API key not configured. Please set AZURE_MAPS_KEY in your .env file and run php bin/console cache:clear', 'warning');
+            return;
+        }
+
+        try {
+            map = new atlas.Map('map', {
+                center: tunisiaCenter,
+                zoom: 6,
+                language: 'en-US',
+                authOptions: {
+                    authType: 'subscriptionKey',
+                    subscriptionKey: azureMapsKey
+                }
+            });
+
+            map.events.add('error', function(e) {
+                showError('Map error: ' + (e.error ? e.error.message : 'Unknown error'));
+            });
+
+            map.events.add('ready', onMapReady);
+
+        } catch (error) {
+            showError('Error initializing map: ' + error.message);
+        }
+    }
+
+    function onMapReady() {
+        console.log('Azure Map is ready');
+        
+        datasource = new atlas.source.DataSource();
+        map.sources.add(datasource);
+
+        var symbolLayer = new atlas.layer.SymbolLayer(datasource, null, {
+            iconOptions: {
+                image: 'marker-red',
+                anchor: 'bottom',
+                allowOverlap: true
+            }
+        });
+        map.layers.add(symbolLayer);
+
+        map.controls.add([
+            new atlas.control.ZoomControl(),
+            new atlas.control.CompassControl(),
+            new atlas.control.StyleControl({ mapStyles: ['road', 'satellite', 'satellite_road_labels'] })
+        ], { position: 'top-right' });
+
+        map.events.add('click', function(e) {
+            if (e.position) {
+                placeMarker(e.position);
+            }
+        });
+
+        tryGetUserLocation();
+    }
+
+    function placeMarker(position) {
+        var longitude = position[0];
+        var latitude = position[1];
+
+        datasource.clear();
+        var point = new atlas.data.Point(position);
+        datasource.add(new atlas.data.Feature(point));
+
+        document.getElementById('latitude').value = latitude.toFixed(6);
+        document.getElementById('longitude').value = longitude.toFixed(6);
+        document.getElementById('gpsLocationInput').value = latitude.toFixed(6) + ', ' + longitude.toFixed(6);
+
+        map.setCamera({
+            center: position,
+            zoom: Math.max(map.getCamera().zoom, 12)
+        });
+    }
+    
+    // Expose placeMarker globally for manual input sync
+    window.placeMarkerOnMap = placeMarker;
+
+    function tryGetUserLocation() {
+        if (!navigator.geolocation) return;
+        
         navigator.geolocation.getCurrentPosition(
-            (position) => {
-                userLocation = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                map.setCenter(userLocation);
+            function(position) {
+                var userPos = [position.coords.longitude, position.coords.latitude];
                 
-                // Add a circle to show user's location
-                new google.maps.Circle({
+                map.setCamera({ center: userPos, zoom: 14 });
+
+                var userLocationSource = new atlas.source.DataSource();
+                map.sources.add(userLocationSource);
+                userLocationSource.add(new atlas.data.Feature(new atlas.data.Point(userPos)));
+
+                map.layers.add(new atlas.layer.BubbleLayer(userLocationSource, null, {
+                    radius: 8,
+                    color: 'rgba(40, 167, 69, 0.6)',
                     strokeColor: '#28a745',
-                    strokeOpacity: 0.8,
-                    strokeWeight: 2,
-                    fillColor: '#28a745',
-                    fillOpacity: 0.15,
-                    map: map,
-                    center: userLocation,
-                    radius: 100
-                });
+                    strokeWidth: 2
+                }));
             },
-            () => {
-                console.log('Location access denied');
-            }
+            function(error) {
+                console.log('Geolocation error:', error.message);
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
     }
 
-    // Add click listener to map
-    map.addListener('click', (event) => {
-        placeMarker(event.latLng);
-    });
-}
-
-function placeMarker(location) {
-    // Remove existing marker if any
-    if (marker) {
-        marker.setMap(null);
-    }
-
-    // Create new marker
-    marker = new google.maps.Marker({
-        position: location,
-        map: map,
-        draggable: true,
-        animation: google.maps.Animation.DROP
-    });
-
-    // Update form input
-    const lat = location.lat().toFixed(6);
-    const lng = location.lng().toFixed(6);
-    document.getElementById('gpsLocationInput').value = `${lat}, ${lng}`;
-
-    // Update on marker drag
-    marker.addListener('dragend', (event) => {
-        const newLat = event.latLng.lat().toFixed(6);
-        const newLng = event.latLng.lng().toFixed(6);
-        document.getElementById('gpsLocationInput').value = `${newLat}, ${newLng}`;
-    });
-}
-
-function getCurrentLocation() {
-    if (navigator.geolocation) {
+    window.getCurrentLocation = function() {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser.');
+            return;
+        }
+        
         navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const location = {
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                };
-                userLocation = location;
-                map.setCenter(location);
-                placeMarker(new google.maps.LatLng(location.lat, location.lng));
+            function(position) {
+                var userPos = [position.coords.longitude, position.coords.latitude];
+                placeMarker(userPos);
             },
-            () => {
-                alert('Could not get your current location. Please enable location services.');
-            }
+            function(error) {
+                alert('Could not get your current location. Error: ' + error.message);
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
-    } else {
-        alert('Geolocation is not supported by your browser.');
-    }
-}
+    };
 
-// Form validation
-document.getElementById('gpsForm').addEventListener('submit', function(e) {
-    const gpsLocation = document.getElementById('gpsLocationInput').value;
-    const pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
-    
-    if (!pattern.test(gpsLocation)) {
-        e.preventDefault();
-        alert('Please enter valid GPS coordinates (e.g., 36.7372, 3.0865) or click on the map.');
-        return false;
-    }
-});
+    // Form validation
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.getElementById('gpsForm');
+        var gpsInput = document.getElementById('gpsLocationInput');
+        
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                var gpsLocation = gpsInput.value;
+                var pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
+                
+                if (!pattern.test(gpsLocation)) {
+                    e.preventDefault();
+                    alert('Please enter valid GPS coordinates (e.g., 36.8065, 10.1815) or click on the map.');
+                    return false;
+                }
 
-// Load map on page load
-window.initMap = initMap;
-</script>
+                var parts = gpsLocation.split(',').map(function(s) { return s.trim(); });
+                document.getElementById('latitude').value = parts[0];
+                document.getElementById('longitude').value = parts[1];
+            });
+        }
 
-<script async defer 
-    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap">
+        if (gpsInput) {
+            gpsInput.addEventListener('change', function() {
+                var gpsLocation = this.value;
+                var pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
+                
+                if (pattern.test(gpsLocation)) {
+                    var parts = gpsLocation.split(',').map(function(s) { return s.trim(); });
+                    var lat = parseFloat(parts[0]);
+                    var lng = parseFloat(parts[1]);
+                    
+                    document.getElementById('latitude').value = lat;
+                    document.getElementById('longitude').value = lng;
+
+                    if (datasource && window.placeMarkerOnMap) {
+                        window.placeMarkerOnMap([lng, lat]);
+                    }
+                }
+            });
+        }
+
+        // Initialize map
+        setTimeout(initMap, 200);
+    });
+})();
 </script>
 {% endblock %}
