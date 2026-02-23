@@ -74,16 +74,6 @@
                         {{ form_errors(form.pointType) }}
                     </div>
 
-                    <div class="mb-4">
-                        {{ form_label(form.distance) }}
-                        <div class="input-group">
-                            {{ form_widget(form.distance, {'attr': {'class': 'form-control', 'id': 'distanceInput', 'readonly': 'readonly'}}) }}
-                            <span class="input-group-text">km</span>
-                        </div>
-                        {{ form_help(form.distance) }}
-                        {{ form_errors(form.distance) }}
-                    </div>
-
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-eco btn-lg">
                             <i class="bi bi-check-circle"></i> Update GPS Location
@@ -104,7 +94,9 @@
 {% block body_scripts %}
 <!-- Azure Maps JavaScript SDK -->
 <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+<script src="https://atlas.microsoft.com/sdk/javascript/service/2/atlas-service.min.js"></script>
 <script>
+console.log('Edit GPS script loaded');
 let map;
 let marker;
 let datasource;
@@ -118,16 +110,38 @@ const currentLng = parseFloat(coords[1].trim());
 const currentPosition = [currentLng, currentLat]; // Azure Maps uses [lng, lat]
 
 function initMap() {
-    // Initialize Azure Map
-    map = new atlas.Map('map', {
-        center: currentPosition,
-        zoom: 15,
-        language: 'en-US',
-        authOptions: {
-            authType: 'subscriptionKey',
-            subscriptionKey: azureMapsKey
-        }
-    });
+    console.log('initMap called');
+    // Check if atlas is loaded
+    if (typeof atlas === 'undefined') {
+        console.error('Azure Maps SDK not loaded');
+        document.getElementById('map').innerHTML = '<div class="alert alert-danger m-3">Failed to load Azure Maps SDK</div>';
+        return;
+    }
+
+    // Check API key
+    if (!azureMapsKey || azureMapsKey === '') {
+        console.error('Azure Maps API key not configured');
+        document.getElementById('map').innerHTML = '<div class="alert alert-warning m-3">Azure Maps API key not configured</div>';
+        return;
+    }
+
+    try {
+        // Initialize Azure Map
+        map = new atlas.Map('map', {
+            center: currentPosition,
+            zoom: 15,
+            language: 'en-US',
+            authOptions: {
+                authType: 'subscriptionKey',
+                subscriptionKey: azureMapsKey
+            }
+        });
+
+        // Add error event listener
+        map.events.add('error', function(e) {
+            console.error('Map error:', e);
+            document.getElementById('map').innerHTML = '<div class="alert alert-danger m-3">Map error: ' + (e.error ? e.error.message : 'Unknown error') + '</div>';
+        });
 
     // Wait for map to be ready
     map.events.add('ready', function() {
@@ -172,6 +186,10 @@ function initMap() {
         // Try to get user's location for distance calculation
         tryGetUserLocation();
     });
+    } catch (e) {
+        console.error('Error initializing map:', e);
+        document.getElementById('map').innerHTML = '<div class="alert alert-danger m-3">Error initializing map: ' + e.message + '</div>';
+    }
 }
 
 function updateLocation(position) {
@@ -191,12 +209,8 @@ function updateLocation(position) {
     // Update form input
     document.getElementById('gpsLocationInput').value = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
 
-    // Calculate distance if user location is available
-    if (userLocation) {
-        const distance = calculateDistance(userLocation[1], userLocation[0], latitude, longitude);
-        document.getElementById('distanceInput').value = distance.toFixed(2);
-    }
 }
+
 
 function tryGetUserLocation() {
     if (navigator.geolocation) {
@@ -222,9 +236,6 @@ function tryGetUserLocation() {
                     strokeWidth: 2
                 }));
 
-                // Calculate initial distance
-                const distance = calculateDistance(userLocation[1], userLocation[0], currentLat, currentLng);
-                document.getElementById('distanceInput').value = distance.toFixed(2);
             },
             function(error) {
                 console.log('Geolocation error:', error.message);
@@ -245,49 +256,62 @@ function calculateDistance(lat1, lon1, lat2, lon2) {
     return R * c;
 }
 
-// Sync manual input to hidden fields on change
-document.getElementById('gpsLocationInput').addEventListener('change', function() {
-    const gpsLocation = this.value;
-    const pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
-    
-    if (pattern.test(gpsLocation)) {
-        const parts = gpsLocation.split(',').map(s => s.trim());
-        if (parts.length === 2) {
-            const lat = parseFloat(parts[0]);
-            const lng = parseFloat(parts[1]);
-            
-            document.getElementById('latitude').value = lat;
-            document.getElementById('longitude').value = lng;
+// Sync manual input to hidden fields on change - set up in DOMContentLoaded
 
-            // Update marker on map
-            if (datasource) {
-                updateLocation([lng, lat]);
-            }
-        }
-    }
-});
-
-// Form validation
-document.getElementById('gpsForm').addEventListener('submit', function(e) {
-    const gpsLocation = document.getElementById('gpsLocationInput').value;
-    const pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
-    
-    if (!pattern.test(gpsLocation)) {
-        e.preventDefault();
-        alert('Please enter valid GPS coordinates (e.g., 36.8065, 10.1815) or click on the map.');
-        return false;
-    }
-
-    // Parse and update hidden fields if manually entered
-    const parts = gpsLocation.split(',').map(s => s.trim());
-    if (parts.length === 2) {
-        document.getElementById('latitude').value = parts[0];
-        document.getElementById('longitude').value = parts[1];
-    }
-});
-
-// Initialize map when DOM is loaded
+// Initialize map and event listeners when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOMContentLoaded fired');
+    console.log('Azure Maps Key:', azureMapsKey ? 'Configured' : 'Missing');
+    console.log('Current position:', currentPosition);
+    console.log('Atlas loaded:', typeof atlas !== 'undefined');
+    
+    // Set up GPS location input change listener
+    var gpsInput = document.getElementById('gpsLocationInput');
+    if (gpsInput) {
+        gpsInput.addEventListener('change', function() {
+            var gpsLocation = this.value;
+            var pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
+            
+            if (pattern.test(gpsLocation)) {
+                var parts = gpsLocation.split(',').map(function(s) { return s.trim(); });
+                if (parts.length === 2) {
+                    var lat = parseFloat(parts[0]);
+                    var lng = parseFloat(parts[1]);
+                    
+                    document.getElementById('latitude').value = lat;
+                    document.getElementById('longitude').value = lng;
+
+                    // Update marker on map
+                    if (datasource) {
+                        updateLocation([lng, lat]);
+                    }
+                }
+            }
+        });
+    }
+
+    // Form validation
+    var gpsForm = document.getElementById('gpsForm');
+    if (gpsForm) {
+        gpsForm.addEventListener('submit', function(e) {
+            var gpsLocation = document.getElementById('gpsLocationInput').value;
+            var pattern = /^-?\d+\.?\d*,\s*-?\d+\.?\d*$/;
+            
+            if (!pattern.test(gpsLocation)) {
+                e.preventDefault();
+                alert('Please enter valid GPS coordinates (e.g., 36.8065, 10.1815) or click on the map.');
+                return false;
+            }
+
+            // Parse and update hidden fields if manually entered
+            var parts = gpsLocation.split(',').map(function(s) { return s.trim(); });
+            if (parts.length === 2) {
+                document.getElementById('latitude').value = parts[0];
+                document.getElementById('longitude').value = parts[1];
+            }
+        });
+    }
+
     setTimeout(initMap, 200);
 });
 </script>
