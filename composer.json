@@ -105,6 +105,7 @@
         }
     },
     "require-dev": {
+        "ahmed-bhs/doctrine-doctor": "1.0",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "phpunit/phpunit": "^11.5",
         "symfony/browser-kit": "7.4.*",
