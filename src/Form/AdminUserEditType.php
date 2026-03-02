@@ -24,20 +24,20 @@ class AdminUserEditType extends AbstractType
             ->add('firstName', TextType::class, [
                 'label' => 'First Name',
                 'constraints' => [
-                    new NotBlank(['message' => 'Please enter a first name']),
+                    new NotBlank(message: 'Please enter a first name'),
                 ],
             ])
             ->add('lastName', TextType::class, [
                 'label' => 'Last Name',
                 'constraints' => [
-                    new NotBlank(['message' => 'Please enter a last name']),
+                    new NotBlank(message: 'Please enter a last name'),
                 ],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email',
                 'constraints' => [
-                    new NotBlank(['message' => 'Please enter an email']),
-                    new Email(['message' => 'Please enter a valid email address']),
+                    new NotBlank(message: 'Please enter an email'),
+                    new Email(message: 'Please enter a valid email address'),
                 ],
             ])
             ->add('userType', ChoiceType::class, [
@@ -70,11 +70,11 @@ class AdminUserEditType extends AbstractType
                 ],
                 'invalid_message' => 'The password fields must match.',
                 'constraints' => [
-                    new Length([
-                        'min' => 6,
-                        'minMessage' => 'Your password should be at least {{ limit }} characters',
-                        'max' => 4096,
-                    ]),
+                    new Length(
+                        min: 6,
+                        minMessage: 'Your password should be at least {{ limit }} characters',
+                        max: 4096,
+                    ),
                 ],
             ])
         ;

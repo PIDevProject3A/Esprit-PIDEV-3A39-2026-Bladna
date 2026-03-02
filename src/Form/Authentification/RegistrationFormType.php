@@ -35,38 +35,30 @@ class RegistrationFormType extends AbstractType
         $builder
             ->add('firstName', TextType::class, [
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Please enter your first name',
-                    ]),
+                    new NotBlank(message: 'Please enter your first name'),
                 ],
             ])
             ->add('lastName', TextType::class, [
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Please enter your last name',
-                    ]),
+                    new NotBlank(message: 'Please enter your last name'),
                 ],
             ])
             ->add('email', EmailType::class, [
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Veuillez entrer votre email',
-                    ]),
-                    new Email([
-                        'message' => 'L\'email "{{ value }}" n\'est pas valide',
-                    ]),
-                    new Regex([
-                        'pattern' => '/^[^@]+@[^@]+\.[^@]+$/',
-                        'message' => 'L\'email doit contenir un @ et un point après le @',
-                    ]),
-                    new Callback([
-                        'callback' => function ($email, ExecutionContextInterface $context) {
+                    new NotBlank(message: 'Veuillez entrer votre email'),
+                    new Email(message: 'L\'email "{{ value }}" n\'est pas valide'),
+                    new Regex(
+                        pattern: '/^[^@]+@[^@]+\.[^@]+$/',
+                        message: 'L\'email doit contenir un @ et un point après le @',
+                    ),
+                    new Callback(
+                        callback: function ($email, ExecutionContextInterface $context) {
                             if ($email && $this->userRepository->findOneBy(['email' => $email])) {
                                 $context->buildViolation('Cet email existe déjà')
                                     ->addViolation();
                             }
                         },
-                    ]),
+                    ),
                 ],
             ])
             ->add('userType', EnumType::class, [
@@ -74,31 +66,25 @@ class RegistrationFormType extends AbstractType
                 'choice_label' => fn(UserType $type) => $type->value,
                 'placeholder' => 'Select account type',
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Please select an account type',
-                    ]),
+                    new NotBlank(message: 'Please select an account type'),
                 ],
             ])
             ->add('plainPassword', PasswordType::class, [
                 'mapped' => false,
                 'attr' => ['autocomplete' => 'new-password'],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Please enter a password',
-                    ]),
-                    new Length([
-                        'min' => 8,
-                        'minMessage' => 'Your password should be at least {{ limit }} characters',
-                        'max' => 4096,
-                    ]),
+                    new NotBlank(message: 'Please enter a password'),
+                    new Length(
+                        min: 8,
+                        minMessage: 'Your password should be at least {{ limit }} characters',
+                        max: 4096,
+                    ),
                 ],
             ])
             ->add('agreeTerms', CheckboxType::class, [
                 'mapped' => false,
                 'constraints' => [
-                    new IsTrue([
-                        'message' => 'You should agree to our terms.',
-                    ]),
+                    new IsTrue(message: 'You should agree to our terms.'),
                 ],
             ])
             ->add('recaptcha', EWZRecaptchaType::class, [

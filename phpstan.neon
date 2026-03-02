@@ -1,0 +1,57 @@
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+
+parameters:
+    level: 6
+    paths:
+        - src
+    excludePaths:
+        - src/Kernel.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+
+services:
+    # ── Règle 1 : Interdire error_log() → utiliser le Logger Symfony ──
+    -
+        class: App\PHPStan\Rules\NoErrorLogRule
+        tags:
+            - phpstan.rules.rule
+
+    # ── Règle 2 : Interdire var_dump / dump / dd dans le code source ──
+    -
+        class: App\PHPStan\Rules\NoDebugStatementsRule
+        tags:
+            - phpstan.rules.rule
+
+    # ── Règle 3 : Vérifier que les contrôleurs retournent toujours Response ──
+    -
+        class: App\PHPStan\Rules\ControllerMustReturnResponseRule
+        tags:
+            - phpstan.rules.rule
+
+    # ── Règle 4 : Interdire les requêtes SQL brutes (query(), exec()) ──
+    -
+        class: App\PHPStan\Rules\NoRawSqlQueryRule
+        tags:
+            - phpstan.rules.rule
+
+    # ── Règle 5 : Les entités doivent avoir un Repository associé ──
+    -
+        class: App\PHPStan\Rules\EntityMustHaveRepositoryRule
+        tags:
+            - phpstan.rules.rule
+
+    # ── Règle 6 : Interdire les constructeurs vides dans les services ──
+    -
+        class: App\PHPStan\Rules\NoEmptyConstructorInServiceRule
+        tags:
+            - phpstan.rules.rule
+
+    # ── Règle 7 : Les méthodes publiques des services doivent avoir un type de retour ──
+    -
+        class: App\PHPStan\Rules\ServiceMethodsMustHaveReturnTypeRule
+        tags:
+            - phpstan.rules.rule

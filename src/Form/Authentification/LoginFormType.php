@@ -25,12 +25,8 @@ class LoginFormType extends AbstractType
                     'autocomplete' => 'email',
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Please enter your email',
-                    ]),
-                    new Email([
-                        'message' => 'Please enter a valid email address',
-                    ]),
+                    new NotBlank(message: 'Please enter your email'),
+                    new Email(message: 'Please enter a valid email address'),
                 ],
             ])
             ->add('password', PasswordType::class, [
@@ -40,9 +36,7 @@ class LoginFormType extends AbstractType
                     'autocomplete' => 'current-password',
                 ],
                 'constraints' => [
-                    new NotBlank([
-                        'message' => 'Please enter your password',
-                    ]),
+                    new NotBlank(message: 'Please enter your password'),
                 ],
             ])
             ->add('rememberMe', CheckboxType::class, [

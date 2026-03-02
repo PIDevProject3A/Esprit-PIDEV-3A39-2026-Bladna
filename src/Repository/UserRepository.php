@@ -54,4 +54,23 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->getQuery()
             ->getOneOrNullResult();
     }
+
+    /**
+     * @return array<string, int>
+     */
+    public function countByUserType(): array
+    {
+        $results = $this->createQueryBuilder('u')
+            ->select('u.userType AS type, COUNT(u.id) AS cnt')
+            ->groupBy('u.userType')
+            ->getQuery()
+            ->getResult();
+
+        $counts = [];
+        foreach ($results as $row) {
+            $counts[$row['type']->value] = (int) $row['cnt'];
+        }
+
+        return $counts;
+    }
 }
