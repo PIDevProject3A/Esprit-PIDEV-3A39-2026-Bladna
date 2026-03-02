@@ -7,3 +7,18 @@ doctrine_doctor:
 
     analysis:
         exclude_third_party_entities: true
+
+    # Configure analyzers 
+    analyzers:
+        # Blameable is optional - disable if not using createdBy/updatedBy
+        blameable_trait:
+            enabled: false
+        # Embeddable suggestions are informational, not critical
+        missing_embeddable_opportunity:
+            enabled: false
+        # Naming convention is informational (table plural naming)
+        naming_convention:
+            enabled: false
+        # NOTE: 19 Type Mismatch warnings for PHP 8.1 backed enums are FALSE POSITIVES
+        # The TypeHintMismatchAnalyzer doesn't recognize enumType: parameter
+        # This analyzer cannot be disabled (not in configurable list)

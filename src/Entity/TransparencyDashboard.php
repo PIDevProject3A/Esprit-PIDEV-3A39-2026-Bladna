@@ -15,8 +15,8 @@ class TransparencyDashboard
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?float $totalWasteCollected = null;
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $totalWasteCollected = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     private ?string $totalAmountRaised = null;
@@ -38,12 +38,12 @@ class TransparencyDashboard
         return $this->id;
     }
 
-    public function getTotalWasteCollected(): ?float
+    public function getTotalWasteCollected(): ?string
     {
         return $this->totalWasteCollected;
     }
 
-    public function setTotalWasteCollected(?float $totalWasteCollected): static
+    public function setTotalWasteCollected(?string $totalWasteCollected): static
     {
         $this->totalWasteCollected = $totalWasteCollected;
         return $this;

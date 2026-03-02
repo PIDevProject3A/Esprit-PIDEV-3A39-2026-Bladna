@@ -5,6 +5,7 @@ namespace App\Controller\Authentification;
 use App\Entity\Donation;
 use App\Form\Authentification\DonationType;
 use App\Repository\DonationRepository;
+use App\Service\DonationPdfService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -87,6 +88,23 @@ class DonationController extends AbstractController
         return $this->render('Authentification/donation/edit.html.twig', [
             'donation' => $donation,
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/{id}/pdf', name: 'app_donation_pdf', methods: ['GET'])]
+    public function downloadPdf(Donation $donation, DonationPdfService $pdfService): Response
+    {
+        // Security check: ensure user owns this record
+        if ($donation->getUser() !== $this->getUser()) {
+            throw $this->createAccessDeniedException('You do not have access to this resource.');
+        }
+
+        $pdfContent = $pdfService->generatePdf($donation);
+        $filename = $pdfService->getFilename($donation);
+
+        return new Response($pdfContent, Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => sprintf('attachment; filename="%s"', $filename),
         ]);
     }
 

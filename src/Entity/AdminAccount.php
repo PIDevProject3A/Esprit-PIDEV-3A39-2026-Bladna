@@ -6,8 +6,10 @@ use App\Enum\AdminType;
 use App\Repository\AdminAccountRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SensitiveParameter;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Annotation\Ignore;
 
 #[ORM\Entity(repositoryClass: AdminAccountRepository::class)]
 #[ORM\Table(name: 'admin_accounts')]
@@ -29,6 +31,7 @@ class AdminAccount implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
+    #[Ignore]
     private ?string $password = null;
 
     #[ORM\Column(enumType: AdminType::class)]
@@ -86,7 +89,7 @@ class AdminAccount implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->password;
     }
 
-    public function setPassword(string $password): static
+    public function setPassword(#[SensitiveParameter] string $password): static
     {
         $this->password = $password;
         return $this;
@@ -108,6 +111,9 @@ class AdminAccount implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->createdAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;

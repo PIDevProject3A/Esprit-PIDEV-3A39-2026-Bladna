@@ -136,21 +136,11 @@
                                 {% endif %}
                             </div>
                         </a>
-                        <a href="{{ path('app_event_index') }}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <a href="{{ path('app_admin_events') }}" class="list-group-item list-group-item-action d-flex align-items-center">
                             <i class="bi bi-calendar-event me-3 text-success"></i>
                             <div>
                                 <strong>Events Management</strong>
                                 <br><small class="text-muted">View all events and export to PDF</small>
-                            </div>
-                        </a>
-                        <a href="{{ path('app_admin_blocked_registrations') }}" class="list-group-item list-group-item-action d-flex align-items-center">
-                            <i class="bi bi-shield-exclamation me-3 text-danger"></i>
-                            <div>
-                                <strong>Blocked Registrations</strong>
-                                <br><small class="text-muted">Users blocked for fraud (too many registrations) — Unblock here</small>
-                                {% if blockedRegistrationsCount|default(0) > 0 %}
-                                <span class="badge bg-danger ms-2">{{ blockedRegistrationsCount }} blocked</span>
-                                {% endif %}
                             </div>
                         </a>
                     </div>

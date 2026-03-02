@@ -60,6 +60,9 @@ class FraudAlert
         return $this->blockedAt;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setBlockedAt(\DateTimeInterface $blockedAt): static
     {
         $this->blockedAt = $blockedAt;
@@ -71,6 +74,9 @@ class FraudAlert
         return $this->resolvedAt;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setResolvedAt(?\DateTimeInterface $resolvedAt): static
     {
         $this->resolvedAt = $resolvedAt;

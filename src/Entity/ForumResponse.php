@@ -40,7 +40,7 @@ class ForumResponse
     private ?User $author = null;
 
     #[ORM\ManyToOne(inversedBy: 'responses')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull(message: 'Topic is required.')]
     private ?ForumTopic $topic = null;
 
@@ -103,7 +103,10 @@ class ForumResponse
         return $this->author;
     }
 
-    /** @return static */
+    /**
+     * @internal Set by the application - should not be modified externally
+     * @return static
+     */
     public function setAuthor(?User $author): static
     {
         $this->author = $author;
@@ -142,7 +145,10 @@ class ForumResponse
         return $this->createdAt;
     }
 
-    /** @return static */
+    /**
+     * @internal Managed by lifecycle callbacks
+     * @return static
+     */
     public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;
@@ -155,7 +161,10 @@ class ForumResponse
         return $this->updatedAt;
     }
 
-    /** @return static */
+    /**
+     * @internal Managed by lifecycle callbacks
+     * @return static
+     */
     public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
     {
         $this->updatedAt = $updatedAt;

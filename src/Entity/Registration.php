@@ -83,6 +83,9 @@ class Registration
         return $this->registrationDate;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setRegistrationDate(\DateTimeInterface $registrationDate): static
     {
         $this->registrationDate = $registrationDate;

@@ -62,12 +62,19 @@ class ForumTopic
     /**
      * @var Collection<int, ForumResponse>
      */
-    #[ORM\OneToMany(targetEntity: ForumResponse::class, mappedBy: 'topic', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: ForumResponse::class, mappedBy: 'topic', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $responses;
+
+    /**
+     * @var Collection<int, ForumPost>
+     */
+    #[ORM\OneToMany(targetEntity: ForumPost::class, mappedBy: 'topic', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $posts;
 
     public function __construct()
     {
         $this->responses = new ArrayCollection();
+        $this->posts = new ArrayCollection();
         $this->createdAt = new \DateTime();
     }
 
@@ -103,6 +110,9 @@ class ForumTopic
         return $this->author;
     }
 
+    /**
+     * @internal Set by the application - should not be modified externally
+     */
     public function setAuthor(?User $author): static
     {
         $this->author = $author;
@@ -147,6 +157,9 @@ class ForumTopic
         return $this->createdAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;
@@ -158,6 +171,9 @@ class ForumTopic
         return $this->updatedAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
@@ -187,6 +203,35 @@ class ForumTopic
         if ($this->responses->removeElement($response)) {
             if ($response->getTopic() === $this) {
                 $response->setTopic(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ForumPost>
+     */
+    public function getPosts(): Collection
+    {
+        return $this->posts;
+    }
+
+    public function addPost(ForumPost $post): static
+    {
+        if (!$this->posts->contains($post)) {
+            $this->posts->add($post);
+            $post->setTopic($this);
+        }
+
+        return $this;
+    }
+
+    public function removePost(ForumPost $post): static
+    {
+        if ($this->posts->removeElement($post)) {
+            if ($post->getTopic() === $this) {
+                $post->setTopic(null);
             }
         }
 

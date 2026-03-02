@@ -21,9 +21,9 @@ class RegistrationRepository extends ServiceEntityRepository
     /**
      * @return Registration[]
      */
-    public function findByUser($user, array $orderBy = ['registrationDate' => 'DESC']): array
+    public function findByUser($user, array $orderBy = ['registrationDate' => 'DESC'], int $limit = 100): array
     {
-        return $this->findBy(['user' => $user], $orderBy);
+        return $this->findBy(['user' => $user], $orderBy, $limit);
     }
 
     /**
@@ -31,13 +31,14 @@ class RegistrationRepository extends ServiceEntityRepository
      *
      * @return Registration[]
      */
-    public function findByUserWithExistingEvent($user): array
+    public function findByUserWithExistingEvent($user, int $limit = 100): array
     {
         return $this->createQueryBuilder('r')
             ->innerJoin('r.event', 'e')
             ->where('r.user = :user')
             ->setParameter('user', $user)
             ->orderBy('r.registrationDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -47,13 +48,14 @@ class RegistrationRepository extends ServiceEntityRepository
      *
      * @return Registration[]
      */
-    public function findByUserWithFilters($user, ?string $eventName = null, ?string $paymentMethod = null): array
+    public function findByUserWithFilters($user, ?string $eventName = null, ?string $paymentMethod = null, int $limit = 100): array
     {
         $qb = $this->createQueryBuilder('r')
             ->innerJoin('r.event', 'e')
             ->where('r.user = :user')
             ->setParameter('user', $user)
-            ->orderBy('r.registrationDate', 'DESC');
+            ->orderBy('r.registrationDate', 'DESC')
+            ->setMaxResults($limit);
 
         if ($eventName !== null && $eventName !== '') {
             $qb->andWhere('e.name LIKE :eventName')
@@ -119,7 +121,7 @@ class RegistrationRepository extends ServiceEntityRepository
      *
      * @return Registration[]
      */
-    public function findByEvent($event): array
+    public function findByEvent($event, int $limit = 100): array
     {
         return $this->createQueryBuilder('r')
             ->innerJoin('r.user', 'u')
@@ -127,6 +129,7 @@ class RegistrationRepository extends ServiceEntityRepository
             ->where('r.event = :event')
             ->setParameter('event', $event)
             ->orderBy('r.registrationDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }

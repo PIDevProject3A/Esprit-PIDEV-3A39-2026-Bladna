@@ -19,12 +19,13 @@ class WasteCollectionRepository extends ServiceEntityRepository
     /**
      * @return WasteCollection[] Returns an array of WasteCollection objects
      */
-    public function findByUser(int $userId): array
+    public function findByUser(int $userId, int $limit = 100): array
     {
         return $this->createQueryBuilder('w')
             ->andWhere('w.collector = :userId')
             ->setParameter('userId', $userId)
             ->orderBy('w.collectionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -32,12 +33,13 @@ class WasteCollectionRepository extends ServiceEntityRepository
     /**
      * @return WasteCollection[] Returns an array of WasteCollection objects
      */
-    public function findByWasteType(string $wasteType): array
+    public function findByWasteType(string $wasteType, int $limit = 100): array
     {
         return $this->createQueryBuilder('w')
             ->andWhere('w.wasteType = :type')
             ->setParameter('type', $wasteType)
             ->orderBy('w.collectionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -45,12 +47,13 @@ class WasteCollectionRepository extends ServiceEntityRepository
     /**
      * @return WasteCollection[] Returns an array of WasteCollection objects
      */
-    public function findByStatus(string $status): array
+    public function findByStatus(string $status, int $limit = 100): array
     {
         return $this->createQueryBuilder('w')
             ->andWhere('w.status = :status')
             ->setParameter('status', $status)
             ->orderBy('w.collectionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -58,7 +61,7 @@ class WasteCollectionRepository extends ServiceEntityRepository
     /**
      * @return WasteCollection[]
      */
-    public function search(?string $location = null, ?string $wasteType = null, ?string $status = null, ?int $userId = null): array
+    public function search(?string $location = null, ?string $wasteType = null, ?string $status = null, ?int $userId = null, int $limit = 100): array
     {
         $qb = $this->createQueryBuilder('w');
 
@@ -83,6 +86,7 @@ class WasteCollectionRepository extends ServiceEntityRepository
         }
 
         return $qb->orderBy('w.collectionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }

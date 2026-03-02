@@ -76,6 +76,9 @@ class Notification
         return $this->sentAt;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setSentAt(\DateTimeInterface $sentAt): static
     {
         $this->sentAt = $sentAt;

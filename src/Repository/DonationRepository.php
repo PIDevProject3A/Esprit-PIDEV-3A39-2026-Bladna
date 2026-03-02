@@ -19,12 +19,13 @@ class DonationRepository extends ServiceEntityRepository
     /**
      * @return Donation[] Returns an array of Donation objects
      */
-    public function findByUser(int $userId): array
+    public function findByUser(int $userId, int $limit = 100): array
     {
         return $this->createQueryBuilder('d')
             ->andWhere('d.user = :userId')
             ->setParameter('userId', $userId)
             ->orderBy('d.donationDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -32,12 +33,13 @@ class DonationRepository extends ServiceEntityRepository
     /**
      * @return Donation[] Returns an array of Donation objects
      */
-    public function findByDonationType(string $donationType): array
+    public function findByDonationType(string $donationType, int $limit = 100): array
     {
         return $this->createQueryBuilder('d')
             ->andWhere('d.donationType = :type')
             ->setParameter('type', $donationType)
             ->orderBy('d.donationDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -45,12 +47,13 @@ class DonationRepository extends ServiceEntityRepository
     /**
      * @return Donation[] Returns an array of Donation objects
      */
-    public function findByTransactionStatus(string $status): array
+    public function findByTransactionStatus(string $status, int $limit = 100): array
     {
         return $this->createQueryBuilder('d')
             ->andWhere('d.transactionStatus = :status')
             ->setParameter('status', $status)
             ->orderBy('d.donationDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }

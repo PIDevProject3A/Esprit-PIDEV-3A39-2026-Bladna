@@ -82,6 +82,9 @@ class Transaction
         return $this->transactionDate;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setTransactionDate(\DateTimeInterface $transactionDate): static
     {
         $this->transactionDate = $transactionDate;

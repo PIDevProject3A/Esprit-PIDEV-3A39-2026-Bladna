@@ -30,7 +30,7 @@ class ForumPost
     private ?User $author = null;
 
     #[ORM\ManyToOne(inversedBy: 'posts')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?ForumTopic $topic = null;
 
     #[ORM\Column(enumType: ForumStatus::class)]
@@ -69,6 +69,9 @@ class ForumPost
         return $this->author;
     }
 
+    /**
+     * @internal Set by the application - should not be modified externally
+     */
     public function setAuthor(?User $author): static
     {
         $this->author = $author;
@@ -102,6 +105,9 @@ class ForumPost
         return $this->createdAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;
@@ -113,6 +119,9 @@ class ForumPost
         return $this->updatedAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
     {
         $this->updatedAt = $updatedAt;

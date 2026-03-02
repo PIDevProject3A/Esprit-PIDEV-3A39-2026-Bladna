@@ -19,12 +19,13 @@ class TransactionRepository extends ServiceEntityRepository
     /**
      * @return Transaction[] Returns an array of Transaction objects
      */
-    public function findBySourceUser(int $userId): array
+    public function findBySourceUser(int $userId, int $limit = 100): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.sourceUser = :userId')
             ->setParameter('userId', $userId)
             ->orderBy('t.transactionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -32,12 +33,13 @@ class TransactionRepository extends ServiceEntityRepository
     /**
      * @return Transaction[] Returns an array of Transaction objects
      */
-    public function findByTargetUser(int $userId): array
+    public function findByTargetUser(int $userId, int $limit = 100): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.targetUser = :userId')
             ->setParameter('userId', $userId)
             ->orderBy('t.transactionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -45,12 +47,13 @@ class TransactionRepository extends ServiceEntityRepository
     /**
      * @return Transaction[] Returns an array of Transaction objects
      */
-    public function findByPaymentStatus(string $status): array
+    public function findByPaymentStatus(string $status, int $limit = 100): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.paymentStatus = :status')
             ->setParameter('status', $status)
             ->orderBy('t.transactionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -58,12 +61,13 @@ class TransactionRepository extends ServiceEntityRepository
     /**
      * @return Transaction[] Returns an array of Transaction objects
      */
-    public function findByTransactionType(string $type): array
+    public function findByTransactionType(string $type, int $limit = 100): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.transactionType = :type')
             ->setParameter('type', $type)
             ->orderBy('t.transactionDate', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }

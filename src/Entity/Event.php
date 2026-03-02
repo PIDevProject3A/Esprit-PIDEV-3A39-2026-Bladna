@@ -92,6 +92,9 @@ class Event
         return $this->eventDate;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setEventDate(?\DateTimeInterface $eventDate): static
     {
         $this->eventDate = $eventDate;

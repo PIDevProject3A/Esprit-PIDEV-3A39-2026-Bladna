@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Donation Receipt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #28a745;
+        }
+        
+        .header h1 {
+            color: #28a745;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .receipt-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+        }
+        
+        .receipt-info table {
+            width: 100%;
+        }
+        
+        .receipt-info td {
+            padding: 5px 0;
+        }
+        
+        .receipt-info .label {
+            color: #666;
+            width: 40%;
+        }
+        
+        .receipt-info .value {
+            font-weight: bold;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 15px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .details-table th,
+        .details-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .details-table th {
+            background-color: #f8f9fa;
+            color: #666;
+            font-weight: normal;
+            width: 40%;
+        }
+        
+        .details-table td {
+            font-weight: bold;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .amount {
+            font-size: 24px;
+            color: #28a745;
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            color: #666;
+            font-size: 10px;
+        }
+        
+        .thank-you {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 5px;
+        }
+        
+        .thank-you h2 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .type-money {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .type-goods {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .type-services {
+            background-color: #d1c4e9;
+            color: #311b92;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌿 Bladna</h1>
+        <div class="subtitle">Donation Receipt</div>
+    </div>
+    
+    <div class="receipt-info">
+        <table>
+            <tr>
+                <td class="label">Receipt Number:</td>
+                <td class="value">#DON-{{ donation.id }}</td>
+            </tr>
+            <tr>
+                <td class="label">Date:</td>
+                <td class="value">{{ donationDetails.date }}</td>
+            </tr>
+            <tr>
+                <td class="label">Donor:</td>
+                <td class="value">{{ donationDetails.donorName|default('Anonymous') }}</td>
+            </tr>
+            <tr>
+                <td class="label">Email:</td>
+                <td class="value">{{ donationDetails.donorEmail|default('—') }}</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">
+            Donation Details
+            <span class="type-badge type-{{ donationDetails.type|lower }}">
+                {{ donationDetails.type }}
+            </span>
+        </div>
+        
+        {% if donationDetails.type == 'Money' %}
+            <div class="amount">
+                {{ donationDetails.formattedAmount }}
+            </div>
+        {% endif %}
+        
+        <table class="details-table">
+            <tr>
+                <th>Donation Type</th>
+                <td>{{ donationDetails.type }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>
+                    <span class="status-badge status-{{ donationDetails.status|lower }}">
+                        {{ donationDetails.status }}
+                    </span>
+                </td>
+            </tr>
+            
+            {% if donationDetails.type == 'Money' %}
+                <tr>
+                    <th>Amount</th>
+                    <td>{{ donationDetails.formattedAmount }}</td>
+                </tr>
+            {% elseif donationDetails.type == 'Goods' %}
+                <tr>
+                    <th>Goods Type</th>
+                    <td>{{ donationDetails.goodsType|default('—') }}</td>
+                </tr>
+                <tr>
+                    <th>Description</th>
+                    <td>{{ donationDetails.goodsDescription|default('—') }}</td>
+                </tr>
+                <tr>
+                    <th>Quantity</th>
+                    <td>{{ donationDetails.goodsQuantity|default('—') }}</td>
+                </tr>
+                <tr>
+                    <th>Condition</th>
+                    <td>{{ donationDetails.goodsCondition|default('—') }}</td>
+                </tr>
+                {% if donationDetails.formattedEstimatedValue %}
+                    <tr>
+                        <th>Estimated Value</th>
+                        <td>{{ donationDetails.formattedEstimatedValue }}</td>
+                    </tr>
+                {% endif %}
+            {% elseif donationDetails.type == 'Services' %}
+                <tr>
+                    <th>Service Type</th>
+                    <td>{{ donationDetails.serviceType|default('—') }}</td>
+                </tr>
+                <tr>
+                    <th>Description</th>
+                    <td>{{ donationDetails.serviceDescription|default('—') }}</td>
+                </tr>
+                <tr>
+                    <th>Estimated Hours</th>
+                    <td>{{ donationDetails.estimatedHours|default('—') }} hours</td>
+                </tr>
+                <tr>
+                    <th>Skills</th>
+                    <td>{{ donationDetails.skills|default('—') }}</td>
+                </tr>
+                {% if donationDetails.availabilityDate %}
+                    <tr>
+                        <th>Availability Date</th>
+                        <td>{{ donationDetails.availabilityDate }}</td>
+                    </tr>
+                {% endif %}
+            {% endif %}
+        </table>
+    </div>
+    
+    <div class="thank-you">
+        <h2>Thank You!</h2>
+        <p>Your contribution helps make a difference in our community.</p>
+        <p>Together, we're building a more sustainable future.</p>
+    </div>
+    
+    <div class="footer">
+        <p>This receipt was generated automatically by Bladna.</p>
+        <p>For questions, please contact us at support@bladna.com</p>
+        <p style="margin-top: 10px">Generated on: {{ "now"|date("F j, Y \\a\\t g:i A") }}</p>
+    </div>
+</body>
+</html>

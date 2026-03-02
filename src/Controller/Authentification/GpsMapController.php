@@ -18,7 +18,8 @@ class GpsMapController extends AbstractController
     public function index(GpsMapRepository $gpsMapRepository): Response
     {
         $user = $this->getUser();
-        $gpsMaps = $gpsMapRepository->findBy(['user' => $user], ['id' => 'DESC']);
+        // Add limit to prevent performance issues with ORDER BY
+        $gpsMaps = $gpsMapRepository->findBy(['user' => $user], ['id' => 'DESC'], 100);
 
         return $this->render('Authentification/gps_map/index.html.twig', [
             'gps_maps' => $gpsMaps,

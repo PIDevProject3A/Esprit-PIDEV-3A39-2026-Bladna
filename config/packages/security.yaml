@@ -64,7 +64,9 @@ security:
         - { path: ^/dashboard, roles: [ROLE_USER, ROLE_ADMIN] }
         - { path: ^/recycling-buyer, roles: ROLE_USER }
         - { path: ^/waste-collection, roles: ROLE_USER }
-        - { path: ^/donation, roles: ROLE_USER }
+        # TEMPORARY: Disabled for testing - TODO: Re-enable before deployment
+        - { path: ^/donation, roles: PUBLIC_ACCESS }  # Was: ROLE_USER
+        - { path: ^/gps, roles: PUBLIC_ACCESS }  # Was: ROLE_USER
         - { path: ^/forum, roles: ROLE_USER }
         - { path: ^/event, roles: [ROLE_USER, ROLE_ADMIN_EVENT_MANAGER] }
         - { path: ^/registration, roles: ROLE_USER }

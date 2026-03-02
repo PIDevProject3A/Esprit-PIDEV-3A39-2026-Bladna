@@ -118,6 +118,9 @@ class WasteCollection
         return $this->collectionDate;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setCollectionDate(\DateTimeInterface $collectionDate): static
     {
         $this->collectionDate = $collectionDate;
@@ -167,6 +170,9 @@ class WasteCollection
         return $this->createdAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setCreatedAt(\DateTimeInterface $createdAt): static
     {
         $this->createdAt = $createdAt;
@@ -178,6 +184,9 @@ class WasteCollection
         return $this->updatedAt;
     }
 
+    /**
+     * @internal Managed by lifecycle callbacks
+     */
     public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
     {
         $this->updatedAt = $updatedAt;

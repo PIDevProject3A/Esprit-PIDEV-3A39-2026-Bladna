@@ -87,5 +87,10 @@ services:
             $apiKey: '%env(CLOUDINARY_API_KEY)%'
             $apiSecret: '%env(CLOUDINARY_API_SECRET)%'
 
+    # SQLite foreign key enforcement (required per connection)
+    App\EventListener\SQLiteForeignKeyListener:
+        tags:
+            - { name: doctrine.event_listener, event: postConnect }
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

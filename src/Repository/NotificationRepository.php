@@ -19,12 +19,13 @@ class NotificationRepository extends ServiceEntityRepository
     /**
      * @return Notification[] Returns an array of Notification objects
      */
-    public function findByUser(int $userId): array
+    public function findByUser(int $userId, int $limit = 100): array
     {
         return $this->createQueryBuilder('n')
             ->andWhere('n.user = :userId')
             ->setParameter('userId', $userId)
             ->orderBy('n.sentAt', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -32,7 +33,7 @@ class NotificationRepository extends ServiceEntityRepository
     /**
      * @return Notification[] Returns an array of unread Notification objects
      */
-    public function findUnreadByUser(int $userId): array
+    public function findUnreadByUser(int $userId, int $limit = 100): array
     {
         return $this->createQueryBuilder('n')
             ->andWhere('n.user = :userId')
@@ -40,6 +41,7 @@ class NotificationRepository extends ServiceEntityRepository
             ->setParameter('userId', $userId)
             ->setParameter('status', 'Unread')
             ->orderBy('n.sentAt', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
@@ -47,12 +49,13 @@ class NotificationRepository extends ServiceEntityRepository
     /**
      * @return Notification[] Returns an array of Notification objects by type
      */
-    public function findByNotificationType(string $type): array
+    public function findByNotificationType(string $type, int $limit = 100): array
     {
         return $this->createQueryBuilder('n')
             ->andWhere('n.notificationType = :type')
             ->setParameter('type', $type)
             ->orderBy('n.sentAt', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }

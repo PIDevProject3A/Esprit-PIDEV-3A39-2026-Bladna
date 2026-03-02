@@ -108,6 +108,9 @@ class Donation
         return $this->donationDate;
     }
 
+    /**
+     * @internal Set by application, not for external modification
+     */
     public function setDonationDate(\DateTimeInterface $donationDate): static
     {
         $this->donationDate = $donationDate;
