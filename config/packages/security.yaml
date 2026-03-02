@@ -48,6 +48,8 @@ security:
             lazy: true
             provider: app_chain_provider
             jwt: ~
+            custom_authenticators:
+                - App\Security\GoogleAuthenticator
 
     # Note: Only the *first* matching rule is applied
     access_control:
@@ -58,6 +60,7 @@ security:
         - { path: ^/forgot-password, roles: PUBLIC_ACCESS }
         - { path: ^/reset-password, roles: PUBLIC_ACCESS }
         - { path: ^/face/login, roles: PUBLIC_ACCESS }
+        - { path: ^/connect/google, roles: PUBLIC_ACCESS }
         - { path: ^/admin/login, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/$, roles: PUBLIC_ACCESS }
