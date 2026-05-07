@@ -48,6 +48,8 @@ class EventType extends AbstractType
                 'required' => true,
                 'choice_label' => static function (EventStatus $status): string {
                     return match ($status) {
+                        EventStatus::FREE => 'Free',
+                        EventStatus::PAID => 'Paid',
                         EventStatus::PLANNED => 'Planned',
                         EventStatus::COMPLETED => 'Completed',
                     };

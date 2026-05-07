@@ -32,8 +32,9 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public function authenticate(Request $request): Passport
     {
-        $email = $request->request->getString('email', '');
-        $password = $request->request->getString('password', '');
+        $email = $request->request->get('email', '');
+        $password = $request->request->get('password', '');
+        $csrfToken = $request->request->get('_csrf_token', '');
 
         $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
 
@@ -43,7 +44,7 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
             }),
             new PasswordCredentials($password),
             [
-                new CsrfTokenBadge('authenticate', $request->request->getString('_csrf_token', '')),
+                new CsrfTokenBadge('authenticate', $csrfToken),
                 new RememberMeBadge(),
             ]
         );

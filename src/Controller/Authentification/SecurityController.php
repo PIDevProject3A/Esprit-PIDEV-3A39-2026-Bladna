@@ -7,28 +7,19 @@ use App\Form\Authentification\LoginFormType;
 use App\Form\Authentification\RegistrationFormType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Routing\Attribute\Route;
 
 class SecurityController extends AbstractController
 {
-    public function __construct(
-        private JWTTokenManagerInterface $jwtManager,
-    ) {
-    }
-
     #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
-    public function login(
-        Request $request,
-        UserPasswordHasherInterface $passwordHasher,
-        UserRepository $userRepository,
-    ): Response {
-        // If already authenticated via JWT cookie, redirect
+    public function login(AuthenticationUtils $authenticationUtils): Response
+    {
+        // If already authenticated, redirect
         if ($this->getUser()) {
             if ($this->isGranted('ROLE_ADMIN_EVENT_MANAGER')) {
                 return $this->redirectToRoute('app_event_index');
@@ -39,47 +30,17 @@ class SecurityController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
 
-        $error = null;
-        $lastUsername = '';
+        // get the login error if there is one
+        $error = $authenticationUtils->getLastAuthenticationError();
+        // last username entered by the user
+        $lastUsername = $authenticationUtils->getLastUsername();
 
-        $form = $this->createForm(LoginFormType::class);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $email = $form->get('email')->getData();
-            $password = $form->get('password')->getData();
-            $lastUsername = $email;
-
-            try {
-                $user = $userRepository->findOneBy(['email' => $email]);
-
-                if ($user && $passwordHasher->isPasswordValid($user, $password)) {
-                    $token = $this->jwtManager->create($user);
-
-                    $response = $this->redirectToRoute('app_dashboard');
-                    $response->headers->setCookie(
-                        Cookie::create('BEARER')
-                            ->withValue($token)
-                            ->withExpires(time() + 3600)
-                            ->withPath('/')
-                            ->withHttpOnly(true)
-                            ->withSameSite('lax')
-                    );
-
-                    return $response;
-                }
-
-                $error = 'Invalid credentials.';
-            } catch (\Exception $e) {
-                $error = 'Invalid credentials.';
-            }
-        } elseif ($form->isSubmitted()) {
-            // Form has errors (including reCAPTCHA validation)
-            $lastUsername = $form->get('email')->getData() ?? '';
-        }
+        $form = $this->createForm(LoginFormType::class, [
+            'email' => $lastUsername,
+        ]);
 
         return $this->render('Authentification/security/login.html.twig', [
-            'loginForm' => $form,
+            'loginForm' => $form->createView(),
             'last_username' => $lastUsername,
             'error' => $error,
         ]);
@@ -117,21 +78,9 @@ class SecurityController extends AbstractController
             $entityManager->persist($user);
             $entityManager->flush();
 
-            // Auto-login via JWT cookie
-            $token = $this->jwtManager->create($user);
-            $response = $this->redirectToRoute('app_dashboard');
-            $response->headers->setCookie(
-                Cookie::create('BEARER')
-                    ->withValue($token)
-                    ->withExpires(time() + 3600)
-                    ->withPath('/')
-                    ->withHttpOnly(true)
-                    ->withSameSite('lax')
-            );
-
+            // Environnement sans JWT : redirection simple et message de succès
             $this->addFlash('success', 'Your account has been created! Welcome to Bladna.');
-
-            return $response;
+            return $this->redirectToRoute('app_dashboard');
         }
 
         return $this->render('Authentification/security/register.html.twig', [

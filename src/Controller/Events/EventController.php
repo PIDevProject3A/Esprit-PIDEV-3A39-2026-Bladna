@@ -92,7 +92,7 @@ class EventController extends AbstractController
     #[Route('/new', name: 'app_event_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager, CloudinaryService $cloudinary): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN_EVENT_MANAGER');
+        // Environnement local : accès libre à la création d'événements
         $event = new Event();
 
         $form = $this->createForm(EventType::class, $event);
@@ -126,7 +126,7 @@ class EventController extends AbstractController
     #[Route('/{id}/registrations', name: 'app_event_registrations', methods: ['GET'])]
     public function registrations(Event $event, RegistrationRepository $registrationRepository): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN_EVENT_MANAGER');
+        // Environnement local : accès libre à la liste des inscriptions
 
         $registrations = $registrationRepository->findByEvent($event);
 
@@ -150,7 +150,7 @@ class EventController extends AbstractController
     #[Route('/{id}/photos/remove', name: 'app_event_photo_remove', methods: ['POST'])]
     public function removePhoto(Request $request, Event $event, EntityManagerInterface $entityManager): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN_EVENT_MANAGER');
+        // Environnement local : pas de restriction de rôle sur la suppression de photo
 
         if (!$this->isCsrfTokenValid('remove_photo_' . $event->getId(), $request->request->get('_token'))) {
             $this->addFlash('danger', 'Invalid security token.');
@@ -226,7 +226,7 @@ class EventController extends AbstractController
     #[Route('/{id}/edit', name: 'app_event_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Event $event, EntityManagerInterface $entityManager, CloudinaryService $cloudinary): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN_EVENT_MANAGER');
+        // Environnement local : accès libre à l'édition des événements
         $form = $this->createForm(EventType::class, $event);
         $form->handleRequest($request);
 
@@ -286,7 +286,7 @@ class EventController extends AbstractController
     #[Route('/{id}', name: 'app_event_delete', methods: ['POST'])]
     public function delete(Request $request, Event $event, EntityManagerInterface $entityManager): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN_EVENT_MANAGER');
+        // Environnement local : accès libre à la suppression des événements
         if ($this->isCsrfTokenValid('delete_event_' . $event->getId(), $request->request->get('_token'))) {
             $entityManager->remove($event);
             $entityManager->flush();

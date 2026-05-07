@@ -184,9 +184,7 @@ class FraudDetectionService
 
         $samples = [];
         foreach ($registrations as $reg) {
-            if (!$reg instanceof Registration) {
-                continue;
-            }
+            
             $samples[] = $this->computeFeatures(
                 $reg->getUser(),
                 $reg->getEvent(),

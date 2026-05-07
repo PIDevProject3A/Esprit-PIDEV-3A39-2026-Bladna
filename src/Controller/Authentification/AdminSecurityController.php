@@ -9,7 +9,6 @@ use App\Repository\ForumTopicRepository;
 use App\Repository\ForumResponseRepository;
 use App\Repository\DonationRepository;
 use App\Repository\UserRepository;
-use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,11 +18,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class AdminSecurityController extends AbstractController
 {
-    public function __construct(
-        private JWTTokenManagerInterface $jwtManager,
-    ) {
-    }
-
     #[Route('/admin/login', name: 'app_admin_login', methods: ['GET', 'POST'])]
     public function login(
         Request $request,
@@ -49,23 +43,12 @@ class AdminSecurityController extends AbstractController
             $admin = $adminRepository->findOneBy(['email' => $username]);
 
             if ($admin && $passwordHasher->isPasswordValid($admin, $password)) {
-                $token = $this->jwtManager->create($admin);
-
                 $targetRoute = ($admin->getAdminType() === AdminType::EVENT_MANAGER)
                     ? 'app_event_index'
                     : 'app_admin_dashboard';
 
-                $response = $this->redirectToRoute($targetRoute);
-                $response->headers->setCookie(
-                    Cookie::create('BEARER')
-                        ->withValue($token)
-                        ->withExpires(time() + 3600)
-                        ->withPath('/')
-                        ->withHttpOnly(true)
-                        ->withSameSite('lax')
-                );
-
-                return $response;
+                // Pour l'instant, on redirige simplement sans JWT
+                return $this->redirectToRoute($targetRoute);
             }
 
             $error = 'Invalid credentials.';

@@ -12,11 +12,14 @@
                     <div class="row align-items-center">
                         <div class="col-md-8">
                             <h2 class="mb-1">
-                                <i class="bi bi-sun"></i> Welcome back, {{ app.user.firstName }}!
+                                <i class="bi bi-sun"></i> Welcome back, {{ app.user ? app.user.firstName : 'Guest' }}!
                             </h2>
                             <p class="mb-0 opacity-75">
-                                You are logged in as a <strong>{{ app.user.userType.value }}</strong>. 
-                                Here's your activity overview.
+                                {% if app.user and app.user.userType is defined %}
+                                    You are logged in as a <strong>{{ app.user.userType.value }}</strong>. Here's your activity overview.
+                                {% else %}
+                                    Here's your activity overview.
+                                {% endif %}
                             </p>
                         </div>
                         <div class="col-md-4 text-md-end mt-3 mt-md-0">

@@ -17,32 +17,24 @@
                     </div>
                 </div>
                 <div class="col-lg-4 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, var(--forest-green), var(--leaf-green)); border-radius: 0 16px 16px 0;">
-                    {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
-                        <a href="{{ path('app_event_new') }}" class="btn btn-light btn-lg m-3">
-                            <i class="bi bi-plus-circle me-2"></i>Create Event
-                        </a>
-                    {% else %}
-                        <div class="text-white text-center p-4">
-                            <i class="bi bi-calendar-check display-4 mb-2"></i>
-                            <div class="small opacity-75">Find your next green activity</div>
-                        </div>
-                    {% endif %}
+                    {# En local, on autorise tout le monde à créer un event pour la démo #}
+                    <a href="{{ path('app_event_new') }}" class="btn btn-light btn-lg m-3">
+                        <i class="bi bi-plus-circle me-2"></i>Create Event
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Admin Actions -->
-    {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
+    <!-- Admin Actions (affichées pour tout le monde en local) -->
         <div class="mb-3">
             <a href="{{ path('app_admin_blocked_registrations') }}" class="btn btn-outline-danger me-2">
                 <i class="bi bi-shield-exclamation"></i> Blocked Registrations
             </a>
-        </div>
-    {% endif %}
+    </div>
 
-    <!-- Dashboard (Event Managers uniquement) -->
-    {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') and selected_event is defined and selected_event is not null %}
+    <!-- Dashboard (affiché quand un event est sélectionné) -->
+    {% if selected_event is defined and selected_event is not null %}
         {% set ev = selected_event %}
         {% set count = selected_registration_count|default(0) %}
         <div class="card shadow-sm mb-4 border-start border-eco border-4">
@@ -285,28 +277,18 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm">
-                                {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
-                                    {% if event.maxPlaces is not null %}
-                                        <a href="{{ path('app_event_index', { selected: event.id, location: filter_location|default(''), status: filter_status|default('') }) }}" class="btn btn-outline-primary btn-sm" title="Dashboard">
-                                            <i class="bi bi-graph-up"></i> Dashboard
-                                        </a>
-                                    {% endif %}
-                                    <a href="{{ path('app_event_photos', {id: event.id}) }}" class="btn btn-outline-warning btn-sm" title="View photos">
-                                        <i class="bi bi-images"></i> Photos
+                                {% if event.maxPlaces is not null %}
+                                    <a href="{{ path('app_event_index', { selected: event.id, location: filter_location|default(''), status: filter_status|default('') }) }}" class="btn btn-outline-primary btn-sm" title="Dashboard">
+                                        <i class="bi bi-graph-up"></i> Dashboard
                                     </a>
                                 {% endif %}
+                                <a href="{{ path('app_event_photos', {id: event.id}) }}" class="btn btn-outline-warning btn-sm" title="View photos">
+                                    <i class="bi bi-images"></i> Photos
+                                </a>
                                 <a href="{{ path('app_event_show', {id: event.id}) }}" class="btn btn-eco-outline">
                                     <i class="bi bi-eye"></i> View
                                 </a>
-                                {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
-                                    <a href="{{ path('app_event_registrations', {id: event.id}) }}" class="btn btn-outline-info btn-sm" title="Registrations">
-                                        <i class="bi bi-people"></i>
-                                    </a>
-                                    <a href="{{ path('app_event_edit', {id: event.id}) }}" class="btn btn-outline-success btn-sm">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    {{ include('event/_delete_form.html.twig', {event: event}) }}
-                                {% elseif is_granted('ROLE_USER') and event.id not in user_registered_event_ids|default([]) %}
+                                {% if event.id not in user_registered_event_ids|default([]) %}
                                     {% set count = registration_counts[event.id]|default(0) %}
                                     {% set isFull = event.maxPlaces is not null and count >= event.maxPlaces %}
                                     {% if isFull %}
@@ -316,7 +298,7 @@
                                             <i class="bi bi-pencil-square"></i> Register
                                         </a>
                                     {% endif %}
-                                {% elseif is_granted('ROLE_USER') and event.id in user_registered_event_ids|default([]) %}
+                                {% elseif event.id in user_registered_event_ids|default([]) %}
                                     <span class="btn btn-outline-success btn-sm disabled">
                                         <i class="bi bi-check-circle-fill"></i> Registered
                                     </span>

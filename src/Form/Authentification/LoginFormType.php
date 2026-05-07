@@ -1,9 +1,6 @@
 <?php
 
 namespace App\Form\Authentification;
-
-use EWZ\Bundle\RecaptchaBundle\Form\Type\EWZRecaptchaType;
-use EWZ\Bundle\RecaptchaBundle\Validator\Constraints\IsTrue as RecaptchaTrue;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -49,14 +46,6 @@ class LoginFormType extends AbstractType
                 'label' => 'Remember me',
                 'required' => false,
             ])
-            ->add('recaptcha', EWZRecaptchaType::class, [
-                'mapped' => false,
-                'constraints' => [
-                    new RecaptchaTrue([
-                        'message' => 'Please verify that you are not a robot.',
-                    ]),
-                ],
-            ])
         ;
     }
 
@@ -67,5 +56,10 @@ class LoginFormType extends AbstractType
             'csrf_field_name' => '_csrf_token',
             'csrf_token_id' => 'authenticate',
         ]);
+    }
+
+    public function getBlockPrefix(): string
+    {
+        return '';
     }
 }

@@ -7,7 +7,7 @@ use App\Enum\PaymentMethod;
 use App\Entity\Event;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-
+use DateTime;
 /**
  * @extends ServiceEntityRepository<Registration>
  */
@@ -86,8 +86,9 @@ class RegistrationRepository extends ServiceEntityRepository
         if ($eventDate === null) {
             return false;
         }
+        $eventDate = new DateTime($eventDate->format('Y-m-d H:i:s'));
         $startOfDay = (clone $eventDate)->setTime(0, 0, 0);
-        $endOfDay = (clone $eventDate)->setTime(23, 59, 59);
+        $endOfDay   = (clone $eventDate)->setTime(23, 59, 59);
 
         $qb = $this->createQueryBuilder('r')
             ->select('1')
@@ -197,6 +198,7 @@ class RegistrationRepository extends ServiceEntityRepository
      */
     public function countUserRegistrationsInLastHour(\App\Entity\User $user, \DateTimeInterface $before): int
     {
+        $before = new DateTime($before->format('Y-m-d H:i:s'));
         $oneHourAgo = (clone $before)->modify('-1 hour');
         return (int) $this->createQueryBuilder('r')
             ->select('COUNT(r.id)')
