@@ -13,9 +13,10 @@ return [
     Symfony\Bundle\MonologBundle\MonologBundle::class => ['all' => true],
     Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true],
     Doctrine\Bundle\FixturesBundle\DoctrineFixturesBundle::class => ['dev' => true, 'test' => true],
-    // Lexik JWT bundle désactivé localement car l'extension PHP ext-sodium n'est pas disponible.
-    // Pour l'activer, installer/activer ext-sodium puis réactiver la ligne ci-dessous.
-    // Lexik\Bundle\JWTAuthenticationBundle\LexikJWTAuthenticationBundle::class => ['all' => true],
-    // EWZ\Bundle\RecaptchaBundle\EWZRecaptchaBundle::class => ['all' => true],
-    // AhmedBhs\DoctrineDoctor\DoctrineDoctorBundle::class => ['all' => true],
+    // Lexik JWT bundle est activé par le dépôt officiel. 
+    // Note: l'extension PHP ext-sodium peut être requise localement.
+    Lexik\Bundle\JWTAuthenticationBundle\LexikJWTAuthenticationBundle::class => ['all' => true],
+    EWZ\Bundle\RecaptchaBundle\EWZRecaptchaBundle::class => ['all' => true],
+    AhmedBhs\DoctrineDoctor\DoctrineDoctorBundle::class => ['all' => true],
+    KnpU\OAuth2ClientBundle\KnpUOAuth2ClientBundle::class => ['all' => true],
 ];

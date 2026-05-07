@@ -40,11 +40,12 @@ class AdminUserController extends AbstractController
 
         $users = $qb->getQuery()->getResult();
 
-        // Stats
-        $totalUsers = $userRepository->count([]);
-        $collectors = $userRepository->count(['userType' => UserType::COLLECTOR]);
-        $buyers = $userRepository->count(['userType' => UserType::BUYER]);
-        $donors = $userRepository->count(['userType' => UserType::DONOR]);
+        // Stats (single GROUP BY query instead of 4 separate COUNT queries)
+        $counts = $userRepository->countByUserType();
+        $totalUsers = array_sum($counts);
+        $collectors = $counts[UserType::COLLECTOR->value] ?? 0;
+        $buyers = $counts[UserType::BUYER->value] ?? 0;
+        $donors = $counts[UserType::DONOR->value] ?? 0;
 
         return $this->render('admin/users/index.html.twig', [
             'users' => $users,

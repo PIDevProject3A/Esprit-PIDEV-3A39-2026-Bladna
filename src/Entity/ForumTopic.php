@@ -62,7 +62,7 @@ class ForumTopic
     /**
      * @var Collection<int, ForumResponse>
      */
-    #[ORM\OneToMany(targetEntity: ForumResponse::class, mappedBy: 'topic', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: ForumResponse::class, mappedBy: 'topic', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $responses;
 
     public function __construct()

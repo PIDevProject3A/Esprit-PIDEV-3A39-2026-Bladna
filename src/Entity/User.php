@@ -30,8 +30,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, unique: true)]
     private ?string $email = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $password = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $googleId = null;
 
     #[ORM\Column(enumType: UserType::class)]
     private ?UserType $userType = null;
@@ -394,6 +397,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getPayments(): Collection
     {
         return $this->payments;
+    }
+
+    public function getGoogleId(): ?string
+    {
+        return $this->googleId;
+    }
+
+    public function setGoogleId(?string $googleId): static
+    {
+        $this->googleId = $googleId;
+        return $this;
     }
 
     // UserInterface methods

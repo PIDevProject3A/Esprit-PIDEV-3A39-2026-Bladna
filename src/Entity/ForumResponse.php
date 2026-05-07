@@ -40,7 +40,7 @@ class ForumResponse
     private ?User $author = null;
 
     #[ORM\ManyToOne(inversedBy: 'responses')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull(message: 'Topic is required.')]
     private ?ForumTopic $topic = null;
 

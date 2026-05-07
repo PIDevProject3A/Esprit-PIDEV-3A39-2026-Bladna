@@ -3,11 +3,17 @@
 /.env.local
 /.env.local.php
 /.env.*.local
+/.env.dev
+/.env.dev.local
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+
+###> sensitive env files ###
+/.env
+###< sensitive env files ###
 
 ###> phpunit/phpunit ###
 /phpunit.xml
