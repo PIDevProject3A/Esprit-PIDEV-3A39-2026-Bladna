@@ -89,20 +89,38 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4 col-lg">
             <div class="card card-eco shadow-sm h-100">
-                <div class="card-body">
+                <div class="card-body p-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="text-muted mb-1">GPS Locations</h6>
-                            <h2 class="mb-0">{{ gpsLocations|default(0) }}</h2>
+                            <h6 class="text-muted mb-1 small">GPS Map</h6>
+                            <h3 class="mb-0">{{ gpsLocations|default(0) }}</h3>
                         </div>
                         <div class="display-6 text-eco opacity-50">
                             <i class="bi bi-geo-alt"></i>
                         </div>
                     </div>
-                    <a href="{{ path('app_gps_map_index') }}" class="btn btn-sm btn-eco-outline mt-3">
-                        View All <i class="bi bi-arrow-right"></i>
+                    <a href="{{ path('app_gps_map_index') }}" class="btn btn-sm btn-eco-outline mt-2 w-100">
+                        View <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg">
+            <div class="card card-eco shadow-sm h-100">
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 small">Previews</h6>
+                            <h3 class="mb-0">{{ prevueCollectionsCount|default(0) }}</h3>
+                        </div>
+                        <div class="display-6 text-eco opacity-50">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                    </div>
+                    <a href="{{ path('app_prevue_collection_index') }}" class="btn btn-sm btn-eco-outline mt-2 w-100">
+                        View <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -158,6 +176,14 @@
                                 </div>
                             </a>
                         </div>
+                        <div class="col-md-4">
+                            <a href="{{ path('app_prevue_collection_new') }}" class="card text-decoration-none h-100 border-hover">
+                                <div class="card-body text-center p-4">
+                                    <i class="bi bi-calendar-check display-5 text-eco mb-2"></i>
+                                    <h6 class="mb-0">New Prevue Collection</h6>
+                                </div>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -178,7 +204,7 @@
                             {% for collection in recentCollections %}
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
                                     <div>
-                                        <strong>{{ collection.locationName }}</strong>
+                                        <strong>{{ collection.location }}</strong>
                                         <br><small class="text-muted">{{ collection.wasteType.value }} - {{ collection.quantity }} kg</small>
                                     </div>
                                     <span class="badge bg-{{ collection.status.value == 'Completed' ? 'success' : 'warning' }}">

@@ -10,6 +10,8 @@ use App\Repository\ForumResponseRepository;
 use App\Repository\DonationRepository;
 use App\Repository\UserRepository;
 use App\Repository\EventRepository;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,6 +22,11 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class AdminSecurityController extends AbstractController
 {
+    public function __construct(
+        private JWTTokenManagerInterface $jwtManager,
+        private LoggerInterface $logger,
+    ) {
+    }
     #[Route('/admin/login', name: 'app_admin_login', methods: ['GET', 'POST'])]
     public function login(
         Request $request,
@@ -44,17 +51,29 @@ class AdminSecurityController extends AbstractController
             $password = $request->request->get('_password', '');
             $lastUsername = $username;
 
+            $this->logger->info('Admin login attempt for username: {username}', ['username' => $username]);
             $admin = $adminRepository->findOneBy(['email' => $username]);
 
             if ($admin && $passwordHasher->isPasswordValid($admin, $password)) {
-                // Connecter l'utilisateur officiellement dans Symfony
+                $this->logger->info('Admin login successful for username: {username}', ['username' => $username]);
+                
+                // Connecter l'utilisateur officiellement dans Symfony (Sessions)
                 $security->login($admin, 'App\Security\AppCustomAuthenticator', 'main');
+
+                // Générer le token JWT
+                $token = $this->jwtManager->create($admin);
 
                 if ($admin->getAdminType() === AdminType::EVENT_MANAGER) {
                     return $this->redirectToRoute('app_event_index');
                 }
 
                 return $this->redirectToRoute('app_admin_dashboard');
+            }
+
+            if (!$admin) {
+                $this->logger->warning('Admin user not found for username: {username}', ['username' => $username]);
+            } else {
+                $this->logger->warning('Invalid admin password for username: {username}', ['username' => $username]);
             }
 
             $error = 'Invalid credentials.';

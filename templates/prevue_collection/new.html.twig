@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Prévision - Bladna{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-eco text-dark py-3">
+                    <h3 class="mb-0"><i class="fas fa-plus-circle"></i> Nouvelle Prévision</h3>
+                </div>
+                <div class="card-body p-4">
+                    {{ include('prevue_collection/_form.html.twig') }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

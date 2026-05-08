@@ -180,7 +180,7 @@ class WasteCollectionController extends AbstractController
         }
     }
 
-    #[Route('/{id}', name: 'app_waste_collection_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_waste_collection_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(WasteCollection $wasteCollection): Response
     {
         // Security check: ensure user owns this record
@@ -193,7 +193,7 @@ class WasteCollectionController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_waste_collection_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_waste_collection_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function edit(Request $request, WasteCollection $wasteCollection, EntityManagerInterface $entityManager): Response
     {
         // Security check: ensure user owns this record
@@ -219,7 +219,7 @@ class WasteCollectionController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/delete', name: 'app_waste_collection_delete', methods: ['POST'])]
+    #[Route('/{id}/delete', name: 'app_waste_collection_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(Request $request, WasteCollection $wasteCollection, EntityManagerInterface $entityManager): Response
     {
         // Security check: ensure user owns this record

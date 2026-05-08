@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Prévisions de Collecte - Bladna{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-calendar-alt text-eco"></i> Mes Prévisions
+        </h1>
+        <a href="{{ path('app_prevue_collection_new') }}" class="btn btn-eco">
+            <i class="fas fa-plus"></i> Nouvelle Prévision
+        </a>
+    </div>
+
+    {# Hero Countdown for the Next Collection #}
+    {% set nextCollection = null %}
+    {% set now = "now"|date("U") %}
+    {% for collection in prevue_collections %}
+        {% if collection.collectionDate and collection.collectionDate|date("U") > now and (nextCollection == null or collection.collectionDate|date("U") < nextCollection.collectionDate|date("U")) %}
+            {% set nextCollection = collection %}
+        {% endif %}
+    {% endfor %}
+
+    {% if nextCollection %}
+        <div class="card bg-dark text-white border-0 shadow-lg mb-4 overflow-hidden position-relative">
+            <div class="card-body p-4 text-center z-index-1">
+                <h4 class="text-eco-light mb-3"><i class="fas fa-clock"></i> Prochaine Collecte dans :</h4>
+                <div class="d-flex justify-content-center gap-3" id="main-countdown" data-date="{{ nextCollection.collectionDate|date('Y-m-d H:i:s') }}">
+                    <div class="countdown-item">
+                        <span class="h1 mb-0 d-block days">00</span>
+                        <small class="text-uppercase opacity-75">Jours</small>
+                    </div>
+                    <div class="h1 mb-0">:</div>
+                    <div class="countdown-item">
+                        <span class="h1 mb-0 d-block hours">00</span>
+                        <small class="text-uppercase opacity-75">Heures</small>
+                    </div>
+                    <div class="h1 mb-0">:</div>
+                    <div class="countdown-item">
+                        <span class="h1 mb-0 d-block minutes">00</span>
+                        <small class="text-uppercase opacity-75">Min</small>
+                    </div>
+                    <div class="h1 mb-0">:</div>
+                    <div class="countdown-item">
+                        <span class="h1 mb-0 d-block seconds text-eco">00</span>
+                        <small class="text-uppercase opacity-75">Sec</small>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-eco text-dark px-3 py-2">
+                        <i class="fas fa-tag"></i> {{ nextCollection.typeCollection }} - {{ nextCollection.collectionDate|date('d/m/Y H:i') }}
+                    </span>
+                </div>
+            </div>
+            {# Abstract Eco Background #}
+            <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25" style="background: linear-gradient(45deg, #1b4d3e, #2ecc71); z-index: 0;"></div>
+        </div>
+    {% endif %}
+
+    {% if prevue_collections is empty %}
+        <div class="alert alert-info shadow-sm border-0">
+            <i class="fas fa-info-circle"></i> Aucune prévision trouvée.
+            <a href="{{ path('app_prevue_collection_new') }}" class="alert-link">Créer une prévision</a>
+        </div>
+    {% else %}
+        <div class="row">
+            {% for collection in prevue_collections %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-header bg-eco text-dark">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-clipboard-list"></i> #{{ collection.id }}
+                                </h5>
+                                <span class="badge bg-white text-eco">
+                                    {{ collection.statut.getLabel() }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>Type:</strong> {{ collection.typeCollection }}
+                            </p>
+                            <p class="card-text">
+                                <strong>Quantité:</strong> {{ collection.quantite }} {{ collection.unit }}
+                            </p>
+                            <p class="card-text">
+                                <strong>Date Prévue:</strong> 
+                                {{ collection.collectionDate ? collection.collectionDate|date('d/m/Y H:i') : 'Non définie' }}
+                            </p>
+                            {% if collection.wasteCollection %}
+                                <div class="alert alert-light py-1 px-2 mb-0">
+                                    <small><i class="fas fa-link"></i> Associé à: {{ collection.wasteCollection.location }}</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-transparent border-0 d-flex gap-2">
+                            <a href="{{ path('app_prevue_collection_show', {'id': collection.id}) }}" class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ path('app_prevue_collection_edit', {'id': collection.id}) }}" class="btn btn-outline-warning btn-sm flex-fill">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_prevue_collection_delete', {'id': collection.id}) }}" onsubmit="return confirm('Supprimer cette prévision ?');" class="flex-fill">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ collection.id) }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    function updateCountdowns() {
+        const now = new Date().getTime();
+        const mainCountdown = document.getElementById('main-countdown');
+        
+        if (mainCountdown) {
+            const targetDate = new Date(mainCountdown.dataset.date).getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                mainCountdown.innerHTML = '<h2 class="text-eco-light mb-0">Collecte en cours !</h2>';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            mainCountdown.querySelector('.days').innerText = days.toString().padStart(2, '0');
+            mainCountdown.querySelector('.hours').innerText = hours.toString().padStart(2, '0');
+            mainCountdown.querySelector('.minutes').innerText = minutes.toString().padStart(2, '0');
+            mainCountdown.querySelector('.seconds').innerText = seconds.toString().padStart(2, '0');
+        }
+    }
+
+    setInterval(updateCountdowns, 1000);
+    updateCountdowns();
+</script>
+{% endblock %}

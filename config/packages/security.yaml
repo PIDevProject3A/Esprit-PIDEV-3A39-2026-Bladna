@@ -23,9 +23,13 @@ security:
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
         main:
+            stateless: false
             lazy: true
             provider: app_chain_provider
+            entry_point: App\Security\AppCustomAuthenticator
+            jwt: ~
             custom_authenticators:
+                - App\Security\GoogleAuthenticator
                 - App\Security\AppCustomAuthenticator
             logout:
                 path: app_logout
