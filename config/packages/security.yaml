@@ -25,10 +25,8 @@ security:
         main:
             lazy: true
             provider: app_chain_provider
-            jwt: ~
             custom_authenticators:
                 - App\Security\AppCustomAuthenticator
-                - App\Security\GoogleAuthenticator
             logout:
                 path: app_logout
                 target: app_home

@@ -78,6 +78,7 @@ class RegistrationController extends AbstractController
         $registration = new Registration();
         $registration->setUser($user);
         $registration->setEvent($event);
+        $registration->setAmount($event->getBudget()); // Pre-fill amount with event budget
         $registration->setRegistrationDate(new \DateTime());
 
         $form = $this->createForm(RegistrationType::class, $registration);

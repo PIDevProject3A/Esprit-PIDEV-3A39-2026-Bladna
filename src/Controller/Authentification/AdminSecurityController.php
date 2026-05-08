@@ -9,10 +9,12 @@ use App\Repository\ForumTopicRepository;
 use App\Repository\ForumResponseRepository;
 use App\Repository\DonationRepository;
 use App\Repository\UserRepository;
+use App\Repository\EventRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -23,6 +25,8 @@ class AdminSecurityController extends AbstractController
         Request $request,
         UserPasswordHasherInterface $passwordHasher,
         AdminAccountRepository $adminRepository,
+        Security $security,
+        EventRepository $eventRepository,
     ): Response {
         $user = $this->getUser();
         if ($user instanceof AdminAccount) {
@@ -43,12 +47,14 @@ class AdminSecurityController extends AbstractController
             $admin = $adminRepository->findOneBy(['email' => $username]);
 
             if ($admin && $passwordHasher->isPasswordValid($admin, $password)) {
-                $targetRoute = ($admin->getAdminType() === AdminType::EVENT_MANAGER)
-                    ? 'app_event_index'
-                    : 'app_admin_dashboard';
+                // Connecter l'utilisateur officiellement dans Symfony
+                $security->login($admin, 'App\Security\AppCustomAuthenticator', 'main');
 
-                // Pour l'instant, on redirige simplement sans JWT
-                return $this->redirectToRoute($targetRoute);
+                if ($admin->getAdminType() === AdminType::EVENT_MANAGER) {
+                    return $this->redirectToRoute('app_event_index');
+                }
+
+                return $this->redirectToRoute('app_admin_dashboard');
             }
 
             $error = 'Invalid credentials.';
@@ -61,11 +67,10 @@ class AdminSecurityController extends AbstractController
     }
 
     #[Route('/admin/logout', name: 'app_admin_logout')]
-    public function logout(): Response
+    public function logout(Security $security): Response
     {
-        $response = $this->redirectToRoute('app_home');
-        $response->headers->clearCookie('BEARER', '/');
-        return $response;
+        $security->logout(false);
+        return $this->redirectToRoute('app_home');
     }
 
     #[Route('/admin/dashboard', name: 'app_admin_dashboard')]

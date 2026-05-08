@@ -50,8 +50,6 @@ class EventType extends AbstractType
                     return match ($status) {
                         EventStatus::FREE => 'Free',
                         EventStatus::PAID => 'Paid',
-                        EventStatus::PLANNED => 'Planned',
-                        EventStatus::COMPLETED => 'Completed',
                     };
                 },
             ])

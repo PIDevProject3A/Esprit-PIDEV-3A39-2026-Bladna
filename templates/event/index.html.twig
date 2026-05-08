@@ -17,21 +17,29 @@
                     </div>
                 </div>
                 <div class="col-lg-4 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, var(--forest-green), var(--leaf-green)); border-radius: 0 16px 16px 0;">
-                    {# En local, on autorise tout le monde à créer un event pour la démo #}
-                    <a href="{{ path('app_event_new') }}" class="btn btn-light btn-lg m-3">
-                        <i class="bi bi-plus-circle me-2"></i>Create Event
-                    </a>
+                    {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
+                        <a href="{{ path('app_event_new') }}" class="btn btn-light btn-lg m-3">
+                            <i class="bi bi-plus-circle me-2"></i>Create Event
+                        </a>
+                    {% else %}
+                        <div class="text-white p-4 text-center">
+                            <h4 class="mb-0">Join Us!</h4>
+                            <p class="small mb-0 opacity-75">Participate in our eco-friendly events</p>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Admin Actions (affichées pour tout le monde en local) -->
+    <!-- Admin Actions -->
+    {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
         <div class="mb-3">
             <a href="{{ path('app_admin_blocked_registrations') }}" class="btn btn-outline-danger me-2">
                 <i class="bi bi-shield-exclamation"></i> Blocked Registrations
             </a>
-    </div>
+        </div>
+    {% endif %}
 
     <!-- Dashboard (affiché quand un event est sélectionné) -->
     {% if selected_event is defined and selected_event is not null %}
@@ -187,8 +195,8 @@
                     </label>
                     <select name="status" id="status" class="form-select">
                         <option value="">All Statuses</option>
-                        <option value="Planned" {{ filter_status|default('') == 'Planned' ? 'selected' : '' }}>Planned</option>
-                        <option value="Completed" {{ filter_status|default('') == 'Completed' ? 'selected' : '' }}>Completed</option>
+                        <option value="Free" {{ filter_status|default('') == 'Free' ? 'selected' : '' }}>Free</option>
+                        <option value="Paid" {{ filter_status|default('') == 'Paid' ? 'selected' : '' }}>Paid</option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -258,18 +266,16 @@
                         </td>
                         <td>
                             {% if event.status %}
-                                {% if event.status.value == 'Planned' %}
-                                    <span class="status-badge status-badge-pending">
-                                        <i class="bi bi-clock"></i> Planned
-                                    </span>
-                                {% elseif event.status.value == 'In Progress' %}
+                                {% if event.status.value == 'Free' %}
                                     <span class="status-badge status-badge-active">
-                                        <i class="bi bi-play-circle"></i> In Progress
+                                        <i class="bi bi-gift"></i> Free
+                                    </span>
+                                {% elseif event.status.value == 'Paid' %}
+                                    <span class="status-badge status-badge-pending" style="background-color: #e3f2fd; color: #0d6efd;">
+                                        <i class="bi bi-cash"></i> Paid
                                     </span>
                                 {% else %}
-                                    <span class="status-badge status-badge-completed">
-                                        <i class="bi bi-check-circle"></i> Completed
-                                    </span>
+                                    <span class="badge bg-light text-muted">{{ event.status.value }}</span>
                                 {% endif %}
                             {% else %}
                                 <span class="badge bg-light text-muted">N/A</span>
@@ -277,31 +283,72 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm">
-                                {% if event.maxPlaces is not null %}
-                                    <a href="{{ path('app_event_index', { selected: event.id, location: filter_location|default(''), status: filter_status|default('') }) }}" class="btn btn-outline-primary btn-sm" title="Dashboard">
+                                {# Actions for Admins/Planners #}
+                                {% if is_granted('ROLE_ADMIN_EVENT_MANAGER') %}
+                                    {# 1. Dashboard #}
+                                    <a href="{{ path('app_event_index', { selected: event.id, location: filter_location|default(''), status: filter_status|default('') }) }}" 
+                                       class="btn btn-outline-primary" title="Dashboard">
                                         <i class="bi bi-graph-up"></i> Dashboard
                                     </a>
-                                {% endif %}
-                                <a href="{{ path('app_event_photos', {id: event.id}) }}" class="btn btn-outline-warning btn-sm" title="View photos">
-                                    <i class="bi bi-images"></i> Photos
-                                </a>
-                                <a href="{{ path('app_event_show', {id: event.id}) }}" class="btn btn-eco-outline">
-                                    <i class="bi bi-eye"></i> View
-                                </a>
-                                {% if event.id not in user_registered_event_ids|default([]) %}
+
+                                    {# 2. Photos #}
+                                    <a href="{{ path('app_event_photos', {id: event.id}) }}" 
+                                       class="btn btn-outline-warning" title="View photos">
+                                        <i class="bi bi-images"></i> Photos
+                                    </a>
+
+                                    {# 3. View #}
+                                    <a href="{{ path('app_event_show', {id: event.id}) }}" 
+                                       class="btn btn-outline-secondary" title="View details">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+
+                                    {# 4. Edit #}
+                                    <a href="{{ path('app_event_edit', {id: event.id}) }}" 
+                                       class="btn btn-outline-success" title="Edit event">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+
+                                    {# 5. Delete #}
+                                    {{ include('event/_delete_form.html.twig', {event: event}) }}
+
+                                {# Actions for regular Users #}
+                                {% elseif is_granted('ROLE_USER') %}
+                                    {# View #}
+                                    <a href="{{ path('app_event_show', {id: event.id}) }}" 
+                                       class="btn btn-outline-secondary" title="View details">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+
+                                    {# Register #}
+                                    {% set is_reg = event.id in user_registered_event_ids|default([]) %}
                                     {% set count = registration_counts[event.id]|default(0) %}
-                                    {% set isFull = event.maxPlaces is not null and count >= event.maxPlaces %}
-                                    {% if isFull %}
-                                        <span class="badge bg-secondary">Full</span>
+                                    {% set is_full = event.maxPlaces is not null and count >= event.maxPlaces %}
+
+                                    {% if is_reg %}
+                                        <button class="btn btn-success disabled" title="Already registered">
+                                            <i class="bi bi-check-circle"></i> Registered
+                                        </button>
+                                    {% elseif is_full %}
+                                        <button class="btn btn-outline-danger disabled" title="Event full">
+                                            <i class="bi bi-slash-circle"></i> Full
+                                        </button>
+                                    {% elseif event.status.value == 'Free' %}
+                                        <button class="btn btn-outline-secondary disabled" title="Free event">
+                                            <i class="bi bi-gift"></i> Free Event
+                                        </button>
                                     {% else %}
-                                        <a href="{{ path('app_registration_new', {id: event.id}) }}" class="btn btn-eco">
+                                        <a href="{{ path('app_registration_new', {id: event.id}) }}" 
+                                           class="btn btn-eco" title="Register now">
                                             <i class="bi bi-pencil-square"></i> Register
                                         </a>
                                     {% endif %}
-                                {% elseif event.id in user_registered_event_ids|default([]) %}
-                                    <span class="btn btn-outline-success btn-sm disabled">
-                                        <i class="bi bi-check-circle-fill"></i> Registered
-                                    </span>
+                                {% else %}
+                                    {# For Guests #}
+                                    <a href="{{ path('app_event_show', {id: event.id}) }}" 
+                                       class="btn btn-outline-secondary" title="View details">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
                                 {% endif %}
                             </div>
                         </td>

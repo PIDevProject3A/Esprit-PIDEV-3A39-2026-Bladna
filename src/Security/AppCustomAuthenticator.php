@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,7 +26,8 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
-        private UserRepository $userRepository
+        private UserRepository $userRepository,
+        private EventRepository $eventRepository
     )
     {
     }
@@ -56,8 +58,13 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        // Rediriger vers la page d'accueil après connexion
-        return new RedirectResponse($this->urlGenerator->generate('home'));
+        // Redirection spécifique selon le rôle
+        if ($token->getUser() instanceof \App\Entity\AdminAccount && in_array('ROLE_ADMIN_EVENT_MANAGER', $token->getUser()->getRoles())) {
+            return new RedirectResponse($this->urlGenerator->generate('app_event_index'));
+        }
+
+        // Rediriger vers la page d'accueil par défaut
+        return new RedirectResponse($this->urlGenerator->generate('app_home'));
     }
 
     protected function getLoginUrl(Request $request): string
