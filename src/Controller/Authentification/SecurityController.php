@@ -8,6 +8,7 @@ use App\Form\Authentification\RegistrationFormType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,6 +20,7 @@ class SecurityController extends AbstractController
 {
     public function __construct(
         private JWTTokenManagerInterface $jwtManager,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -51,26 +53,35 @@ class SecurityController extends AbstractController
             $lastUsername = $email;
 
             try {
+                $this->logger->info('Login attempt for email: {email}', ['email' => $email]);
                 $user = $userRepository->findOneBy(['email' => $email]);
 
-                if ($user && $passwordHasher->isPasswordValid($user, $password)) {
-                    $token = $this->jwtManager->create($user);
+                if ($user) {
+                    if ($passwordHasher->isPasswordValid($user, $password)) {
+                        $this->logger->info('Login successful for user: {email}', ['email' => $email]);
+                        $token = $this->jwtManager->create($user);
 
-                    $response = $this->redirectToRoute('app_dashboard');
-                    $response->headers->setCookie(
-                        Cookie::create('BEARER')
-                            ->withValue($token)
-                            ->withExpires(time() + 3600)
-                            ->withPath('/')
-                            ->withHttpOnly(true)
-                            ->withSameSite('lax')
-                    );
+                        $response = $this->redirectToRoute('app_dashboard');
+                        $response->headers->setCookie(
+                            Cookie::create('BEARER')
+                                ->withValue($token)
+                                ->withExpires(time() + 3600)
+                                ->withPath('/')
+                                ->withHttpOnly(true)
+                                ->withSameSite('lax')
+                        );
 
-                    return $response;
+                        return $response;
+                    } else {
+                        $this->logger->warning('Invalid password for user: {email}', ['email' => $email]);
+                    }
+                } else {
+                    $this->logger->warning('User not found for email: {email}', ['email' => $email]);
                 }
 
                 $error = 'Invalid credentials.';
             } catch (\Exception $e) {
+                $this->logger->error('Login error: {message}', ['message' => $e->getMessage()]);
                 $error = 'Invalid credentials.';
             }
         } elseif ($form->isSubmitted()) {

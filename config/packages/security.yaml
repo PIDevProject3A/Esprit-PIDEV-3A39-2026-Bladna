@@ -44,12 +44,16 @@ security:
             provider: app_admin_provider
             jwt: ~
         main:
-            stateless: true
+            stateless: false
             lazy: true
             provider: app_chain_provider
+            entry_point: App\Security\AppCustomAuthenticator
             jwt: ~
             custom_authenticators:
                 - App\Security\GoogleAuthenticator
+                - App\Security\AppCustomAuthenticator
+            logout:
+                path: app_logout
 
     # Note: Only the *first* matching rule is applied
     access_control:

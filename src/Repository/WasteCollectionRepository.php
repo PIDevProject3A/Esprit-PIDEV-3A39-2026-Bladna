@@ -86,4 +86,33 @@ class WasteCollectionRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+    /**
+     * @return array
+     */
+    public function getStatsByType(int $userId): array
+    {
+        return $this->createQueryBuilder('w')
+            ->select('w.wasteType, SUM(w.quantity) as totalQuantity')
+            ->andWhere('w.collector = :userId')
+            ->setParameter('userId', $userId)
+            ->groupBy('w.wasteType')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return array
+     */
+    public function getStatsByDate(int $userId): array
+    {
+        return $this->createQueryBuilder('w')
+            ->select('SUBSTRING(w.collectionDate, 1, 10) as date, COUNT(w.id) as count')
+            ->andWhere('w.collector = :userId')
+            ->setParameter('userId', $userId)
+            ->groupBy('date')
+            ->orderBy('date', 'ASC')
+            ->setMaxResults(30)
+            ->getQuery()
+            ->getResult();
+    }
 }

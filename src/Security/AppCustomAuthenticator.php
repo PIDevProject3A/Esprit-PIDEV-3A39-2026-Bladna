@@ -25,15 +25,22 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
-        private UserRepository $userRepository
+        private UserRepository $userRepository,
+        private \Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface $jwtManager
     )
     {
     }
 
+    public function supports(Request $request): bool
+    {
+        return false;
+    }
+
     public function authenticate(Request $request): Passport
     {
-        $email = $request->request->getString('email', '');
-        $password = $request->request->getString('password', '');
+        $loginData = $request->request->all('login_form');
+        $email = (string) ($loginData['email'] ?? '');
+        $password = (string) ($loginData['password'] ?? '');
 
         $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
 
@@ -43,7 +50,7 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
             }),
             new PasswordCredentials($password),
             [
-                new CsrfTokenBadge('authenticate', $request->request->getString('_csrf_token', '')),
+                new CsrfTokenBadge('authenticate', (string) ($loginData['_csrf_token'] ?? '')),
                 new RememberMeBadge(),
             ]
         );
@@ -51,12 +58,25 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
+        $user = $token->getUser();
+        $jwtToken = $this->jwtManager->create($user);
+
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
-            return new RedirectResponse($targetPath);
+            $response = new RedirectResponse($targetPath);
+        } else {
+            $response = new RedirectResponse($this->urlGenerator->generate('app_dashboard'));
         }
 
-        // Rediriger vers la page d'accueil après connexion
-        return new RedirectResponse($this->urlGenerator->generate('home'));
+        $response->headers->setCookie(
+            \Symfony\Component\HttpFoundation\Cookie::create('BEARER')
+                ->withValue($jwtToken)
+                ->withExpires(time() + 3600)
+                ->withPath('/')
+                ->withHttpOnly(true)
+                ->withSameSite('lax')
+        );
+
+        return $response;
     }
 
     protected function getLoginUrl(Request $request): string

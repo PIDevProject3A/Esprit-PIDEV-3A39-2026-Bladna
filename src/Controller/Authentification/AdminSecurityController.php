@@ -10,6 +10,7 @@ use App\Repository\ForumResponseRepository;
 use App\Repository\DonationRepository;
 use App\Repository\UserRepository;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,6 +22,7 @@ class AdminSecurityController extends AbstractController
 {
     public function __construct(
         private JWTTokenManagerInterface $jwtManager,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -46,9 +48,11 @@ class AdminSecurityController extends AbstractController
             $password = $request->request->get('_password', '');
             $lastUsername = $username;
 
+            $this->logger->info('Admin login attempt for username: {username}', ['username' => $username]);
             $admin = $adminRepository->findOneBy(['email' => $username]);
 
             if ($admin && $passwordHasher->isPasswordValid($admin, $password)) {
+                $this->logger->info('Admin login successful for username: {username}', ['username' => $username]);
                 $token = $this->jwtManager->create($admin);
 
                 $targetRoute = ($admin->getAdminType() === AdminType::EVENT_MANAGER)
@@ -66,6 +70,12 @@ class AdminSecurityController extends AbstractController
                 );
 
                 return $response;
+            }
+
+            if (!$admin) {
+                $this->logger->warning('Admin user not found for username: {username}', ['username' => $username]);
+            } else {
+                $this->logger->warning('Invalid admin password for username: {username}', ['username' => $username]);
             }
 
             $error = 'Invalid credentials.';
