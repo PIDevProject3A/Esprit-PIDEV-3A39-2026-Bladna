@@ -6,7 +6,6 @@ use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Service\FaceRecognitionManager;
 use Doctrine\ORM\EntityManagerInterface;
-use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -22,7 +21,6 @@ class FaceAuthController extends AbstractController
         private FaceRecognitionManager $faceRecognition,
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
-        private JWTTokenManagerInterface $jwtManager,
     ) {
     }
 
@@ -130,23 +128,12 @@ class FaceAuthController extends AbstractController
                 return $this->json(['success' => false, 'message' => 'No account linked to this face.'], 401);
             }
 
-            // Login the user via JWT cookie
-            $token = $this->jwtManager->create($user);
-
             $response = new JsonResponse([
                 'success' => true,
                 'message' => 'Welcome back, ' . $user->getFirstName() . '!',
                 'confidence' => round($confidence * 100, 1),
                 'redirect' => $this->generateUrl('app_dashboard'),
             ]);
-            $response->headers->setCookie(
-                Cookie::create('BEARER')
-                    ->withValue($token)
-                    ->withExpires(time() + 3600)
-                    ->withPath('/')
-                    ->withHttpOnly(true)
-                    ->withSameSite('lax')
-            );
 
             return $response;
         } catch (\Exception $e) {

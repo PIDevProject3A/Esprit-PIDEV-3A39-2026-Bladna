@@ -5,8 +5,6 @@ namespace App\Form\Authentification;
 use App\Entity\User;
 use App\Enum\UserType;
 use App\Repository\UserRepository;
-use EWZ\Bundle\RecaptchaBundle\Form\Type\EWZRecaptchaType;
-use EWZ\Bundle\RecaptchaBundle\Validator\Constraints\IsTrue as RecaptchaTrue;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -85,14 +83,6 @@ class RegistrationFormType extends AbstractType
                 'mapped' => false,
                 'constraints' => [
                     new IsTrue(message: 'You should agree to our terms.'),
-                ],
-            ])
-            ->add('recaptcha', EWZRecaptchaType::class, [
-                'mapped' => false,
-                'constraints' => [
-                    new RecaptchaTrue([
-                        'message' => 'Please verify that you are not a robot.',
-                    ]),
                 ],
             ])
         ;

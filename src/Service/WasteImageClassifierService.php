@@ -6,22 +6,18 @@ use App\Enum\WasteType;
 
 class WasteImageClassifierService
 {
-    // Nouvelle API (router) : image-classification (Inferences Providers)
-    // Voir docs: router.huggingface.co/v1 + tasks
-    private const HF_API_URL = 'https://router.huggingface.co/v1/image-classification';
+    private const ROBOFLOW_MODEL_ID = "garbage-classification-3";
+    private const ROBOFLOW_VERSION = "2";
 
     public function __construct(
         private readonly string $apiKey,
-        private readonly string $model = 'google/vit-base-patch16-224',
+        private readonly string $model = '',
         private readonly string $environment = 'prod'
     ) {
     }
 
     /**
      * Classifie une image et retourne le type de déchet détecté.
-     *
-     * @param string $imagePath Chemin vers le fichier image
-     * @return array{success: bool, wasteType?: string, label?: string, message?: string}
      */
     public function classifyFromFile(string $imagePath): array
     {
@@ -34,10 +30,7 @@ class WasteImageClassifierService
     }
 
     /**
-     * Classifie une image à partir de son contenu binaire.
-     *
-     * @param string $imageContent Contenu binaire de l'image
-     * @return array{success: bool, wasteType?: string, label?: string, message?: string}
+     * Classifie une image à partir de son contenu binaire en utilisant Roboflow.
      */
     public function classifyFromBinary(string $imageContent): array
     {
@@ -45,36 +38,73 @@ class WasteImageClassifierService
             return ['success' => false, 'message' => 'Image vide'];
         }
 
-        // Détection locale très simple pour la démo :
-        // on considère tout comme du plastique, et l'utilisateur peut corriger.
-        $wasteType = WasteType::PLASTIC;
+        try {
+            // Utilisation de la clé API injectée via le constructeur
+            $apiUrl = "https://detect.roboflow.com/" . self::ROBOFLOW_MODEL_ID . "/" . self::ROBOFLOW_VERSION . "?api_key=" . $this->apiKey;
+            
+            $base64Image = base64_encode($imageContent);
 
-        return [
-            'success'   => true,
-            'wasteType' => $wasteType->value,
-            'label'     => $wasteType->getLabel() . ' (détection locale)',
-        ];
+            $ch = curl_init($apiUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $base64Image);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+                'Content-Type: application/x-www-form-urlencoded'
+            ]);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+            $response = curl_exec($ch);
+            $err = curl_error($ch);
+            curl_close($ch);
+
+            if ($err) {
+                return ['success' => false, 'message' => 'Erreur de connexion Roboflow : ' . $err];
+            }
+
+            $data = json_decode($response, true);
+
+            if (isset($data['predictions']) && !empty($data['predictions'])) {
+                usort($data['predictions'], fn($a, $b) => $b['confidence'] <=> $a['confidence']);
+                
+                $prediction = $data['predictions'][0];
+                $label = $prediction['class'];
+                $confidence = round($prediction['confidence'] * 100, 1);
+
+                $mapping = $this->mapLabelToWasteType($label);
+                if ($mapping) {
+                    return [
+                        'success'   => true,
+                        'wasteType' => $mapping['wasteType']->value,
+                        'label'     => $mapping['label'] . " ($confidence%)",
+                    ];
+                }
+            }
+
+            return ['success' => false, 'message' => 'Aucun déchet reconnu par Roboflow'];
+
+        } catch (\Throwable $e) {
+            return ['success' => false, 'message' => 'Erreur technique : ' . $e->getMessage()];
+        }
     }
 
-    /**
-     * Associe un libellé de l'IA à un WasteType.
-     */
     private function mapLabelToWasteType(string $label): ?array
     {
         $label = strtolower($label);
 
         $mappings = [
-            WasteType::PLASTIC => ['plastic', 'bottle', 'water bottle', 'pet bottle', 'plastic bottle', 'pop bottle', 'pill bottle', 'soda bottle', 'bag', 'container', 'packaging', 'jug', 'flask'],
-            WasteType::METAL => ['can', 'soda can', 'beer can', 'aluminum', 'metal', 'tin can', 'steel'],
-            WasteType::GLASS => ['glass', 'wine bottle', 'bottle', 'jar', 'glass bottle'],
-            WasteType::PAPER => ['newspaper', 'paper', 'envelope', 'cardboard', 'magazine', 'book'],
-            WasteType::ORGANIC => ['banana', 'apple', 'orange', 'fruit', 'vegetable', 'food', 'compost'],
-            WasteType::ELECTRONIC => ['computer', 'laptop', 'cell phone', 'phone', 'electronic', 'keyboard', 'monitor'],
+            WasteType::PLASTIC->value => ['plastic', 'pet', 'polyethylene', 'bottle'],
+            WasteType::METAL->value => ['metal', 'can', 'aluminum', 'tin', 'steel'],
+            WasteType::GLASS->value => ['glass', 'bottle', 'jar'],
+            WasteType::PAPER->value => ['paper', 'cardboard', 'carton'],
+            WasteType::ORGANIC->value => ['organic', 'food', 'vegetable', 'fruit'],
+            WasteType::ELECTRONIC->value => ['electronic', 'battery', 'e-waste'],
         ];
 
-        foreach ($mappings as $wasteType => $keywords) {
+        foreach ($mappings as $typeValue => $keywords) {
             foreach ($keywords as $keyword) {
                 if (str_contains($label, $keyword)) {
+                    $wasteType = WasteType::from($typeValue);
                     return [
                         'wasteType' => $wasteType,
                         'label' => $wasteType->getLabel(),
@@ -83,6 +113,9 @@ class WasteImageClassifierService
             }
         }
 
-        return null;
+        return [
+            'wasteType' => WasteType::PLASTIC,
+            'label' => ucfirst($label),
+        ];
     }
 }

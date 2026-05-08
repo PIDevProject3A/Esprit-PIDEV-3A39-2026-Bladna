@@ -92,6 +92,8 @@
                         <i class="bi bi-pencil"></i> Edit
                     </a>
                     {{ include('event/_delete_form.html.twig', {event: event}) }}
+                {% elseif is_granted('ROLE_USER') and event.status.value == 'Free' %}
+                    <span class="badge bg-secondary fs-6"><i class="bi bi-gift"></i> Free Entry</span>
                 {% elseif is_granted('ROLE_USER') and not is_registered|default(false) and not is_full|default(false) %}
                     <a href="{{ path('app_registration_new', {id: event.id}) }}" class="btn btn-eco">
                         <i class="bi bi-pencil-square"></i> Register

@@ -5,6 +5,7 @@ namespace App\Controller\Authentification;
 use App\Repository\DonationRepository;
 use App\Repository\GpsMapRepository;
 use App\Repository\RecyclingBuyerRepository;
+use App\Repository\PrevueCollectionRepository;
 use App\Repository\WasteCollectionRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,7 +18,8 @@ class DashboardController extends AbstractController
         WasteCollectionRepository $wasteCollectionRepository,
         RecyclingBuyerRepository $recyclingBuyerRepository,
         DonationRepository $donationRepository,
-        GpsMapRepository $gpsMapRepository
+        GpsMapRepository $gpsMapRepository,
+        PrevueCollectionRepository $prevueCollectionRepository
     ): Response {
         $user = $this->getUser();
 
@@ -26,6 +28,7 @@ class DashboardController extends AbstractController
         $recyclingBuyers = $recyclingBuyerRepository->count(['user' => $user]);
         $donations = $donationRepository->count(['user' => $user]);
         $gpsLocations = $gpsMapRepository->count(['user' => $user]);
+        $prevueCollectionsCount = $prevueCollectionRepository->count(['collector' => $user]);
 
         // Get recent items
         $recentCollections = $wasteCollectionRepository->findBy(
@@ -45,6 +48,7 @@ class DashboardController extends AbstractController
             'recyclingBuyers' => $recyclingBuyers,
             'donations' => $donations,
             'gpsLocations' => $gpsLocations,
+            'prevueCollectionsCount' => $prevueCollectionsCount,
             'recentCollections' => $recentCollections,
             'recentDonations' => $recentDonations,
         ]);

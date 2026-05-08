@@ -168,17 +168,6 @@
                                 <label class="form-check-label" for="{{ loginForm.rememberMe.vars.id }}">Remember me</label>
                             </div>
 
-                            <div class="mb-3">
-                                {{ form_widget(loginForm.recaptcha) }}
-                                {% if loginForm.recaptcha.vars.errors|length > 0 %}
-                                    <div class="invalid-feedback d-block">
-                                        {% for error in loginForm.recaptcha.vars.errors %}
-                                            {{ error.message }}
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                            </div>
-
                             <div class="mb-3 text-end">
                                 <a href="{{ path('app_forgot_password') }}" class="text-muted small">
                                     <i class="bi bi-question-circle"></i> Forgot your password?

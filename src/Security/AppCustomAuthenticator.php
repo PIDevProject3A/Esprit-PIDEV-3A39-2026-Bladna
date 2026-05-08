@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,15 +26,32 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
-        private UserRepository $userRepository
+        private UserRepository $userRepository,
+        private EventRepository $eventRepository,
+        private \Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface $jwtManager
     )
     {
     }
 
+    public function supports(Request $request): bool
+    {
+        return self::LOGIN_ROUTE === $request->attributes->get('_route')
+            && $request->isMethod('POST');
+    }
+
     public function authenticate(Request $request): Passport
     {
-        $email = $request->request->getString('email', '');
-        $password = $request->request->getString('password', '');
+        $loginData = $request->request->all('login_form');
+        if (empty($loginData)) {
+            // Fallback for non-form-type logins (like the admin login)
+            $email = $request->request->get('email', '');
+            $password = $request->request->get('password', '');
+            $csrfToken = $request->request->get('_csrf_token', '');
+        } else {
+            $email = (string) ($loginData['email'] ?? '');
+            $password = (string) ($loginData['password'] ?? '');
+            $csrfToken = (string) ($loginData['_csrf_token'] ?? '');
+        }
 
         $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
 
@@ -43,21 +61,34 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
             }),
             new PasswordCredentials($password),
             [
-                new CsrfTokenBadge('authenticate', $request->request->getString('_csrf_token', '')),
+                new CsrfTokenBadge('authenticate', $csrfToken),
                 new RememberMeBadge(),
             ]
         );
     }
 
-    public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
-    {
-        if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
-            return new RedirectResponse($targetPath);
+        // Redirection spécifique selon le rôle
+        if ($user instanceof \App\Entity\AdminAccount && in_array('ROLE_ADMIN_EVENT_MANAGER', $user->getRoles())) {
+            $response = new RedirectResponse($this->urlGenerator->generate('app_event_index'));
+        } elseif ($user instanceof \App\Entity\AdminAccount) {
+            $response = new RedirectResponse($this->urlGenerator->generate('app_admin_dashboard'));
+        } elseif ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
+            $response = new RedirectResponse($targetPath);
+        } else {
+            $response = new RedirectResponse($this->urlGenerator->generate('app_dashboard'));
         }
 
-        // Rediriger vers la page d'accueil après connexion
-        return new RedirectResponse($this->urlGenerator->generate('home'));
-    }
+        // Ajouter le cookie JWT
+        $response->headers->setCookie(
+            \Symfony\Component\HttpFoundation\Cookie::create('BEARER')
+                ->withValue($jwtToken)
+                ->withExpires(time() + 3600)
+                ->withPath('/')
+                ->withHttpOnly(true)
+                ->withSameSite('lax')
+        );
+
+        return $response;
 
     protected function getLoginUrl(Request $request): string
     {

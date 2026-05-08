@@ -34,9 +34,14 @@
                 Toutes les collectes
             {% endif %}
         </h1>
-        <a href="{{ path('app_waste_collection_new') }}" class="btn btn-success">
-            <i class="fas fa-plus"></i> Nouvelle collecte
-        </a>
+        <div>
+            <a href="{{ path('app_waste_collection_statistics') }}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-chart-line"></i> Statistiques
+            </a>
+            <a href="{{ path('app_waste_collection_new') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nouvelle collecte
+            </a>
+        </div>
     </div>
 
     {% if waste_collections is empty %}

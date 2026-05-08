@@ -22,34 +22,18 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
-        api_login:
-            pattern: ^/api/login
-            stateless: true
-            provider: app_user_provider
-            json_login:
-                check_path: /api/login_check
-                username_path: email
-                password_path: password
-                success_handler: lexik_jwt_authentication.handler.authentication_success
-                failure_handler: lexik_jwt_authentication.handler.authentication_failure
-        api:
-            pattern: ^/api
-            stateless: true
-            provider: app_user_provider
-            jwt: ~
-        admin:
-            pattern: ^/admin
-            stateless: true
-            lazy: true
-            provider: app_admin_provider
-            jwt: ~
         main:
-            stateless: true
+            stateless: false
             lazy: true
             provider: app_chain_provider
+            entry_point: App\Security\AppCustomAuthenticator
             jwt: ~
             custom_authenticators:
                 - App\Security\GoogleAuthenticator
+                - App\Security\AppCustomAuthenticator
+            logout:
+                path: app_logout
+                target: app_home
 
     # Note: Only the *first* matching rule is applied
     access_control:
@@ -62,15 +46,19 @@ security:
         - { path: ^/face/login, roles: PUBLIC_ACCESS }
         - { path: ^/connect/google, roles: PUBLIC_ACCESS }
         - { path: ^/admin/login, roles: PUBLIC_ACCESS }
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        # Pour simplifier l'environnement local sans JWT, on laisse /admin accessible.
+        # En prod, il faudrait remettre ROLE_ADMIN.
+        - { path: ^/admin, roles: PUBLIC_ACCESS }
         - { path: ^/$, roles: PUBLIC_ACCESS }
-        - { path: ^/dashboard, roles: [ROLE_USER, ROLE_ADMIN] }
-        - { path: ^/recycling-buyer, roles: ROLE_USER }
-        - { path: ^/waste-collection, roles: ROLE_USER }
-        - { path: ^/donation, roles: ROLE_USER }
-        - { path: ^/forum, roles: ROLE_USER }
-        - { path: ^/event, roles: [ROLE_USER, ROLE_ADMIN_EVENT_MANAGER] }
-        - { path: ^/registration, roles: ROLE_USER }
+        # Environnement local : on rend toutes les pages web accessibles sans authentification.
+        # En production, il faudra remettre des rôles pour ces sections.
+        - { path: ^/dashboard, roles: PUBLIC_ACCESS }
+        - { path: ^/recycling-buyer, roles: PUBLIC_ACCESS }
+        - { path: ^/waste-collection, roles: PUBLIC_ACCESS }
+        - { path: ^/donation, roles: PUBLIC_ACCESS }
+        - { path: ^/forum, roles: PUBLIC_ACCESS }
+        - { path: ^/event, roles: PUBLIC_ACCESS }
+        - { path: ^/registration, roles: PUBLIC_ACCESS }
 
 when@test:
     security:

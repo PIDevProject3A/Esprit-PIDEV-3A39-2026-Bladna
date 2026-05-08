@@ -7,13 +7,14 @@ use App\Repository\RegistrationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+
 #[ORM\Entity(repositoryClass: RegistrationRepository::class)]
 #[ORM\Table(name: 'registrations')]
 class Registration
 {
     #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
+    #[ORM\GeneratedValue(strategy: "AUTO")]
+    #[ORM\Column(type: "integer")]
     private ?int $id = null;
 
     #[ORM\ManyToOne]
@@ -154,6 +155,7 @@ class Registration
         $this->billingLine2 = $billingLine2;
         return $this;
     }
+    
 
     public function getBillingPostalCode(): ?string
     {

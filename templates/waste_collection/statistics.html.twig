@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques de Collecte - Bladna{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">
+            <i class="fas fa-chart-pie text-eco"></i> Analyse de Collecte
+        </h1>
+        <a href="{{ path('app_waste_collection_index') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Retour aux collectes
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Waste Type Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-recycle text-success me-2"></i> Distribution par Type de Déchet
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div style="height: 350px;">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collection Frequency Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calendar-alt text-primary me-2"></i> Fréquence des Collectes (30 derniers jours)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div style="height: 350px;">
+                        <canvas id="dateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctxType = document.getElementById('typeChart').getContext('2d');
+            const typeChart = new Chart(ctxType, {
+                type: 'doughnut',
+                data: {
+                    labels: {{ typeLabels|raw }},
+                    datasets: [{
+                        data: {{ typeData|raw }},
+                        backgroundColor: [
+                            '#2ecc71', // Eco Green
+                            '#3498db', // Blue
+                            '#f1c40f', // Yellow
+                            '#e67e22', // Orange
+                            '#9b59b6', // Purple
+                            '#1abc9c', // Teal
+                            '#e74c3c'  // Red
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: { size: 12 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw} kg`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const ctxDate = document.getElementById('dateChart').getContext('2d');
+            const dateChart = new Chart(ctxDate, {
+                type: 'line',
+                data: {
+                    labels: {{ dateLabels|raw }},
+                    datasets: [{
+                        label: 'Nombre de collectes',
+                        data: {{ dateData|raw }},
+                        fill: true,
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        borderColor: '#2ecc71',
+                        tension: 0.4,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#2ecc71',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0
+                            },
+                            grid: {
+                                display: true,
+                                drawBorder: false,
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

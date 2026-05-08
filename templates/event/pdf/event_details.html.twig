@@ -187,12 +187,10 @@
             <span class="detail-value">
                 {% set statusClass = 'planned' %}
                 {% if event.status %}
-                    {% if event.status.value == 'Ongoing' %}
-                        {% set statusClass = 'ongoing' %}
-                    {% elseif event.status.value == 'Completed' %}
+                    {% if event.status.value == 'Free' %}
                         {% set statusClass = 'completed' %}
-                    {% elseif event.status.value == 'Cancelled' %}
-                        {% set statusClass = 'cancelled' %}
+                    {% elseif event.status.value == 'Paid' %}
+                        {% set statusClass = 'ongoing' %}
                     {% endif %}
                 {% endif %}
                 <span class="status-badge status-{{ statusClass }}">

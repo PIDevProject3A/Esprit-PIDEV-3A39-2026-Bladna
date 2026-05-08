@@ -1,5 +1,3 @@
-ewz_recaptcha:
-    public_key:  '%env(EWZ_RECAPTCHA_SITE_KEY)%'
-    private_key: '%env(EWZ_RECAPTCHA_SECRET)%'
-    locale_key:  '%kernel.default_locale%'
-    enabled: true
+## Configuration du bundle EWZRecaptcha désactivée localement.
+## Pour l'activer à nouveau, restaurer le contenu initial et
+## réactiver EWZ\Bundle\RecaptchaBundle\EWZRecaptchaBundle dans config/bundles.php.

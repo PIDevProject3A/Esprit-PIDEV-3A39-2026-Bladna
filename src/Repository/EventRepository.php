@@ -6,6 +6,7 @@ use App\Entity\Event;
 use App\Enum\EventStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use DateTime;
 
 /**
  * @extends ServiceEntityRepository<Event>
@@ -114,6 +115,7 @@ class EventRepository extends ServiceEntityRepository
      */
     public function findEventsOnDate(\DateTimeInterface $day): array
     {
+        $day = new DateTime($day->format('Y-m-d H:i:s'));
         $start = (clone $day)->setTime(0, 0, 0);
         $end = (clone $start)->modify('+1 day');
         return $this->createQueryBuilder('e')
