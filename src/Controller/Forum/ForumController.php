@@ -88,7 +88,7 @@ class ForumController extends AbstractController
             'rejected' => count(array_filter($allUserTopics, fn($t) => $t->getStatus() === ForumStatus::REJECTED)),
         ];
 
-        $categories = $categoryRepository->findAll();
+        $categories = $categoryRepository->findOrdered();
 
         return $this->render('forum/my_topics.html.twig', [
             'topics' => $topics,
@@ -418,6 +418,65 @@ class ForumController extends AbstractController
             'current_topic' => $topicId,
             'current_order' => $orderParam,
         ]);
+    }
+
+    #[Route('/topic/{id}/like', name: 'app_forum_topic_like', methods: ['POST'])]
+    public function likeTopic(ForumTopic $topic, EntityManagerInterface $em): Response
+    {
+        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
+        $user = $this->getUser();
+        $this->handleReaction($topic, $user, 'like', $em);
+        return $this->redirectToRoute('app_forum_index');
+    }
+
+    #[Route('/topic/{id}/dislike', name: 'app_forum_topic_dislike', methods: ['POST'])]
+    public function dislikeTopic(ForumTopic $topic, EntityManagerInterface $em): Response
+    {
+        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
+        $user = $this->getUser();
+        $this->handleReaction($topic, $user, 'dislike', $em);
+        return $this->redirectToRoute('app_forum_index');
+    }
+
+    private function handleReaction(ForumTopic $topic, $user, string $type, EntityManagerInterface $em): void
+    {
+        $conn = $em->getConnection();
+        $topicId = $topic->getId();
+        $userId = $user->getId();
+
+        // Check for existing reaction
+        $existing = $conn->fetchAssociative(
+            'SELECT type FROM forum_topic_reactions WHERE topic_id = ? AND user_id = ?',
+            [$topicId, $userId]
+        );
+
+        if ($existing) {
+            if ($existing['type'] === $type) {
+                // Same reaction: Remove it (Toggle off)
+                $conn->executeStatement('DELETE FROM forum_topic_reactions WHERE topic_id = ? AND user_id = ?', [$topicId, $userId]);
+                $this->updateCounts($topic, $type, -1, $em);
+            } else {
+                // Different reaction: Switch it
+                $conn->executeStatement('UPDATE forum_topic_reactions SET type = ? WHERE topic_id = ? AND user_id = ?', [$type, $topicId, $userId]);
+                $oldType = $existing['type'];
+                $this->updateCounts($topic, $oldType, -1, $em);
+                $this->updateCounts($topic, $type, 1, $em);
+            }
+        } else {
+            // New reaction: Add it
+            $conn->executeStatement('INSERT INTO forum_topic_reactions (topic_id, user_id, type) VALUES (?, ?, ?)', [$topicId, $userId, $type]);
+            $this->updateCounts($topic, $type, 1, $em);
+        }
+    }
+
+    private function updateCounts(ForumTopic $topic, string $type, int $change, EntityManagerInterface $em): void
+    {
+        if ($type === 'like') {
+            $topic->setLikeCount(max(0, ($topic->getLikeCount() ?? 0) + $change));
+        } else {
+            $topic->setDislikeCount(max(0, ($topic->getDislikeCount() ?? 0) + $change));
+        }
+        $em->flush();
     }
 }
 

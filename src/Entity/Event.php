@@ -60,6 +60,12 @@ class Event
     #[Assert\Positive(message: 'The number of places must be at least 1.')]
     private ?int $maxPlaces = null;
 
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $paymentType = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $eventType = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -186,6 +192,28 @@ class Event
     public function setMaxPlaces(?int $maxPlaces): static
     {
         $this->maxPlaces = $maxPlaces;
+        return $this;
+    }
+
+    public function getPaymentType(): ?string
+    {
+        return $this->paymentType;
+    }
+
+    public function setPaymentType(?string $paymentType): static
+    {
+        $this->paymentType = $paymentType;
+        return $this;
+    }
+
+    public function getEventType(): ?string
+    {
+        return $this->eventType;
+    }
+
+    public function setEventType(?string $eventType): static
+    {
+        $this->eventType = $eventType;
         return $this;
     }
 }

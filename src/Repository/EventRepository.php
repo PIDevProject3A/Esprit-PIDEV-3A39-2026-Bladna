@@ -40,7 +40,7 @@ class EventRepository extends ServiceEntityRepository
             }
         }
 
-        return $qb->getQuery()->getResult();
+        return $qb->setMaxResults(500)->getQuery()->getResult();
     }
 
     /**
@@ -52,6 +52,7 @@ class EventRepository extends ServiceEntityRepository
             ->andWhere('e.organizer = :organizerId')
             ->setParameter('organizerId', $organizerId)
             ->orderBy('e.eventDate', 'DESC')
+            ->setMaxResults(200)
             ->getQuery()
             ->getResult();
     }
@@ -65,6 +66,7 @@ class EventRepository extends ServiceEntityRepository
             ->andWhere('e.status = :status')
             ->setParameter('status', $status)
             ->orderBy('e.eventDate', 'DESC')
+            ->setMaxResults(200)
             ->getQuery()
             ->getResult();
     }
@@ -72,12 +74,13 @@ class EventRepository extends ServiceEntityRepository
     /**
      * @return Event[] Returns an array of upcoming Event objects
      */
-    public function findUpcomingEvents(): array
+    public function findUpcomingEvents(int $maxResults = 50): array
     {
         return $this->createQueryBuilder('e')
             ->andWhere('e.eventDate > :now')
             ->setParameter('now', new \DateTime())
             ->orderBy('e.eventDate', 'ASC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -122,6 +125,7 @@ class EventRepository extends ServiceEntityRepository
             ->setParameter('start', $start)
             ->setParameter('end', $end)
             ->orderBy('e.eventDate', 'ASC')
+            ->setMaxResults(100)
             ->getQuery()
             ->getResult();
     }

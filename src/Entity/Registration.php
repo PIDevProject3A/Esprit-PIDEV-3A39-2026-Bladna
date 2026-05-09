@@ -51,6 +51,33 @@ class Registration
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $billingCity = null;
 
+    #[ORM\Column(length: 80, nullable: true)]
+    private ?string $firstName = null;
+
+    #[ORM\Column(length: 80, nullable: true)]
+    private ?string $lastName = null;
+
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $email = null;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $checkedIn = false;
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $checkInTime = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $status = 'REGISTERED';
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $isPaid = false;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $budget = '0.00';
+
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $paymentDate = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -174,6 +201,105 @@ class Registration
     public function setBillingCity(?string $billingCity): static
     {
         $this->billingCity = $billingCity;
+        return $this;
+    }
+
+    public function getFirstName(): ?string
+    {
+        return $this->firstName;
+    }
+
+    public function setFirstName(?string $firstName): static
+    {
+        $this->firstName = $firstName;
+        return $this;
+    }
+
+    public function getLastName(): ?string
+    {
+        return $this->lastName;
+    }
+
+    public function setLastName(?string $lastName): static
+    {
+        $this->lastName = $lastName;
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(?string $email): static
+    {
+        $this->email = $email;
+        return $this;
+    }
+
+    public function isCheckedIn(): bool
+    {
+        return $this->checkedIn;
+    }
+
+    public function setCheckedIn(bool $checkedIn): static
+    {
+        $this->checkedIn = $checkedIn;
+        return $this;
+    }
+
+    public function getCheckInTime(): ?\DateTimeInterface
+    {
+        return $this->checkInTime;
+    }
+
+    public function setCheckInTime(?\DateTimeInterface $checkInTime): static
+    {
+        $this->checkInTime = $checkInTime;
+        return $this;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): static
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->isPaid;
+    }
+
+    public function setIsPaid(bool $isPaid): static
+    {
+        $this->isPaid = $isPaid;
+        return $this;
+    }
+
+    public function getBudget(): ?string
+    {
+        return $this->budget;
+    }
+
+    public function setBudget(?string $budget): static
+    {
+        $this->budget = $budget;
+        return $this;
+    }
+
+    public function getPaymentDate(): ?\DateTimeInterface
+    {
+        return $this->paymentDate;
+    }
+
+    public function setPaymentDate(?\DateTimeInterface $paymentDate): static
+    {
+        $this->paymentDate = $paymentDate;
         return $this;
     }
 }

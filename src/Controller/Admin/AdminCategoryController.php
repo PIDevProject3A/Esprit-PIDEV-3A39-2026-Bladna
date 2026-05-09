@@ -20,7 +20,7 @@ class AdminCategoryController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
-        $categories = $categoryRepository->findAll();
+        $categories = $categoryRepository->findOrdered();
 
         return $this->render('admin/forum/categories/index.html.twig', [
             'categories' => $categories,

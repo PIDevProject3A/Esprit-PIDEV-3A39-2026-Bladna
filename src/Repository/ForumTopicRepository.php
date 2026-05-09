@@ -21,12 +21,13 @@ class ForumTopicRepository extends ServiceEntityRepository
     /**
      * @return ForumTopic[]
      */
-    public function findApprovedTopics(): array
+    public function findApprovedTopics(int $maxResults = 200): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.status = :status')
             ->setParameter('status', ForumStatus::APPROVED)
             ->orderBy('t.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -34,12 +35,13 @@ class ForumTopicRepository extends ServiceEntityRepository
     /**
      * @return ForumTopic[]
      */
-    public function findPendingTopics(): array
+    public function findPendingTopics(int $maxResults = 200): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.status = :status')
             ->setParameter('status', ForumStatus::PENDING)
             ->orderBy('t.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -47,12 +49,13 @@ class ForumTopicRepository extends ServiceEntityRepository
     /**
      * @return ForumTopic[]
      */
-    public function findByAuthor(User $user): array
+    public function findByAuthor(User $user, int $maxResults = 200): array
     {
         return $this->createQueryBuilder('t')
             ->andWhere('t.author = :author')
             ->setParameter('author', $user)
             ->orderBy('t.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -82,7 +85,8 @@ class ForumTopicRepository extends ServiceEntityRepository
 
         $direction = strtolower($order) === 'asc' ? 'ASC' : 'DESC';
 
-        $qb->orderBy('t.createdAt', $direction);
+        $qb->orderBy('t.createdAt', $direction)
+            ->setMaxResults(200);
 
         return $qb->getQuery()->getResult();
     }
@@ -122,6 +126,20 @@ class ForumTopicRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * All topics for admin list (ordered by createdAt DESC, limited).
+     *
+     * @return ForumTopic[]
+     */
+    public function findAllForAdmin(int $maxResults = 500): array
+    {
+        return $this->createQueryBuilder('t')
+            ->orderBy('t.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
+            ->getQuery()
+            ->getResult();
     }
 }
 

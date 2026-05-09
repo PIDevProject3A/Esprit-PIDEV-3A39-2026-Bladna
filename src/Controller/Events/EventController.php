@@ -3,7 +3,7 @@
 namespace App\Controller\Events;
 
 use App\Entity\Event;
-use App\Form\EventType;
+use App\Form\Event\EventType;
 use App\Repository\EventRepository;
 use App\Repository\RegistrationRepository;
 use App\Service\CloudinaryService;

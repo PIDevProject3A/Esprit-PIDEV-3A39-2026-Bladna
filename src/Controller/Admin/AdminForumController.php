@@ -22,7 +22,7 @@ class AdminForumController extends AbstractController
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $pendingTopics = $topicRepository->findPendingTopics();
-        $allTopics = $topicRepository->findAll();
+        $allTopics = $topicRepository->findAllForAdmin();
 
         return $this->render('admin/forum/topics.html.twig', [
             'pending_topics' => $pendingTopics,
@@ -75,7 +75,7 @@ class AdminForumController extends AbstractController
 
         $statusFilter = $request->query->get('status');
         $pendingResponses = $responseRepository->findPendingResponses();
-        $allResponses = $responseRepository->findAll();
+        $allResponses = $responseRepository->findAllForAdmin();
 
         // Filtrer toutes les réponses par statut si demandé
         $filteredResponses = $allResponses;

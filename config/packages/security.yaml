@@ -52,8 +52,8 @@ security:
             custom_authenticators:
                 - App\Security\GoogleAuthenticator
                 - App\Security\AppCustomAuthenticator
-            logout:
-                path: app_logout
+#            logout:
+#                path: app_logout
 
     # Note: Only the *first* matching rule is applied
     access_control:
@@ -66,6 +66,7 @@ security:
         - { path: ^/face/login, roles: PUBLIC_ACCESS }
         - { path: ^/connect/google, roles: PUBLIC_ACCESS }
         - { path: ^/admin/login, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/logout, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/$, roles: PUBLIC_ACCESS }
         - { path: ^/dashboard, roles: [ROLE_USER, ROLE_ADMIN] }

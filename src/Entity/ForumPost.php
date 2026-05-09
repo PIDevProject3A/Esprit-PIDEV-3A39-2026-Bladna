@@ -10,6 +10,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumPostRepository::class)]
 #[ORM\Table(name: 'forum_posts')]
+#[ORM\HasLifecycleCallbacks]
 class ForumPost
 {
     #[ORM\Id]
@@ -30,10 +31,10 @@ class ForumPost
     private ?User $author = null;
 
     #[ORM\ManyToOne(inversedBy: 'posts')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?ForumTopic $topic = null;
 
-    #[ORM\Column(enumType: ForumStatus::class)]
+    #[ORM\Column(length: 50, enumType: ForumStatus::class)]
     private ?ForumStatus $status = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
@@ -46,6 +47,29 @@ class ForumPost
     {
         $this->createdAt = new \DateTime();
         $this->status = ForumStatus::PENDING;
+    }
+
+    #[ORM\PrePersist]
+    public function setCreatedAtValue(): void
+    {
+        if ($this->createdAt === null) {
+            $this->createdAt = new \DateTime();
+        }
+        if ($this->status === null) {
+            $this->status = ForumStatus::PENDING;
+        }
+    }
+
+    #[ORM\PreUpdate]
+    public function setUpdatedAtValue(): void
+    {
+        $this->updatedAt = new \DateTime();
+    }
+
+    public function __toString(): string
+    {
+        $excerpt = $this->content ? (mb_strlen($this->content) > 50 ? mb_substr($this->content, 0, 50) . '…' : $this->content) : '';
+        return $this->id ? sprintf('Post #%d - %s', $this->id, $excerpt) : 'New post';
     }
 
     public function getId(): ?int

@@ -1,0 +1,7 @@
+# Minimal OpenSSL config for PHP on Windows (JWT key generation)
+openssl_conf = openssl_def
+
+[openssl_def]
+engines = engine_section
+
+[engine_section]

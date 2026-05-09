@@ -19,7 +19,10 @@ final class Version20260209100000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE events ADD COLUMN max_places INTEGER DEFAULT NULL');
+        $table = $schema->getTable('events');
+        if (!$table->hasColumn('max_places')) {
+            $this->addSql('ALTER TABLE events ADD COLUMN max_places INTEGER DEFAULT NULL');
+        }
     }
 
     public function down(Schema $schema): void

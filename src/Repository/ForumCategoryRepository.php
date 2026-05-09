@@ -15,6 +15,18 @@ class ForumCategoryRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, ForumCategory::class);
     }
+
+    /**
+     * @return ForumCategory[] Categories ordered by name, with optional limit (Doctrine Doctor: avoid ORDER BY without LIMIT)
+     */
+    public function findOrdered(int $maxResults = 100): array
+    {
+        return $this->createQueryBuilder('c')
+            ->orderBy('c.name', 'ASC')
+            ->setMaxResults($maxResults)
+            ->getQuery()
+            ->getResult();
+    }
 }
 
 

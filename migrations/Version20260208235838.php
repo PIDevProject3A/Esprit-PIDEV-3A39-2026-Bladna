@@ -19,9 +19,13 @@ final class Version20260208235838 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE users ADD COLUMN reset_token VARCHAR(255) DEFAULT NULL');
-        $this->addSql('ALTER TABLE users ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL');
+        $table = $schema->getTable('users');
+        if (!$table->hasColumn('reset_token')) {
+            $this->addSql('ALTER TABLE users ADD COLUMN reset_token VARCHAR(255) DEFAULT NULL');
+        }
+        if (!$table->hasColumn('reset_token_expires_at')) {
+            $this->addSql('ALTER TABLE users ADD COLUMN reset_token_expires_at DATETIME DEFAULT NULL');
+        }
     }
 
     public function down(Schema $schema): void

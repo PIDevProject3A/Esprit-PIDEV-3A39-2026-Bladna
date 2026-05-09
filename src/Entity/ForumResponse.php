@@ -44,7 +44,7 @@ class ForumResponse
     #[Assert\NotNull(message: 'Topic is required.')]
     private ?ForumTopic $topic = null;
 
-    #[ORM\Column(enumType: ForumStatus::class)]
+    #[ORM\Column(length: 50, enumType: ForumStatus::class)]
     private ?ForumStatus $status = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]

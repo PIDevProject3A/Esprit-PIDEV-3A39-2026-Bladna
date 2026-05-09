@@ -12,6 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ForumTopicRepository::class)]
 #[ORM\Table(name: 'forum_topics')]
+#[ORM\HasLifecycleCallbacks]
 class ForumTopic
 {
     #[ORM\Id]
@@ -50,7 +51,7 @@ class ForumTopic
     #[Assert\NotNull(message: 'Category is required.')]
     private ?ForumCategory $category = null;
 
-    #[ORM\Column(enumType: ForumStatus::class)]
+    #[ORM\Column(length: 50, enumType: ForumStatus::class)]
     private ?ForumStatus $status = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
@@ -59,16 +60,55 @@ class ForumTopic
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $updatedAt = null;
 
+    #[ORM\Column(type: Types::INTEGER, nullable: true, options: ['default' => 0])]
+    private ?int $likeCount = 0;
+
+    #[ORM\Column(type: Types::INTEGER, nullable: true, options: ['default' => 0])]
+    private ?int $dislikeCount = 0;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imagePath = null;
+
     /**
      * @var Collection<int, ForumResponse>
      */
     #[ORM\OneToMany(targetEntity: ForumResponse::class, mappedBy: 'topic', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $responses;
 
+    /**
+     * @var Collection<int, ForumPost>
+     */
+    #[ORM\OneToMany(targetEntity: ForumPost::class, mappedBy: 'topic', orphanRemoval: true, cascade: ['persist', 'remove'])]
+    private Collection $posts;
+
     public function __construct()
     {
         $this->responses = new ArrayCollection();
+        $this->posts = new ArrayCollection();
         $this->createdAt = new \DateTime();
+        $this->status = ForumStatus::PENDING;
+    }
+
+    #[ORM\PrePersist]
+    public function setCreatedAtValue(): void
+    {
+        if ($this->createdAt === null) {
+            $this->createdAt = new \DateTime();
+        }
+        if ($this->status === null) {
+            $this->status = ForumStatus::PENDING;
+        }
+    }
+
+    #[ORM\PreUpdate]
+    public function setUpdatedAtValue(): void
+    {
+        $this->updatedAt = new \DateTime();
+    }
+
+    public function __toString(): string
+    {
+        return $this->title ?? 'New Topic';
     }
 
     public function getId(): ?int
@@ -190,6 +230,68 @@ class ForumTopic
             }
         }
 
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ForumPost>
+     */
+    public function getPosts(): Collection
+    {
+        return $this->posts;
+    }
+
+    public function addPost(ForumPost $post): static
+    {
+        if (!$this->posts->contains($post)) {
+            $this->posts->add($post);
+            $post->setTopic($this);
+        }
+
+        return $this;
+    }
+
+    public function removePost(ForumPost $post): static
+    {
+        if ($this->posts->removeElement($post)) {
+            if ($post->getTopic() === $this) {
+                $post->setTopic(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getLikeCount(): ?int
+    {
+        return $this->likeCount;
+    }
+
+    public function setLikeCount(?int $likeCount): static
+    {
+        $this->likeCount = $likeCount;
+        return $this;
+    }
+
+    public function getDislikeCount(): ?int
+    {
+        return $this->dislikeCount;
+    }
+
+    public function setDislikeCount(?int $dislikeCount): static
+    {
+        $this->dislikeCount = $dislikeCount;
+        return $this;
+    }
+
+    public function getImagePath(): ?string
+    {
+        return $this->imagePath;
+    }
+
+    public function setImagePath(?string $imagePath): static
+    {
+        $this->imagePath = $imagePath;
         return $this;
     }
 }

@@ -26,7 +26,7 @@ class WasteCollection
     #[Assert\NotBlank(message: "La localisation est obligatoire")]
     private ?string $location = null;
 
-    #[ORM\Column(enumType: WasteType::class)]
+    #[ORM\Column(length: 50, enumType: WasteType::class)]
     private ?WasteType $wasteType = null;
 
     #[ORM\Column]
@@ -41,7 +41,7 @@ class WasteCollection
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $gpsLocation = null;
 
-    #[ORM\Column(enumType: CollectionStatus::class)]
+    #[ORM\Column(length: 50, enumType: CollectionStatus::class)]
     private ?CollectionStatus $status = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

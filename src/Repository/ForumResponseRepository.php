@@ -21,7 +21,7 @@ class ForumResponseRepository extends ServiceEntityRepository
     /**
      * @return ForumResponse[]
      */
-    public function findApprovedByTopic(ForumTopic $topic): array
+    public function findApprovedByTopic(ForumTopic $topic, int $maxResults = 500): array
     {
         return $this->createQueryBuilder('r')
             ->andWhere('r.topic = :topic')
@@ -29,6 +29,7 @@ class ForumResponseRepository extends ServiceEntityRepository
             ->setParameter('topic', $topic)
             ->setParameter('status', ForumStatus::APPROVED)
             ->orderBy('r.createdAt', 'ASC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -36,12 +37,13 @@ class ForumResponseRepository extends ServiceEntityRepository
     /**
      * @return ForumResponse[]
      */
-    public function findByTopic(ForumTopic $topic): array
+    public function findByTopic(ForumTopic $topic, int $maxResults = 500): array
     {
         return $this->createQueryBuilder('r')
             ->andWhere('r.topic = :topic')
             ->setParameter('topic', $topic)
             ->orderBy('r.createdAt', 'ASC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -49,12 +51,13 @@ class ForumResponseRepository extends ServiceEntityRepository
     /**
      * @return ForumResponse[]
      */
-    public function findPendingResponses(): array
+    public function findPendingResponses(int $maxResults = 200): array
     {
         return $this->createQueryBuilder('r')
             ->andWhere('r.status = :status')
             ->setParameter('status', ForumStatus::PENDING)
             ->orderBy('r.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -62,12 +65,13 @@ class ForumResponseRepository extends ServiceEntityRepository
     /**
      * @return ForumResponse[]
      */
-    public function findByAuthor(\App\Entity\User $user): array
+    public function findByAuthor(\App\Entity\User $user, int $maxResults = 200): array
     {
         return $this->createQueryBuilder('r')
             ->andWhere('r.author = :author')
             ->setParameter('author', $user)
             ->orderBy('r.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
             ->getQuery()
             ->getResult();
     }
@@ -96,8 +100,23 @@ class ForumResponseRepository extends ServiceEntityRepository
         }
 
         $orderBy = $order === 'asc' ? 'ASC' : 'DESC';
-        $qb->orderBy('r.createdAt', $orderBy);
+        $qb->orderBy('r.createdAt', $orderBy)
+            ->setMaxResults(200);
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * All responses for admin list (ordered by createdAt DESC, limited).
+     *
+     * @return ForumResponse[]
+     */
+    public function findAllForAdmin(int $maxResults = 500): array
+    {
+        return $this->createQueryBuilder('r')
+            ->orderBy('r.createdAt', 'DESC')
+            ->setMaxResults($maxResults)
+            ->getQuery()
+            ->getResult();
     }
 }

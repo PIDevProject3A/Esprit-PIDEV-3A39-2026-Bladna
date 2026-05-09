@@ -19,9 +19,14 @@ final class Version20260209180000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE users ADD COLUMN registration_blocked INTEGER DEFAULT 0 NOT NULL');
-        $this->addSql('CREATE TABLE fraud_alerts (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, user_id INTEGER NOT NULL, reason CLOB NOT NULL, blocked_at DATETIME NOT NULL, resolved_at DATETIME DEFAULT NULL, CONSTRAINT FK_fraud_alerts_user FOREIGN KEY (user_id) REFERENCES users (id))');
-        $this->addSql('CREATE INDEX IDX_fraud_alerts_user ON fraud_alerts (user_id)');
+        $usersTable = $schema->getTable('users');
+        if (!$usersTable->hasColumn('registration_blocked')) {
+            $this->addSql('ALTER TABLE users ADD COLUMN registration_blocked INTEGER DEFAULT 0 NOT NULL');
+        }
+        if (!$schema->hasTable('fraud_alerts')) {
+            $this->addSql('CREATE TABLE fraud_alerts (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, user_id INTEGER NOT NULL, reason CLOB NOT NULL, blocked_at DATETIME NOT NULL, resolved_at DATETIME DEFAULT NULL, CONSTRAINT FK_fraud_alerts_user FOREIGN KEY (user_id) REFERENCES users (id))');
+            $this->addSql('CREATE INDEX IDX_fraud_alerts_user ON fraud_alerts (user_id)');
+        }
     }
 
     public function down(Schema $schema): void

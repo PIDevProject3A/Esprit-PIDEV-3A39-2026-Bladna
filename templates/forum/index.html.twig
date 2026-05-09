@@ -61,6 +61,9 @@
                 {% for topic in topics %}
                     <div class="col-md-6 col-lg-4">
                         <div class="card topic-card-forum shadow-sm h-100">
+                            {% if topic.imagePath %}
+                                <img src="{{ topic.imagePath }}" class="card-img-top" alt="{{ topic.title }}" style="height: 180px; object-fit: cover;">
+                            {% endif %}
                             <div class="card-body d-flex flex-column">
                                 <div class="mb-2">
                                     <span class="badge category-badge"><i class="bi bi-tag-fill me-1"></i>{{ topic.category.name }}</span>
@@ -85,6 +88,27 @@
                                         <i class="bi bi-chat-left-text me-1"></i>
                                         {{ topic.responses|filter(p => p.status.value == 'approved')|length }} reply/replies
                                     </span>
+                                    <div class="d-flex gap-2">
+                                        {% if app.user %}
+                                            <form action="{{ path('app_forum_topic_like', { id: topic.id }) }}" method="POST" style="display: inline;">
+                                                <button type="submit" class="badge rounded-pill bg-light text-success border btn-like-dislike" style="cursor: pointer; border: none !important;">
+                                                    <i class="bi bi-hand-thumbs-up-fill me-1"></i>{{ topic.likeCount|default(0) }}
+                                                </button>
+                                            </form>
+                                            <form action="{{ path('app_forum_topic_dislike', { id: topic.id }) }}" method="POST" style="display: inline;">
+                                                <button type="submit" class="badge rounded-pill bg-light text-danger border btn-like-dislike" style="cursor: pointer; border: none !important;">
+                                                    <i class="bi bi-hand-thumbs-down-fill me-1"></i>{{ topic.dislikeCount|default(0) }}
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <a href="{{ path('app_login') }}" class="badge rounded-pill bg-light text-success border text-decoration-none">
+                                                <i class="bi bi-hand-thumbs-up-fill me-1"></i>{{ topic.likeCount|default(0) }}
+                                            </a>
+                                            <a href="{{ path('app_login') }}" class="badge rounded-pill bg-light text-danger border text-decoration-none">
+                                                <i class="bi bi-hand-thumbs-down-fill me-1"></i>{{ topic.dislikeCount|default(0) }}
+                                            </a>
+                                        {% endif %}
+                                    </div>
                                     <div class="btn-group btn-group-sm">
                                         <a href="{{ path('app_forum_topic_show', { id: topic.id }) }}" class="btn btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
                                         {% if app.user %}

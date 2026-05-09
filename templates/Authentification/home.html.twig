@@ -21,12 +21,18 @@
                         Manage waste collection, connect with recycling buyers, and make donations that matter.
                     </p>
                     <div class="d-flex gap-3 flex-wrap">
-                        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg px-4 py-3 fw-semibold">
-                            <i class="bi bi-rocket-takeoff me-2"></i> Get Started Free
-                        </a>
-                        <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg px-4 py-3">
-                            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
-                        </a>
+                        {% if app.user %}
+                            <a href="{{ path('app_dashboard') }}" class="btn btn-light btn-lg px-5 py-3 fw-semibold">
+                                <i class="bi bi-speedometer2 me-2"></i> Go to Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{{ path('app_register') }}" class="btn btn-light btn-lg px-4 py-3 fw-semibold">
+                                <i class="bi bi-rocket-takeoff me-2"></i> Get Started Free
+                            </a>
+                            <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In
+                            </a>
+                        {% endif %}
                     </div>
                     <div class="mt-4 d-flex align-items-center gap-4">
                         <div class="d-flex align-items-center">
